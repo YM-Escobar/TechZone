@@ -1,5 +1,7 @@
 
+import html
 import logging
+import re
 from typing import TYPE_CHECKING
 
 import resend
@@ -12,6 +14,31 @@ if TYPE_CHECKING:
     from app.Models.user import User
 
 logger = logging.getLogger("techzone.mailer")
+
+
+def email_logo_url() -> str:
+    return settings.EMAIL_LOGO_URL or f"{settings.FRONTEND_URL.rstrip('/')}/brand/logo-email.png"
+
+
+def render_html(subject: str, body: str) -> str:
+    """Versión HTML del correo: logo arriba y el mismo texto, con los enlaces clicables."""
+    paragraphs = []
+    for block in body.strip().split("\n\n"):
+        text = html.escape(block).replace("\n", "<br>")
+        text = re.sub(r"(https?://[^\s<]+)", r'<a href="\1" style="color:#8b5cf6">\1</a>', text)
+        paragraphs.append(f'<p style="margin:0 0 16px;line-height:1.55">{text}</p>')
+    return (
+        '<!doctype html><html lang="es"><body style="margin:0;background:#f5f5f7;font-family:Arial,sans-serif;color:#111">'
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px">'
+        '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border:1px solid #d4d4dc">'
+        f'<tr><td style="background:#0a0a0a;padding:16px 24px"><img src="{html.escape(email_logo_url())}" width="240" height="60" '
+        'alt="TechZone" style="display:block;border:0"></td></tr>'
+        f'<tr><td style="padding:24px;font-size:15px"><h1 style="font-size:18px;margin:0 0 16px">{html.escape(subject)}</h1>'
+        f'{"".join(paragraphs)}</td></tr>'
+        '<tr><td style="padding:16px 24px;border-top:1px solid #d4d4dc;font-size:12px;color:#555">'
+        'TechZone es un proyecto académico del SENA. Soporte: techzone.soporte1@gmail.com</td></tr>'
+        '</table></td></tr></table></body></html>'
+    )
 
 
 def send_email(to: str, subject: str, body: str) -> None:
@@ -31,6 +58,7 @@ def send_email(to: str, subject: str, body: str) -> None:
             "to": [to],
             "subject": subject,
             "text": body,
+            "html": render_html(subject, body),
         }
 
         response = resend.Emails.send(params)

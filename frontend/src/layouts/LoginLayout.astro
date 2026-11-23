@@ -1,6 +1,7 @@
 
 ---
 import '../styles/global.css';
+import BrandHead from '../components/BrandHead.astro';
 
 interface Props {
   title: string;
@@ -14,7 +15,7 @@ const { title } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#050912" />
+    <BrandHead title={`${title} — TechZone`} />
     <title>{title} — TechZone</title>
   </head>
 

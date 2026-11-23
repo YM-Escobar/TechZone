@@ -46,6 +46,13 @@
   --color-rose-700: #c91668;
   --color-rose-950: #3b1028;
 
+  /* Logo maestro (provisto por el equipo). Sus colores no están en la paleta
+     base; se respetan tal cual y solo se usan en el logo. */
+  --color-brand-frame: #9b83ff;
+  --color-brand-frame-inner: #b9a4ff;
+  --color-brand-t: #f5f5f7;
+  --color-brand-z: #ff426f;
+
   /* Estados semánticos */
   --color-ok: #6fd39b;
   --color-warn: #f0b85a;
