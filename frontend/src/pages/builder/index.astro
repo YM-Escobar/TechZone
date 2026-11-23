@@ -24,10 +24,13 @@ import BuilderAutoBuild from '../../components/build/BuilderAutoBuild.astro';
 <script>
   import { initializeBuilder } from '../../lib/builder/ui';
   import { mountAutoBuild } from '../../lib/builder/auto-build';
+  import { mountViewer } from '../../lib/builder/viewer';
 
   const root = document.querySelector<HTMLElement>('.builder-page');
   const controller = root ? initializeBuilder(root) : null;
   if (controller) {
+    const viewerSlot = document.querySelector<HTMLElement>('[data-builder-viewer-slot]');
+    if (viewerSlot) mountViewer(viewerSlot, controller);
     mountAutoBuild(controller, document.getElementById('autobuild-open'));
   }
 </script>

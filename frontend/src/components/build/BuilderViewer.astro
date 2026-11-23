@@ -1,22 +1,275 @@
-<section class="builder-viewer" aria-label="Espacio reservado para la visualización del ensamble">
+<section class="builder-viewer" aria-label="Visualización 3D del ensamble">
   <span id="builder-viewer-count" class="sr-only">0 COMPONENTES</span>
   <div class="builder-viewer__canvas" data-builder-viewer-slot aria-hidden="true"></div>
+
+  <!-- HUD del visor (fuera del área aria-hidden para que los botones sean accesibles) -->
+  <div class="builder-viewer__hud" aria-hidden="false">
+    <p class="builder-viewer__tag">
+      <span class="builder-viewer__led" aria-hidden="true"></span>
+      VISOR 3D <span aria-hidden="true">//</span> <span id="viewer-counter">00 / 07</span>
+    </p>
+    <p id="viewer-status" class="builder-viewer__status" data-tone="idle" aria-live="polite">SIN DIAGNÓSTICO</p>
+  </div>
+  <div class="builder-viewer__tools">
+    <button type="button" id="viewer-explode" class="builder-viewer__tool" aria-pressed="false">Vista explosionada</button>
+    <button type="button" id="viewer-reset" class="builder-viewer__tool">Centrar</button>
+  </div>
+  <p class="builder-viewer__hint" aria-hidden="true">ARRASTRA PARA GIRAR · CLIC EN UNA PIEZA PARA ELEGIRLA</p>
 </section>
 
 <style>
   .builder-viewer {
+    position: relative;
     grid-area: viewer;
     min-width: 0;
     min-height: 0;
     overflow: hidden;
-    background: transparent;
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 55%, color-mix(in srgb, var(--color-violet-950) 70%, transparent), transparent 70%),
+      var(--color-ink-950);
   }
 
   .builder-viewer__canvas {
+    position: relative;
     width: 100%;
     height: 100%;
     min-height: 360px;
     background: transparent;
+  }
+
+  .builder-viewer__canvas :global(.builder-viewer__webgl) {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .builder-viewer__canvas :global(.builder-viewer__labels) {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  :global(.viewer-label) {
+    padding: 4px 8px;
+    border: 1px solid color-mix(in srgb, var(--color-rose-500) 70%, transparent);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--color-ink-950) 88%, transparent);
+    color: var(--color-ink-100);
+    font: 500 11px/1.2 var(--font-mono);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 150ms ease-out, transform 150ms ease-out;
+  }
+
+  :global(.viewer-label.is-visible) {
+    opacity: 1;
+    transform: none;
+  }
+
+  :global(.viewer-label--danger) {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+    font-weight: 600;
+  }
+
+  :global(.viewer-label--alert) {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    padding: 0;
+    border-color: var(--color-warn);
+    border-radius: 50%;
+    color: var(--color-warn);
+    font-weight: 700;
+    animation: viewer-float 1.6s ease-in-out infinite;
+  }
+
+  @keyframes viewer-float {
+    50% {
+      translate: 0 -4px;
+    }
+  }
+
+  .builder-viewer__hud {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    display: grid;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .builder-viewer__tag,
+  .builder-viewer__status {
+    margin: 0;
+    font: 500 11px var(--font-mono);
+    letter-spacing: 0.12em;
+  }
+
+  .builder-viewer__tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-ink-200);
+  }
+
+  .builder-viewer__led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-violet-400);
+    box-shadow: 0 0 8px var(--color-violet-500);
+  }
+
+  .builder-viewer__status {
+    justify-self: start;
+    padding: 3px 8px;
+    border: 1px solid var(--color-ink-700);
+    color: var(--color-ink-400);
+  }
+
+  .builder-viewer__status[data-tone='ok'] {
+    border-color: color-mix(in srgb, var(--color-ok) 50%, transparent);
+    color: var(--color-ok);
+  }
+
+  .builder-viewer__status[data-tone='warn'] {
+    border-color: color-mix(in srgb, var(--color-warn) 50%, transparent);
+    color: var(--color-warn);
+  }
+
+  .builder-viewer__status[data-tone='danger'] {
+    border-color: color-mix(in srgb, var(--color-danger) 60%, transparent);
+    color: var(--color-danger);
+  }
+
+  .builder-viewer__status[data-tone='review'] {
+    border-style: dashed;
+    color: var(--color-ink-200);
+  }
+
+  .builder-viewer__tools {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .builder-viewer__tool {
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--color-ink-700);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--color-ink-950) 85%, transparent);
+    color: var(--color-ink-100);
+    font: 600 11px var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .builder-viewer__tool:hover,
+  .builder-viewer__tool[aria-pressed='true'] {
+    border-color: var(--color-rose-500);
+  }
+
+  .builder-viewer__hint {
+    position: absolute;
+    bottom: 18px;
+    left: 16px;
+    margin: 0;
+    color: var(--color-ink-500);
+    font: 500 10px var(--font-mono);
+    letter-spacing: 0.12em;
+    pointer-events: none;
+  }
+
+  .builder-viewer.is-fallback .builder-viewer__tools,
+  .builder-viewer.is-fallback .builder-viewer__hint {
+    display: none;
+  }
+
+  .builder-viewer.is-loading .builder-viewer__canvas::after {
+    content: 'CARGANDO VISOR 3D…';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--color-ink-500);
+    font: 500 11px var(--font-mono);
+    letter-spacing: 0.14em;
+  }
+
+  .builder-viewer__canvas :global(.builder-viewer__fallback) {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    padding: 40px 12px 56px;
+  }
+
+  .builder-viewer__canvas :global(.builder-viewer__fallback svg) {
+    width: min(100%, 520px);
+    height: auto;
+    max-height: 100%;
+  }
+
+  .builder-viewer__canvas :global(.builder-viewer__fallback-note) {
+    margin: 0;
+    color: var(--color-ink-400);
+    font: 500 11px var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  :global(.iso-case polygon) {
+    fill: color-mix(in srgb, var(--color-ink-900) 40%, transparent);
+    stroke: var(--color-violet-500);
+    stroke-width: 1;
+  }
+
+  :global(.iso-ghost polygon) {
+    fill: none;
+    stroke: var(--color-violet-400);
+    stroke-dasharray: 4 3;
+    opacity: 0.45;
+  }
+
+  :global(.iso-part .f-top) {
+    fill: var(--color-ink-700);
+  }
+
+  :global(.iso-part .f-left) {
+    fill: var(--color-ink-850);
+  }
+
+  :global(.iso-part .f-right) {
+    fill: var(--color-ink-800);
+  }
+
+  :global(.iso-part polygon) {
+    stroke: var(--color-violet-400);
+    stroke-width: 0.8;
+  }
+
+  :global(.iso-part.is-warn polygon) {
+    stroke: var(--color-warn);
+  }
+
+  :global(.iso-part.is-danger polygon) {
+    stroke: var(--color-danger);
+    stroke-width: 1.4;
+  }
+
+  :global(.iso-part.is-review polygon) {
+    stroke: var(--color-ink-400);
+    stroke-dasharray: 3 2;
   }
 
   @media (max-width: 1120px) {
@@ -28,6 +281,10 @@
   @media (max-width: 760px) {
     .builder-viewer__canvas {
       min-height: 0;
+    }
+
+    .builder-viewer__hint {
+      display: none;
     }
   }
 </style>
