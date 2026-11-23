@@ -12,7 +12,7 @@ from app.Schema.auth_schema import (
     VerifyEmailRequest,
 )
 from app.Schema.common_schema import Message
-from app.Schema.user_schema import UserCreate, UserOut
+from app.Schema.user_schema import RegisterRequest, UserOut
 from app.Services.auth import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -26,7 +26,8 @@ Service = Annotated[AuthService, Depends(get_service)]
 
 
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
-def register(data: UserCreate, service: Service, background_tasks: BackgroundTasks):
+def register(data: RegisterRequest, service: Service, background_tasks: BackgroundTasks):
+    """Requiere `accepted_terms: true`; guarda la fecha y la versión aceptadas."""
     return service.register(data, background_tasks)
 
 

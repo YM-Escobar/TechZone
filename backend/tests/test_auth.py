@@ -5,7 +5,7 @@ from tests.conftest import PASSWORD, auth_headers, token_from_email
 def register(client, username: str) -> dict:
     response = client.post(
         "/api/auth/register",
-        json={"email": f"{username}@Mail.com", "username": username, "password": PASSWORD},
+        json={"email": f"{username}@Mail.com", "username": username, "password": PASSWORD, "accepted_terms": True},
     )
     assert response.status_code == 201, response.text
     return response.json()
@@ -21,7 +21,7 @@ def test_register_and_login_with_email_or_username(client):
 
 def test_register_duplicate_and_invalid_data(client):
     register(client, "dani")
-    duplicated = client.post("/api/auth/register", json={"email": "dani@mail.com", "username": "otro", "password": PASSWORD})
+    duplicated = client.post("/api/auth/register", json={"email": "dani@mail.com", "username": "otro", "password": PASSWORD, "accepted_terms": True})
     assert duplicated.status_code == 409
     weak = client.post("/api/auth/register", json={"email": "x@mail.com", "username": "xx_ok", "password": "123"})
     assert weak.status_code == 422

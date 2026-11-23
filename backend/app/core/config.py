@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     FIRST_ADMIN_USERNAME: str = "admin"
     FIRST_ADMIN_PASSWORD: str | None = None
 
+    # Versión vigente de /terminos y /privacidad (debe coincidir con LEGAL_VERSION del frontend)
+    TERMS_VERSION: str = "1.0"
+
     # RN-004: bloqueo por intentos fallidos (ventana fija en minutos)
     LOGIN_MAX_FAILURES: int = 5
     LOGIN_MAX_FAILURES_PER_IP: int = 20

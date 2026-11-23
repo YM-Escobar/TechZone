@@ -109,12 +109,14 @@ const hardwareCategories = CATEGORIES.slice(0, 6);
   <div class="relative border-t border-ink-800/80">
     <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
       <p class="text-xs text-ink-500">© {year} TechZone. Todos los derechos reservados.</p>
-      <p class="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-600">Engineered with <span class="text-violet-400">Astro</span> + <span class="text-rose-400">FastAPI</span></p>
+      <p class="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-500">Proyecto académico SENA // Engineered with <span class="text-violet-400">Astro</span> + <span class="text-rose-400">FastAPI</span></p>
       <nav aria-label="Documentos legales" class="flex flex-wrap gap-x-4 gap-y-2 font-mono text-[9px] uppercase tracking-wider text-ink-600">
-        {['Términos de servicio', 'Privacidad', 'Cookies'].map((item) => (
-          <span aria-disabled="true" title="Documento pendiente de publicación" class="cursor-not-allowed transition-colors">
-            {item}
-          </span>
+        {[
+          { href: '/terminos', label: 'Términos de servicio' },
+          { href: '/privacidad', label: 'Privacidad' },
+          { href: '/cookies', label: 'Cookies' },
+        ].map((item) => (
+          <a href={item.href} class="text-ink-400 transition-colors hover:text-white">{item.label}</a>
         ))}
       </nav>
     </div>

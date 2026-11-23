@@ -68,6 +68,9 @@ class AuthService:
 
     def register(self, data: UserCreate, background_tasks: BackgroundTasks | None = None) -> User:
         user = create_user(self.users, data)
+        user.terms_accepted_at = datetime.now(timezone.utc)
+        user.terms_version = settings.TERMS_VERSION
+        user = self.users.save(user)
         self._send_verification(user, background_tasks)
         return user
 

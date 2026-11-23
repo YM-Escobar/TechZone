@@ -3,7 +3,7 @@ from typing import Annotated
 
 import re
 
-from pydantic import AfterValidator, BaseModel, EmailStr, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, EmailStr, Field, StringConstraints, field_validator
 
 from app.Models.user import UserRole
 from app.Schema.common_schema import ORMModel
@@ -33,6 +33,19 @@ class UserCreate(BaseModel):
     username: Username
     full_name: str | None = Field(default=None, max_length=120)
     password: Password
+
+
+class RegisterRequest(UserCreate):
+    """Registro público: exige aceptar los Términos y la Política de datos (Ley 1581 de 2012)."""
+
+    accepted_terms: bool
+
+    @field_validator("accepted_terms")
+    @classmethod
+    def must_accept_terms(cls, value: bool) -> bool:
+        if not value:
+            raise ValueError("Debes aceptar los Términos y la Política de tratamiento de datos")
+        return value
 
 
 class AdminUserCreate(UserCreate):
@@ -82,6 +95,8 @@ class UserOut(UserPublic):
     is_active: bool
     is_verified: bool
     updated_at: datetime
+    terms_accepted_at: datetime | None = None
+    terms_version: str | None = None
 
 
 class UserStats(BaseModel):

@@ -34,5 +34,9 @@ const fullTitle = title ? `${title} — TechZone` : 'TechZone — Componentes de
       <slot />
     </main>
     {showChrome && <Footer />}
+    <script>
+      import { mountCookieNotice } from '../lib/legal';
+      mountCookieNotice();
+    </script>
   </body>
 </html>

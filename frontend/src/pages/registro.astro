@@ -91,6 +91,15 @@ import RegisterLayout from '../layouts/RegisterLayout.astro';
         <ul id="password-rules" class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs" aria-live="polite"></ul>
       </div>
 
+      <div class="flex items-start gap-3 rounded-sm border border-violet-500/30 bg-ink-950/80 p-3">
+        <input id="accepted_terms" name="accepted_terms" type="checkbox" required class="mt-0.5 size-5 shrink-0 accent-rose-500" />
+        <label for="accepted_terms" class="text-xs leading-relaxed text-ink-200">
+          Acepto los <a href="/terminos" target="_blank" rel="noopener" class="font-semibold text-rose-400 underline-offset-2 hover:underline">Términos</a>
+          y la <a href="/privacidad" target="_blank" rel="noopener" class="font-semibold text-rose-400 underline-offset-2 hover:underline">Política de tratamiento de datos</a>
+          <span class="sr-only">(se abren en una pestaña nueva)</span>
+        </label>
+      </div>
+
       <button
         type="submit"
         class="w-full rounded-sm bg-gradient-to-r from-violet-600 via-rose-500 to-pink-400 px-4 py-3 font-semibold text-white shadow-lg shadow-rose-500/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(255,45,149,0.5)] active:scale-95"
@@ -128,11 +137,15 @@ import RegisterLayout from '../layouts/RegisterLayout.astro';
   onSubmit(document.getElementById('register-form') as HTMLFormElement, async (data) => {
     const password = String(data.get('password') ?? '');
     assertStrongPassword(password);
+    if (!data.get('accepted_terms')) {
+      throw new Error('Debes aceptar los Términos y la Política de tratamiento de datos.');
+    }
     const user = {
       email: str(data, 'email'),
       username: str(data, 'username'),
       full_name: str(data, 'full_name') || null,
       password,
+      accepted_terms: true,
     };
     await api('/auth/register', { method: 'POST', json: user, auth: false });
     await login(user.email, password);
