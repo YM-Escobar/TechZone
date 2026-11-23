@@ -67,6 +67,7 @@ export class Choreographer {
   private conflictLabels = new Map<string, CSS2DObject>();
   private cameraTravel: { cancel: () => void } | null = null;
   private returnTimer = 0;
+  private lastDiagnostic: CompatibilityResult | null = null;
 
   constructor(
     private tweener: Tweener,
@@ -116,6 +117,7 @@ export class Choreographer {
     });
     model.glows.forEach((m) => m.dispose());
     (model.outline.material as THREE.Material).dispose();
+    (model.halo.material as THREE.Material).dispose();
   }
 
   /** Clona los materiales de la pieza para poder desvanecerla sin afectar a otras. */
@@ -124,7 +126,7 @@ export class Choreographer {
     const cache = new Map<THREE.Material, THREE.Material>();
     model.group.traverse((object) => {
       const mesh = object as THREE.Mesh;
-      if (!mesh.isMesh || object === model.outline) return;
+      if (!mesh.isMesh || object === model.outline || object === model.halo) return;
       const swap = (m: THREE.Material) => {
         if (!cache.has(m)) {
           const clone = m.clone();
@@ -213,6 +215,7 @@ export class Choreographer {
     }
     if (focus) this.travelTo(focus, true);
     this.updateCounter();
+    this.applyDiagnostic(this.lastDiagnostic);
   }
 
   private async bulkAssemble(next: Map<BuilderCategory, { product: Product; quantity: number }>): Promise<void> {
@@ -237,8 +240,11 @@ export class Choreographer {
       }));
       delay += this.reduced ? 0 : 180;
     }
+    this.applyDiagnostic(this.lastDiagnostic);
     await Promise.all(entries);
     this.bulkRunning = false;
+    // El diagnóstico pudo llegar antes de asignar las piezas: se vuelve a aplicar
+    this.applyDiagnostic(this.lastDiagnostic);
     this.updateCounter();
     if (this.pendingPowerOn) {
       this.pendingPowerOn = false;
@@ -274,6 +280,7 @@ export class Choreographer {
         silhouetteMaterial.opacity = 0.45 * (1 - k);
       }, ease.linear);
       slot.fanSpeed = this.powerOn ? 1 : 0;
+      Labels.show(slot.alert, slot.state === 'warn');
       return;
     }
     const from = v3(mount.from);
@@ -292,6 +299,7 @@ export class Choreographer {
     void this.effects.ring(anchor, new THREE.Vector3(1, 0, 0));
     this.effects.burst(anchor);
     slot.fanSpeed = this.powerOn ? 1 : 0;
+    Labels.show(slot.alert, slot.state === 'warn');
   }
 
   private async exit(slot: Slot, duration: number, toSilhouette: boolean): Promise<void> {
@@ -332,6 +340,7 @@ export class Choreographer {
   // Diagnóstico
 
   applyDiagnostic(result: CompatibilityResult | null): void {
+    this.lastDiagnostic = result;
     const states = new Map<BuilderCategory, PartState>();
     const conflicts: typeof this.conflicts = [];
     if (result) {
@@ -371,13 +380,14 @@ export class Choreographer {
     // El encendido solo tiene sentido con un equipo que arranca: placa, CPU, RAM, almacenamiento y fuente
     const bootable = (['placa_madre', 'cpu', 'ram', 'almacenamiento', 'fuente'] as BuilderCategory[])
       .every((category) => this.slots.get(category)?.product);
-    if (percent === 100 && bootable && this.lastPercent !== 100) {
+    const healthy = result?.status === 'compatible' || result?.status === 'warning';
+    if (percent === 100 && healthy && bootable && this.lastPercent !== 100) {
       if (this.bulkRunning) this.pendingPowerOn = true;
       else void this.runPowerOn();
-    } else if (percent !== 100 || !bootable) {
+    } else if (percent !== 100 || !bootable || !healthy) {
       this.powerDown();
     }
-    this.lastPercent = bootable ? percent : null;
+    this.lastPercent = bootable && healthy ? percent : null;
   }
 
   private conflictText(ruleId: string, a: BuilderCategory, b: BuilderCategory, message: string): string {
@@ -594,9 +604,6 @@ export class Choreographer {
       } else if (slot.state === 'danger') {
         color = STATE_COLORS.danger;
         opacity = pulseDanger;
-      } else if (slot.state === 'review') {
-        color = STATE_COLORS.review;
-        opacity = blinkReview;
       }
       if (slot.hover > 0 || slot.blink > 0) {
         color = PALETTE.rose500;
@@ -606,8 +613,23 @@ export class Choreographer {
         color = STATE_COLORS.ok;
         opacity = Math.max(opacity, this.caseFlash);
       }
+      const visibility = slot.materials[0]?.opacity ?? 1;
       outline.color.copy(color).multiplyScalar(1.5);
-      outline.opacity = opacity * (slot.materials[0]?.opacity ?? 1);
+      outline.opacity = opacity * visibility;
+      const halo = part.halo.material as THREE.MeshBasicMaterial;
+      halo.color.copy(color);
+      halo.opacity = (slot.state || slot.hover > 0 || slot.blink > 0 ? 0.16 : 0.08) * opacity * visibility;
+
+      // Revisión: borde punteado gris que parpadea lento (reutiliza la silueta de la pieza)
+      const dashed = slot.silhouette.material as THREE.LineDashedMaterial;
+      if (slot.state === 'review') {
+        dashed.color.copy(STATE_COLORS.review);
+        dashed.opacity = blinkReview * 1.4 * visibility;
+        slot.silhouette.position.copy(part.group.position);
+      } else if (dashed.color.equals(STATE_COLORS.review)) {
+        dashed.color.copy(PALETTE.violet400);
+        dashed.opacity = 0;
+      }
 
       // Ventiladores
       for (const rotor of part.rotors) rotor.rotation.y += dt * 18 * slot.fanSpeed;

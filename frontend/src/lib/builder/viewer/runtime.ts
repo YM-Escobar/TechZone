@@ -21,7 +21,14 @@ export interface ViewerHud {
 export interface ViewerInstance {
   dispose(): void;
   /** Para pruebas y depuración (window.__tzViewer). */
-  debug: { fps(): number; quality: AdaptiveQuality; setQuality(level: number): void };
+  debug: {
+    fps(): number;
+    quality: AdaptiveQuality;
+    setQuality(level: number): void;
+    /** Posición en pantalla (px relativos al visor) del centro de una pieza montada. */
+    screenOf(category: BuilderCategory): { x: number; y: number } | null;
+    states(): Record<string, string | null>;
+  };
 }
 
 export function startViewer(
@@ -178,6 +185,13 @@ export function startViewer(
       fps: () => quality.fps,
       quality,
       setQuality: (level) => quality.set(level),
+      states: () => Object.fromEntries([...choreo.slots].map(([c, s]) => [c, s.part ? s.state : 'sin pieza'])),
+      screenOf(category) {
+        const part = choreo.slots.get(category)?.part;
+        if (!part) return null;
+        const center = new THREE.Box3().setFromObject(part.group).getCenter(new THREE.Vector3()).project(bundle.camera);
+        return { x: (center.x + 1) / 2 * slot.clientWidth, y: (1 - center.y) / 2 * slot.clientHeight };
+      },
     },
   };
   return instance;

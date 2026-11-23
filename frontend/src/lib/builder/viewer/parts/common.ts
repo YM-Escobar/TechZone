@@ -94,6 +94,8 @@ export interface PartModel {
   group: THREE.Group;
   /** Contorno (aristas) que cambia de color con hover y estados. */
   outline: THREE.LineSegments;
+  /** Halo translúcido (mezcla aditiva) que hace visible el estado aunque las aristas sean finas. */
+  halo: THREE.Mesh;
   /** Materiales emisivos de la pieza (luces). */
   glows: THREE.MeshStandardMaterial[];
   /** Rotores de ventiladores (se aceleran en el encendido). */
@@ -115,9 +117,20 @@ export function finishPart(group: THREE.Group, glows: THREE.MeshStandardMaterial
   outline.position.copy(center).sub(group.position);
   outline.name = 'outline';
   group.add(outline);
+  const halo = new THREE.Mesh(
+    new THREE.BoxGeometry(size.x + 0.08, size.y + 0.08, size.z + 0.08),
+    new THREE.MeshBasicMaterial({
+      color: PALETTE.violet400, transparent: true, opacity: 0, toneMapped: false,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+    }),
+  );
+  halo.position.copy(outline.position);
+  halo.name = 'halo';
+  halo.raycast = () => {};
+  group.add(halo);
   const rotors: THREE.Object3D[] = [];
   group.traverse((object) => {
     if (object.userData.rotor) rotors.push(object.userData.rotor as THREE.Object3D);
   });
-  return { group, outline, glows, rotors, size };
+  return { group, outline, halo, glows, rotors, size };
 }
