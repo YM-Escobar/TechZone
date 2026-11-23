@@ -1,3 +1,5 @@
+from tests.conftest import PASSWORD
+
 def test_only_admin_can_access(client, make_user):
     _, user_headers = make_user()
     _, advisor_headers = make_user("asesor")
@@ -22,7 +24,7 @@ def test_change_role_status_and_delete(client, admin, make_user):
 
     assert client.patch(f"/api/admin/users/{user['id']}/status", json={"is_active": False}, headers=admin).status_code == 200
     assert client.get("/api/users/me", headers=headers).status_code == 403
-    login = client.post("/api/auth/login", data={"username": user["username"], "password": "secret123"})
+    login = client.post("/api/auth/login", data={"username": user["username"], "password": PASSWORD})
     assert login.status_code == 403
 
     assert client.delete(f"/api/admin/users/{user['id']}", headers=admin).status_code == 204

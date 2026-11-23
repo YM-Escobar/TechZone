@@ -99,9 +99,9 @@ def test_password_reset_flow(client, outbox):
     assert client.post("/api/auth/forgot-password", json={"email": "noexiste@mail.com"}).status_code == 202
 
     token = token_from_email(outbox, "juan@mail.com")
-    assert client.post("/api/auth/reset-password", json={"token": token, "new_password": "nueva12345"}).status_code == 200
-    assert client.post("/api/auth/reset-password", json={"token": token, "new_password": "otra12345"}).status_code == 400
+    assert client.post("/api/auth/reset-password", json={"token": token, "new_password": "Nueva12345!"}).status_code == 200
+    assert client.post("/api/auth/reset-password", json={"token": token, "new_password": "Otra12345!"}).status_code == 400
 
-    auth_headers(client, "juan", "nueva12345")
+    auth_headers(client, "juan", "Nueva12345!")
     # Cambiar la contraseña cierra las sesiones anteriores
     assert client.post("/api/auth/refresh", json={"refresh_token": session["refresh_token"]}).status_code == 401

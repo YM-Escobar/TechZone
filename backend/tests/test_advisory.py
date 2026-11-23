@@ -1,10 +1,10 @@
 REQUEST = {"title": "PC para edición", "purpose": "edicion_video", "budget": 1500, "preferences": "Silenciosa"}
 
 
-def test_full_advisory_flow(client, outbox, make_user, make_product):
+def test_full_advisory_flow(client, outbox, make_user, make_eligible_product):
     user, user_headers = make_user()
     _, advisor = make_user("asesor")
-    gpu = make_product(price=800)
+    gpu = make_eligible_product(price=800)
 
     advisory = client.post("/api/advisories", json=REQUEST, headers=user_headers)
     assert advisory.status_code == 201 and advisory.json()["status"] == "pendiente"
