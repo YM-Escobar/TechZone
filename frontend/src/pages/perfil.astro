@@ -143,6 +143,7 @@ import Base from '../layouts/Base.astro';
   import { date, escapeHtml } from '../lib/format';
   import { onSubmit, showAlert, str } from '../lib/forms';
   import { assertStrongPassword, attachPasswordHelp } from '../lib/password';
+  import { confirmDialog } from '../lib/dialog';
 
   const ROLE_LABELS: Record<string, string> = { usuario: 'Usuario', asesor: 'Asesor', admin: 'Administrador' };
 
@@ -266,8 +267,14 @@ import Base from '../layouts/Base.astro';
     });
 
     get('delete-account').addEventListener('click', async () => {
-      const answer = prompt(`Para confirmar, escribe tu nombre de usuario (${user.username}):`);
-      if (answer?.trim() !== user.username) return;
+      const ok = await confirmDialog({
+        title: 'Eliminar mi cuenta',
+        body: 'Se borrarán tu perfil, tus builds, publicaciones, comentarios y asesorías. Esta acción no se puede deshacer.',
+        confirmLabel: 'Eliminar definitivamente',
+        tone: 'danger',
+        requireText: user.username,
+      });
+      if (!ok) return;
       try {
         await api('/users/me', { method: 'DELETE' });
         tokens.clear();

@@ -2,8 +2,8 @@
 import Logo from './Logo.astro';
 
 const links = [
+  { href: '/builder', label: 'Armar PC' },
   { href: '/productos', label: 'Componentes' },
-  // Builds, Comunidad y Asesorías se agregan cuando estén sus páginas
 ];
 const path = Astro.url.pathname;
 ---
@@ -36,7 +36,7 @@ const path = Astro.url.pathname;
       <a href="/login" class="text-sm text-ink-400 hover:text-ink-100">Ingresar</a>
     </div>
 
-    <button id="menu-toggle" class="-mr-2 p-2 text-ink-200 md:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">
+    <button id="menu-toggle" class="-mr-2 grid size-11 place-items-center text-ink-200 md:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <path d="M3 6h14M3 10h14M3 14h14" />
       </svg>
