@@ -1,6 +1,7 @@
 
 ---
 import RegisterLayout from '../layouts/RegisterLayout.astro';
+import GoogleSignIn from '../components/auth/GoogleSignIn.astro';
 ---
 
 <RegisterLayout title="Crear cuenta">
@@ -100,6 +101,8 @@ import RegisterLayout from '../layouts/RegisterLayout.astro';
         </label>
       </div>
 
+      <div data-recaptcha class="flex min-h-[78px] justify-center"></div>
+
       <button
         type="submit"
         class="w-full rounded-sm bg-gradient-to-r from-violet-600 via-rose-500 to-pink-400 px-4 py-3 font-semibold text-white shadow-lg shadow-rose-500/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(255,45,149,0.5)] active:scale-95"
@@ -107,6 +110,8 @@ import RegisterLayout from '../layouts/RegisterLayout.astro';
         CREAR CUENTA
       </button>
     </form>
+
+    <GoogleSignIn accent="rose" />
 
     <div class="mt-7 border-t border-ink-800 pt-6 text-center">
       <p class="text-sm text-ink-400">
@@ -126,7 +131,9 @@ import RegisterLayout from '../layouts/RegisterLayout.astro';
 <script>
   import { api } from '../lib/api';
   import { login, nextUrl } from '../lib/session';
-  import { onSubmit, str } from '../lib/forms';
+  import { onSubmit, showAlert, str } from '../lib/forms';
+  import { mountRecaptcha } from '../lib/recaptcha';
+  import { mountGoogleButton } from '../lib/google';
   import { assertStrongPassword, attachPasswordHelp } from '../lib/password';
 
   attachPasswordHelp(
@@ -134,7 +141,16 @@ import RegisterLayout from '../layouts/RegisterLayout.astro';
     document.getElementById('password-rules') as HTMLElement,
   );
 
-  onSubmit(document.getElementById('register-form') as HTMLFormElement, async (data) => {
+  const registerForm = document.getElementById('register-form') as HTMLFormElement;
+  const captcha = mountRecaptcha(registerForm.querySelector('[data-recaptcha]'));
+  mountGoogleButton(
+    document.querySelector('[data-google-section]'),
+    document.querySelector('[data-google-button]'),
+    () => location.replace(nextUrl('/perfil')),
+    (message) => showAlert(registerForm.querySelector('[data-alert]'), message),
+  );
+
+  onSubmit(registerForm, async (data) => {
     const password = String(data.get('password') ?? '');
     assertStrongPassword(password);
     if (!data.get('accepted_terms')) {
@@ -146,8 +162,14 @@ import RegisterLayout from '../layouts/RegisterLayout.astro';
       full_name: str(data, 'full_name') || null,
       password,
       accepted_terms: true,
+      recaptcha_token: captcha.token(),
     };
-    await api('/auth/register', { method: 'POST', json: user, auth: false });
+    try {
+      await api('/auth/register', { method: 'POST', json: user, auth: false });
+    } catch (error) {
+      captcha.reset();
+      throw error;
+    }
     await login(user.email, password);
     location.href = nextUrl('/perfil');
   });

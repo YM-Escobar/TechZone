@@ -21,6 +21,12 @@ class UserRole(StrEnum):
     ADMIN = "admin"
 
 
+class AuthProvider(StrEnum):
+    PASSWORD = "password"
+    # Creada con Google; aún no tiene una contraseña propia
+    GOOGLE = "google"
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -37,6 +43,11 @@ class User(Base):
     # Consentimiento (Ley 1581): cuándo y qué versión de los términos aceptó
     terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     terms_version: Mapped[str | None] = mapped_column(String(20))
+    # Inicio con Google: «sub» del ID token (identificador estable de la cuenta de Google)
+    google_sub: Mapped[str | None] = mapped_column(String(255), unique=True)
+    auth_provider: Mapped[AuthProvider] = mapped_column(
+        enum_column(AuthProvider), default=AuthProvider.PASSWORD, server_default=AuthProvider.PASSWORD.value
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -54,6 +65,14 @@ class User(Base):
     reports: Mapped[list["Report"]] = relationship(
         back_populates="reporter", cascade="all, delete-orphan", foreign_keys="Report.reporter_id"
     )
+
+    @property
+    def google_linked(self) -> bool:
+        return self.google_sub is not None
+
+    @property
+    def has_password(self) -> bool:
+        return self.auth_provider != AuthProvider.GOOGLE
 
     @property
     def is_admin(self) -> bool:

@@ -5,7 +5,7 @@ import re
 
 from pydantic import AfterValidator, BaseModel, EmailStr, Field, StringConstraints, field_validator
 
-from app.Models.user import UserRole
+from app.Models.user import AuthProvider, UserRole
 from app.Schema.common_schema import ORMModel
 
 Username = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.-]+$")]
@@ -39,6 +39,8 @@ class RegisterRequest(UserCreate):
     """Registro público: exige aceptar los Términos y la Política de datos (Ley 1581 de 2012)."""
 
     accepted_terms: bool
+    # Token del widget reCAPTCHA v2; obligatorio solo si RECAPTCHA_ENABLED=true
+    recaptcha_token: str | None = None
 
     @field_validator("accepted_terms")
     @classmethod
@@ -66,6 +68,12 @@ class AdminUserUpdate(UserUpdate):
 
 class PasswordChange(BaseModel):
     current_password: str
+    new_password: Password
+
+
+class PasswordCreate(BaseModel):
+    """«Crear contraseña» para cuentas creadas con Google (no pide la actual)."""
+
     new_password: Password
 
 
@@ -97,6 +105,9 @@ class UserOut(UserPublic):
     updated_at: datetime
     terms_accepted_at: datetime | None = None
     terms_version: str | None = None
+    auth_provider: AuthProvider = AuthProvider.PASSWORD
+    google_linked: bool = False
+    has_password: bool = True
 
 
 class UserStats(BaseModel):

@@ -55,6 +55,8 @@ export interface DialogOptions {
   tone?: 'primary' | 'danger';
   /** Si se indica, el usuario debe escribir este texto exacto para habilitar la confirmación. */
   requireText?: string;
+  /** HTML (de confianza) de una casilla que hay que marcar para habilitar la confirmación. */
+  checkboxLabel?: string;
 }
 
 /** Abre un diálogo modal y resuelve true si se confirma. */
@@ -72,9 +74,14 @@ export function confirmDialog(options: DialogOptions): Promise<boolean> {
         ${options.requireText ? `
           <label class="field-label mt-4" for="${id}-i">Escribe <span class="font-mono text-ink-100">${escapeHtml(options.requireText)}</span> para confirmar</label>
           <input id="${id}-i" class="field" autocomplete="off" data-autofocus />` : ''}
+        ${options.checkboxLabel ? `
+          <div class="mt-4 flex items-start gap-3 border border-ink-700 p-3">
+            <input id="${id}-c" type="checkbox" class="mt-0.5 size-5 shrink-0 accent-rose-500" data-autofocus />
+            <label for="${id}-c" class="text-sm leading-relaxed text-ink-200">${options.checkboxLabel}</label>
+          </div>` : ''}
         <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" data-cancel class="btn-ghost">${escapeHtml(options.cancelLabel ?? 'Cancelar')}</button>
-          <button type="button" data-ok class="${options.tone === 'danger' ? 'btn-danger' : 'btn-primary'}" ${options.requireText ? 'disabled' : ''}>
+          <button type="button" data-ok class="${options.tone === 'danger' ? 'btn-danger' : 'btn-primary'}" ${options.requireText || options.checkboxLabel ? 'disabled' : ''}>
             ${escapeHtml(options.confirmLabel ?? 'Confirmar')}
           </button>
         </div>
@@ -83,10 +90,15 @@ export function confirmDialog(options: DialogOptions): Promise<boolean> {
     document.body.style.overflow = 'hidden';
     const dialog = overlay.firstElementChild as HTMLElement;
     const ok = dialog.querySelector<HTMLButtonElement>('[data-ok]')!;
-    const input = dialog.querySelector<HTMLInputElement>('input');
-    input?.addEventListener('input', () => {
-      ok.disabled = input.value.trim() !== options.requireText;
-    });
+    const input = dialog.querySelector<HTMLInputElement>('input:not([type=checkbox])');
+    const checkbox = dialog.querySelector<HTMLInputElement>('input[type=checkbox]');
+    const sync = () => {
+      ok.disabled = Boolean(
+        (input && input.value.trim() !== options.requireText) || (checkbox && !checkbox.checked),
+      );
+    };
+    input?.addEventListener('input', sync);
+    checkbox?.addEventListener('change', sync);
 
     const close = (result: boolean) => {
       release();

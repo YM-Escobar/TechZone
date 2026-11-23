@@ -38,6 +38,11 @@ export interface User {
   is_verified: boolean;
   created_at: string;
   updated_at: string;
+  terms_accepted_at?: string | null;
+  terms_version?: string | null;
+  auth_provider?: 'password' | 'google';
+  google_linked?: boolean;
+  has_password?: boolean;
 }
 
 export interface AdminStats {

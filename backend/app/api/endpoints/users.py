@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, UploadFile, status
 
 from app.api.deps import CurrentUser, DbSession, read_upload
 from app.Schema.common_schema import Message
-from app.Schema.user_schema import PasswordChange, UserOut, UserPublic, UserUpdate
+from app.Schema.user_schema import PasswordChange, PasswordCreate, UserOut, UserPublic, UserUpdate
 from app.Services.profile import ProfileService
 
 router = APIRouter(prefix="/users", tags=["perfil"])
@@ -42,6 +42,13 @@ def delete_avatar(user: CurrentUser, service: Service):
 def change_password(data: PasswordChange, user: CurrentUser, service: Service):
     service.change_password(user, data)
     return Message(detail="Contraseña actualizada correctamente")
+
+
+@router.post("/me/password", response_model=Message)
+def create_password(data: PasswordCreate, user: CurrentUser, service: Service):
+    """Solo para cuentas creadas con Google que aún no tienen contraseña propia."""
+    service.create_password(user, data.new_password)
+    return Message(detail="Contraseña creada. Ya puedes ingresar también con tu correo.")
 
 
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)

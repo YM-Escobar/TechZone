@@ -9,6 +9,7 @@ import AuthLayout from '../layouts/AuthLayout.astro';
       <label for="email" class="field-label">Correo de tu cuenta</label>
       <input id="email" name="email" type="email" class="field" autocomplete="email" required />
     </div>
+    <div data-recaptcha class="flex min-h-[78px] justify-start"></div>
     <button type="submit" class="btn-primary w-full">Enviar enlace</button>
   </form>
   <p class="mt-6 text-sm text-ink-400"><a href="/login" class="text-violet-400 hover:text-violet-300">← Volver a ingresar</a></p>
@@ -17,13 +18,22 @@ import AuthLayout from '../layouts/AuthLayout.astro';
 <script>
   import { api } from '../lib/api';
   import { onSubmit, str } from '../lib/forms';
+  import { mountRecaptcha } from '../lib/recaptcha';
 
-  onSubmit(document.getElementById('forgot-form') as HTMLFormElement, async (data) => {
-    const res = await api<{ detail: string }>('/auth/forgot-password', {
-      method: 'POST',
-      json: { email: str(data, 'email') },
-      auth: false,
-    });
-    return res.detail;
+  const form = document.getElementById('forgot-form') as HTMLFormElement;
+  const captcha = mountRecaptcha(form.querySelector('[data-recaptcha]'));
+
+  onSubmit(form, async (data) => {
+    const recaptcha_token = captcha.token();
+    try {
+      const res = await api<{ detail: string }>('/auth/forgot-password', {
+        method: 'POST',
+        json: { email: str(data, 'email'), recaptcha_token },
+        auth: false,
+      });
+      return res.detail;
+    } finally {
+      captcha.reset();
+    }
   });
 </script>

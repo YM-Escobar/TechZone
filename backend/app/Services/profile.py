@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import BadRequestError, ConflictError, NotFoundError
 from app.core.security import hash_password, verify_password
 from app.Models.auth import TokenPurpose
-from app.Models.user import User
+from app.Models.user import AuthProvider, User
 from app.Repository.auth_repository import AuthTokenRepository
 from app.Repository.user_repository import UserRepository
 from app.Schema.common_schema import update_data
@@ -52,6 +52,14 @@ class ProfileService:
         # Cierra las sesiones abiertas en otros dispositivos
         self.tokens.invalidate_for_user(user.id, TokenPurpose.REFRESH)
         self.audit.record("password_change", user, "user", user.id)
+
+    def create_password(self, user: User, new_password: str) -> None:
+        if user.has_password:
+            raise ConflictError("Tu cuenta ya tiene contraseña; usa «Cambiar contraseña»")
+        user.hashed_password = hash_password(new_password)
+        user.auth_provider = AuthProvider.PASSWORD
+        self.users.save(user)
+        self.audit.record("password_set", user, "user", user.id)
 
     def delete_account(self, user: User) -> None:
         if user.is_admin and self.users.count_active_admins() <= 1:

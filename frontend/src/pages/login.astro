@@ -2,6 +2,7 @@
 ---
 import LoginLayout from '../layouts/LoginLayout.astro';
 import Logo from '../components/Logo.astro';
+import GoogleSignIn from '../components/auth/GoogleSignIn.astro';
 ---
 
 <LoginLayout title="Ingresar">
@@ -79,6 +80,8 @@ import Logo from '../components/Logo.astro';
         </div>
       </div>
 
+      <div data-recaptcha class="flex min-h-[78px] justify-center"></div>
+
       <!-- Botón con degradado violeta y rosa -->
       <button
         type="submit"
@@ -87,6 +90,8 @@ import Logo from '../components/Logo.astro';
         INGRESAR A TECHZONE
       </button>
     </form>
+
+    <GoogleSignIn />
 
     <div class="mt-7 border-t border-ink-800 pt-6 text-center">
       <p class="text-sm text-ink-400">
@@ -110,7 +115,9 @@ import Logo from '../components/Logo.astro';
 
 <script>
   import { currentUser, login, nextUrl } from '../lib/session';
-  import { onSubmit, str } from '../lib/forms';
+  import { onSubmit, showAlert, str } from '../lib/forms';
+  import { mountRecaptcha } from '../lib/recaptcha';
+  import { mountGoogleButton } from '../lib/google';
 
   currentUser().then((user) => user && location.replace(nextUrl()));
 
@@ -123,7 +130,16 @@ import Logo from '../components/Logo.astro';
     togglePassword.textContent = ocultar ? 'Ocultar' : 'Mostrar';
   });
 
-  onSubmit(document.getElementById('login-form') as HTMLFormElement, async (data) => {
+  const loginForm = document.getElementById('login-form') as HTMLFormElement;
+  const captcha = mountRecaptcha(loginForm.querySelector('[data-recaptcha]'));
+  mountGoogleButton(
+    document.querySelector('[data-google-section]'),
+    document.querySelector('[data-google-button]'),
+    () => location.replace(nextUrl()),
+    (message) => showAlert(loginForm.querySelector('[data-alert]'), message),
+  );
+
+  onSubmit(loginForm, async (data) => {
     const identifier = str(data, 'identifier');
     const password = String(data.get('password') ?? '');
 
@@ -131,7 +147,13 @@ import Logo from '../components/Logo.astro';
       throw new Error('Completa tu usuario y contraseña.');
     }
 
-    await login(identifier, password);
+    const token = captcha.token();
+    try {
+      await login(identifier, password, token);
+    } catch (error) {
+      captcha.reset();
+      throw error;
+    }
     location.href = nextUrl();
   });
 </script>

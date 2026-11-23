@@ -1,11 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.api.deps import CurrentUser, DbSession
 from app.Schema.auth_schema import (
     ForgotPasswordRequest,
+    GoogleLoginRequest,
     RefreshRequest,
     ResetPasswordRequest,
     Token,
@@ -14,6 +15,8 @@ from app.Schema.auth_schema import (
 from app.Schema.common_schema import Message
 from app.Schema.user_schema import RegisterRequest, UserOut
 from app.Services.auth import AuthService
+from app.Services.google_auth import GoogleAuthService
+from app.Services.recaptcha import verify_recaptcha
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -28,13 +31,25 @@ Service = Annotated[AuthService, Depends(get_service)]
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register(data: RegisterRequest, service: Service, background_tasks: BackgroundTasks):
     """Requiere `accepted_terms: true`; guarda la fecha y la versión aceptadas."""
+    verify_recaptcha(data.recaptcha_token)
     return service.register(data, background_tasks)
 
 
 @router.post("/login", response_model=Token)
-def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], service: Service):
-    """`username` acepta el correo o el nombre de usuario."""
+def login(
+    form: Annotated[OAuth2PasswordRequestForm, Depends()],
+    service: Service,
+    recaptcha_token: Annotated[str | None, Form()] = None,
+):
+    """`username` acepta el correo o el nombre de usuario. `recaptcha_token` si reCAPTCHA está activo."""
+    verify_recaptcha(recaptcha_token)
     return service.login(form.username, form.password)
+
+
+@router.post("/google", response_model=Token)
+def login_google(data: GoogleLoginRequest, db: DbSession):
+    """Valida el ID token de Google. Cuenta nueva sin `accepted_terms` → 428 para pedir el consentimiento."""
+    return GoogleAuthService(db).login(data.credential, data.accepted_terms)
 
 
 @router.post("/refresh", response_model=Token)
@@ -68,6 +83,7 @@ def resend_verification(user: CurrentUser, service: Service, background_tasks: B
 
 @router.post("/forgot-password", response_model=Message, status_code=status.HTTP_202_ACCEPTED)
 def forgot_password(data: ForgotPasswordRequest, service: Service, background_tasks: BackgroundTasks):
+    verify_recaptcha(data.recaptcha_token)
     service.request_password_reset(data.email, background_tasks)
     return Message(detail="Si el correo está registrado, recibirás un enlace para recuperar tu contraseña")
 

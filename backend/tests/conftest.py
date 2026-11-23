@@ -21,6 +21,8 @@ os.environ.update({
     "FIRST_ADMIN_USERNAME": "admin",
     "FIRST_ADMIN_PASSWORD": "Admin12345!",
     "LOGIN_MAX_FAILURES_PER_IP": "1000",
+    "RECAPTCHA_ENABLED": "false",
+    "GOOGLE_CLIENT_ID": "cliente-de-prueba.apps.googleusercontent.com",
     "UPLOAD_DIR": str(_tmp / "uploads"),
     "SMTP_HOST": "",
     "REQUIRE_EMAIL_VERIFICATION": "false",

@@ -35,6 +35,13 @@ class Settings(BaseSettings):
     # Versión vigente de /terminos y /privacidad (debe coincidir con LEGAL_VERSION del frontend)
     TERMS_VERSION: str = "1.0"
 
+    # Inicio de sesión con Google (ID de cliente OAuth de tipo «Aplicación web»)
+    GOOGLE_CLIENT_ID: str = ""
+
+    # reCAPTCHA v2 casilla. En pruebas y sin claves: false
+    RECAPTCHA_ENABLED: bool = False
+    RECAPTCHA_SECRET_KEY: str = ""
+
     # RN-004: bloqueo por intentos fallidos (ventana fija en minutos)
     LOGIN_MAX_FAILURES: int = 5
     LOGIN_MAX_FAILURES_PER_IP: int = 20

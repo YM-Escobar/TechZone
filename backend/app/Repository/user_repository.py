@@ -15,6 +15,9 @@ class UserRepository(BaseRepository[User]):
     def get_by_username(self, username: str) -> User | None:
         return self.db.scalar(select(User).where(func.lower(User.username) == username.lower()))
 
+    def get_by_google_sub(self, sub: str) -> User | None:
+        return self.db.scalar(select(User).where(User.google_sub == sub))
+
     def get_by_login(self, identifier: str) -> User | None:
         """Busca por correo o por nombre de usuario."""
         value = identifier.lower()

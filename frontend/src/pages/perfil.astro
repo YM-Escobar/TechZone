@@ -28,10 +28,11 @@ import Base from '../layouts/Base.astro';
             <div class="h-4 w-56 max-w-full animate-pulse bg-ink-800"></div>
           </div>
         </div>
-        <div class="grid gap-px border-t border-ink-800 bg-ink-800 sm:grid-cols-3">
+        <div class="grid gap-px border-t border-ink-800 bg-ink-800 sm:grid-cols-2 lg:grid-cols-4">
           <div class="bg-ink-900 px-5 py-4"><p class="label">Correo</p><p id="profile-email" class="mt-1 truncate text-sm text-ink-200">—</p></div>
           <div class="bg-ink-900 px-5 py-4"><p class="label">Miembro desde</p><p id="profile-created" class="mt-1 text-sm text-ink-200">—</p></div>
           <div class="bg-ink-900 px-5 py-4"><p class="label">Tipo de cuenta</p><p id="profile-role" class="mt-1 text-sm text-ink-200">—</p></div>
+          <div class="bg-ink-900 px-5 py-4"><p class="label">Inicio de sesión</p><p id="profile-provider" class="mt-1 text-sm text-ink-200">—</p></div>
         </div>
       </section>
 
@@ -95,12 +96,12 @@ import Base from '../layouts/Base.astro';
           <section class="panel p-5 sm:p-6">
             <div class="mb-5 border-b border-ink-800 pb-4">
               <p class="label text-rose-300">Seguridad // Cuenta</p>
-              <h2 class="mt-1 text-lg font-semibold">Cambiar contraseña</h2>
-              <p class="mt-1 text-sm text-ink-400">Usa una contraseña segura y única.</p>
+              <h2 id="password-title" class="mt-1 text-lg font-semibold">Cambiar contraseña</h2>
+              <p id="password-intro" class="mt-1 text-sm text-ink-400">Usa una contraseña segura y única.</p>
             </div>
             <form id="password-form" class="space-y-4">
               <div data-alert hidden></div>
-              <div>
+              <div id="current-password-field">
                 <label for="current_password" class="field-label">Contraseña actual</label>
                 <input id="current_password" name="current_password" type="password" class="field" autocomplete="current-password" required />
               </div>
@@ -191,6 +192,24 @@ import Base from '../layouts/Base.astro';
     get('profile-role').innerHTML = user.role === 'admin'
       ? `${escapeHtml(ROLE_LABELS[user.role])} <a href="/admin" class="ml-2 font-mono text-[10px] uppercase tracking-wider text-violet-300 hover:text-rose-300">Abrir panel →</a>`
       : escapeHtml(ROLE_LABELS[user.role] ?? user.role);
+    get('profile-provider').textContent = user.has_password === false
+      ? 'Solo Google'
+      : user.google_linked ? 'Correo y contraseña · Google' : 'Correo y contraseña';
+  }
+
+  /** Cuentas creadas con Google: «Crear contraseña» sin pedir la actual. */
+  function setupPasswordMode(user: User) {
+    const createMode = user.has_password === false;
+    get('password-title').textContent = createMode ? 'Crear contraseña' : 'Cambiar contraseña';
+    get('password-intro').textContent = createMode
+      ? 'Tu cuenta se creó con Google. Crea una contraseña para ingresar también con tu correo.'
+      : 'Usa una contraseña segura y única.';
+    const current = get('current-password-field');
+    current.hidden = createMode;
+    (get('current_password') as HTMLInputElement).required = !createMode;
+    (get('password-form').querySelector('button[type=submit]') as HTMLButtonElement).textContent =
+      createMode ? 'Crear contraseña' : 'Actualizar contraseña';
+    return createMode;
   }
 
   async function main() {
@@ -235,13 +254,24 @@ import Base from '../layouts/Base.astro';
 
     const passwordForm = get('password-form') as HTMLFormElement;
     attachPasswordHelp(get('new_password') as HTMLInputElement, get('new-password-rules'));
+    let createMode = setupPasswordMode(user);
     onSubmit(passwordForm, async (data) => {
       assertStrongPassword(String(data.get('new_password') ?? ''));
-      const res = await api<{ detail: string }>('/users/me/password', {
-        method: 'PUT',
-        json: { current_password: data.get('current_password'), new_password: data.get('new_password') },
-      });
+      const res = createMode
+        ? await api<{ detail: string }>('/users/me/password', {
+          method: 'POST',
+          json: { new_password: data.get('new_password') },
+        })
+        : await api<{ detail: string }>('/users/me/password', {
+          method: 'PUT',
+          json: { current_password: data.get('current_password'), new_password: data.get('new_password') },
+        });
       passwordForm.reset();
+      if (createMode) {
+        const fresh = await api<User>('/users/me');
+        render(fresh);
+        createMode = setupPasswordMode(fresh);
+      }
       return res.detail;
     });
 
