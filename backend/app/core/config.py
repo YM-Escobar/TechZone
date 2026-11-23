@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     RECAPTCHA_ENABLED: bool = False
     RECAPTCHA_SECRET_KEY: str = ""
 
+    # Recomendador: ancho del haz de la búsqueda (más ancho = más combinaciones, más lento)
+    RECOMMENDER_BEAM_WIDTH: int = 30
+
     # RN-004: bloqueo por intentos fallidos (ventana fija en minutos)
     LOGIN_MAX_FAILURES: int = 5
     LOGIN_MAX_FAILURES_PER_IP: int = 20

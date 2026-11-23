@@ -1,8 +1,9 @@
 from datetime import datetime
+from decimal import Decimal
 from enum import StrEnum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import Boolean, DateTime, String, Text, func
+from sqlalchemy import JSON, Boolean, DateTime, Numeric, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
@@ -13,6 +14,7 @@ if TYPE_CHECKING:
     from app.Models.auth import AuthToken
     from app.Models.build import Build
     from app.Models.community import Comment, Post, PostLike, Report
+    from app.Models.favorite import Favorite
 
 
 class UserRole(StrEnum):
@@ -45,6 +47,10 @@ class User(Base):
     terms_version: Mapped[str | None] = mapped_column(String(20))
     # Inicio con Google: «sub» del ID token (identificador estable de la cuenta de Google)
     google_sub: Mapped[str | None] = mapped_column(String(255), unique=True)
+    # RF-007: preferencias para recomendaciones
+    budget_usd: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    preferred_use: Mapped[str | None] = mapped_column(String(30))
+    current_hardware: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON)
     auth_provider: Mapped[AuthProvider] = mapped_column(
         enum_column(AuthProvider), default=AuthProvider.PASSWORD, server_default=AuthProvider.PASSWORD.value
     )
@@ -55,6 +61,7 @@ class User(Base):
 
     # Al eliminar un usuario se elimina todo su contenido
     builds: Mapped[list["Build"]] = relationship(back_populates="owner", cascade="all, delete-orphan")
+    favorites: Mapped[list["Favorite"]] = relationship(cascade="all, delete-orphan")
     posts: Mapped[list["Post"]] = relationship(back_populates="author", cascade="all, delete-orphan")
     comments: Mapped[list["Comment"]] = relationship(back_populates="author", cascade="all, delete-orphan")
     likes: Mapped[list["PostLike"]] = relationship(back_populates="user", cascade="all, delete-orphan")

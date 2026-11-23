@@ -12,7 +12,7 @@ from app.Services import storage
 from app.Services.audit import AuditService
 from app.Services.auth import ensure_user_unique
 
-PROFILE_NULLABLE = {"full_name", "bio", "avatar_url"}
+PROFILE_NULLABLE = {"full_name", "bio", "avatar_url", "budget_usd", "preferred_use", "current_hardware"}
 
 
 class ProfileService:

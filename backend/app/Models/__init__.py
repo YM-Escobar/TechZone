@@ -4,6 +4,7 @@ from app.Models.product import Product, ProductCategory
 from app.Models.build import Build, BuildItem
 from app.Models.advisory import AdvisoryPurpose, AdvisoryRequest, AdvisoryStatus
 from app.Models.audit import AuditLog, LoginAttempt
+from app.Models.favorite import Favorite
 from app.Models.community import Comment, Post, PostLike, Report, ReportStatus
 
 __all__ = [
@@ -12,6 +13,6 @@ __all__ = [
     "Product", "ProductCategory",
     "Build", "BuildItem",
     "AdvisoryPurpose", "AdvisoryRequest", "AdvisoryStatus",
-    "AuditLog", "LoginAttempt",
+    "AuditLog", "LoginAttempt", "Favorite",
     "Comment", "Post", "PostLike", "Report", "ReportStatus",
 ]

@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 from typing import Annotated
 
 import re
@@ -6,7 +7,7 @@ import re
 from pydantic import AfterValidator, BaseModel, EmailStr, Field, StringConstraints, field_validator
 
 from app.Models.user import AuthProvider, UserRole
-from app.Schema.common_schema import ORMModel
+from app.Schema.common_schema import Money, ORMModel
 
 Username = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.-]+$")]
 # RN-001: mínimo 8 caracteres con mayúscula, minúscula, número y símbolo
@@ -54,11 +55,32 @@ class AdminUserCreate(UserCreate):
     role: UserRole = UserRole.USER
 
 
+class HardwareItem(BaseModel):
+    """Pieza que el usuario ya tiene; product_id si está en el catálogo."""
+
+    product_id: int | None = None
+    name: str = Field(min_length=1, max_length=150)
+    category: str = Field(min_length=2, max_length=30)
+
+
 class UserUpdate(BaseModel):
     username: Username | None = None
     full_name: str | None = Field(default=None, max_length=120)
     bio: str | None = Field(default=None, max_length=1000)
     avatar_url: str | None = Field(default=None, max_length=500)
+    # RF-007: preferencias (opcionales)
+    budget_usd: Decimal | None = Field(default=None, ge=0, le=100_000)
+    preferred_use: str | None = None
+    current_hardware: list[HardwareItem] | None = Field(default=None, max_length=20)
+
+    @field_validator("preferred_use")
+    @classmethod
+    def known_use(cls, value: str | None) -> str | None:
+        from app.Services.recommendations.profiles import PROFILES
+
+        if value is not None and value not in PROFILES:
+            raise ValueError(f"Uso desconocido. Opciones: {', '.join(PROFILES)}")
+        return value
 
 
 class AdminUserUpdate(UserUpdate):
@@ -108,6 +130,9 @@ class UserOut(UserPublic):
     auth_provider: AuthProvider = AuthProvider.PASSWORD
     google_linked: bool = False
     has_password: bool = True
+    budget_usd: Money | None = None
+    preferred_use: str | None = None
+    current_hardware: list[HardwareItem] | None = None
 
 
 class UserStats(BaseModel):
