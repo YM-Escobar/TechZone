@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.exceptions import BadRequestError, ConflictError, ForbiddenError, UnauthorizedError
+from app.core.request_context import current_ip
 from app.core.security import create_access_token, generate_token, hash_password, hash_token, verify_password
 from app.Models.auth import AuthToken, TokenPurpose
 from app.Models.user import User, UserRole
@@ -13,6 +14,8 @@ from app.Repository.user_repository import UserRepository
 from app.Schema.auth_schema import Token
 from app.Schema.user_schema import UserCreate
 from app.Services import mailer
+from app.Services.audit import AuditService
+from app.Services.login_guard import LoginGuard
 
 TOKEN_TTL = {
     TokenPurpose.REFRESH: timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
@@ -58,6 +61,8 @@ class AuthService:
     def __init__(self, db: Session):
         self.users = UserRepository(db)
         self.tokens = AuthTokenRepository(db)
+        self.audit = AuditService(db)
+        self.guard = LoginGuard(db)
 
     # Registro y sesión
 
@@ -68,10 +73,20 @@ class AuthService:
 
     def login(self, identifier: str, password: str) -> Token:
         user = self.users.get_by_login(identifier.strip())
+        # Correo y usuario de una misma cuenta cuentan juntos para el bloqueo (RN-004)
+        account_key = user.email.lower() if user else identifier.strip().lower()[:255]
+        ip = current_ip() or "desconocida"
+        self.guard.ensure_not_locked(account_key, ip)
+
         if user is None or not verify_password(password, user.hashed_password):
+            if self.guard.register_failure(account_key, ip):
+                self.audit.record("login_blocked", user, "user", user.id if user else None,
+                                  {"identifier": account_key})
             raise UnauthorizedError("Correo/usuario o contraseña incorrectos")
         if not user.is_active:
             raise ForbiddenError("Tu cuenta está desactivada")
+        self.guard.register_success(account_key, ip)
+        self.audit.record("login", user, "user", user.id)
         return self._issue_session(user)
 
     def refresh(self, refresh_token: str) -> Token:
@@ -92,9 +107,11 @@ class AuthService:
         if stored is not None and stored.used_at is None:
             stored.used_at = datetime.now(timezone.utc)
             self.tokens.save(stored)
+            self.audit.record("logout", stored.user_id, "user", stored.user_id)
 
     def logout_all(self, user: User) -> None:
         self.tokens.invalidate_for_user(user.id, TokenPurpose.REFRESH)
+        self.audit.record("logout_all", user, "user", user.id)
 
     # Verificación de correo
 
@@ -125,6 +142,7 @@ class AuthService:
         self.users.save(stored.user)
         # Al cambiar la contraseña se cierran las sesiones abiertas
         self.tokens.invalidate_for_user(stored.user_id, TokenPurpose.REFRESH)
+        self.audit.record("password_reset", stored.user_id, "user", stored.user_id)
 
     # Auxiliares
 

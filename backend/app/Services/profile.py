@@ -9,6 +9,7 @@ from app.Repository.user_repository import UserRepository
 from app.Schema.common_schema import update_data
 from app.Schema.user_schema import PasswordChange, UserUpdate
 from app.Services import storage
+from app.Services.audit import AuditService
 from app.Services.auth import ensure_user_unique
 
 PROFILE_NULLABLE = {"full_name", "bio", "avatar_url"}
@@ -18,6 +19,7 @@ class ProfileService:
     def __init__(self, db: Session):
         self.users = UserRepository(db)
         self.tokens = AuthTokenRepository(db)
+        self.audit = AuditService(db)
 
     def update(self, user: User, data: UserUpdate) -> User:
         changes = update_data(data, PROFILE_NULLABLE)
@@ -49,6 +51,7 @@ class ProfileService:
         self.users.save(user)
         # Cierra las sesiones abiertas en otros dispositivos
         self.tokens.invalidate_for_user(user.id, TokenPurpose.REFRESH)
+        self.audit.record("password_change", user, "user", user.id)
 
     def delete_account(self, user: User) -> None:
         if user.is_admin and self.users.count_active_admins() <= 1:

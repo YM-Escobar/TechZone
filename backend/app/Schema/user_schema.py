@@ -1,13 +1,31 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, EmailStr, Field, StringConstraints
+import re
+
+from pydantic import AfterValidator, BaseModel, EmailStr, Field, StringConstraints
 
 from app.Models.user import UserRole
 from app.Schema.common_schema import ORMModel
 
 Username = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.-]+$")]
-Password = Annotated[str, StringConstraints(min_length=8, max_length=128)]
+# RN-001: mínimo 8 caracteres con mayúscula, minúscula, número y símbolo
+PASSWORD_RULES: list[tuple[str, str]] = [
+    (r"[A-Z]", "una letra mayúscula"),
+    (r"[a-z]", "una letra minúscula"),
+    (r"\d", "un número"),
+    (r"[^A-Za-z0-9\s]", "un símbolo"),
+]
+
+
+def check_password_strength(value: str) -> str:
+    missing = [label for pattern, label in PASSWORD_RULES if not re.search(pattern, value)]
+    if missing:
+        raise ValueError("La contraseña debe incluir " + ", ".join(missing))
+    return value
+
+
+Password = Annotated[str, StringConstraints(min_length=8, max_length=128), AfterValidator(check_password_strength)]
 
 
 class UserCreate(BaseModel):

@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api.router import api_router
 from app.core.config import settings
 from app.core.exceptions import AppError
+from app.core.request_context import RequestContextMiddleware
 from app.db.init_db import init_db
 from app.Services.storage import UPLOAD_URL_PREFIX, upload_root
 
@@ -23,6 +24,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title=settings.PROJECT_NAME, version="0.2.0", lifespan=lifespan)
 
+app.add_middleware(RequestContextMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,

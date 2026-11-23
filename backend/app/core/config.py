@@ -32,6 +32,13 @@ class Settings(BaseSettings):
     FIRST_ADMIN_USERNAME: str = "admin"
     FIRST_ADMIN_PASSWORD: str | None = None
 
+    # RN-004: bloqueo por intentos fallidos (ventana fija en minutos)
+    LOGIN_MAX_FAILURES: int = 5
+    LOGIN_MAX_FAILURES_PER_IP: int = 20
+    LOGIN_LOCK_WINDOW_MINUTES: int = 15
+    # Usar X-Forwarded-For para la IP del cliente (solo detrás de un proxy de confianza)
+    TRUST_PROXY_HEADERS: bool = False
+
     # RESEND: si no se configura RESEND_API_KEY, los correos solo se escriben en el log
     RESEND_API_KEY: str = ""
     RESEND_FROM_EMAIL: str = "TechZone <no-reply@techzonegroup.com>"

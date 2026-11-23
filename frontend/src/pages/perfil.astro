@@ -107,7 +107,7 @@ import Base from '../layouts/Base.astro';
               <div>
                 <label for="new_password" class="field-label">Contraseña nueva</label>
                 <input id="new_password" name="new_password" type="password" class="field" autocomplete="new-password" required minlength="8" />
-                <p class="mt-1.5 text-[11px] text-ink-500">Debe tener al menos 8 caracteres.</p>
+                <ul id="new-password-rules" class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs" aria-live="polite"></ul>
               </div>
               <button type="submit" class="btn-ghost w-full">Actualizar contraseña</button>
             </form>
@@ -142,6 +142,7 @@ import Base from '../layouts/Base.astro';
   import { requireUser, setUser } from '../lib/session';
   import { date, escapeHtml } from '../lib/format';
   import { onSubmit, showAlert, str } from '../lib/forms';
+  import { assertStrongPassword, attachPasswordHelp } from '../lib/password';
 
   const ROLE_LABELS: Record<string, string> = { usuario: 'Usuario', asesor: 'Asesor', admin: 'Administrador' };
 
@@ -232,7 +233,9 @@ import Base from '../layouts/Base.astro';
     });
 
     const passwordForm = get('password-form') as HTMLFormElement;
+    attachPasswordHelp(get('new_password') as HTMLInputElement, get('new-password-rules'));
     onSubmit(passwordForm, async (data) => {
+      assertStrongPassword(String(data.get('new_password') ?? ''));
       const res = await api<{ detail: string }>('/users/me/password', {
         method: 'PUT',
         json: { current_password: data.get('current_password'), new_password: data.get('new_password') },

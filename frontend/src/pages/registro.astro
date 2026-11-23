@@ -88,9 +88,7 @@ import RegisterLayout from '../layouts/RegisterLayout.astro';
           required
           minlength="8"
         />
-        <p class="mt-1 text-xs text-ink-500">
-          Mínimo 8 caracteres.
-        </p>
+        <ul id="password-rules" class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs" aria-live="polite"></ul>
       </div>
 
       <button
@@ -120,9 +118,16 @@ import RegisterLayout from '../layouts/RegisterLayout.astro';
   import { api } from '../lib/api';
   import { login, nextUrl } from '../lib/session';
   import { onSubmit, str } from '../lib/forms';
+  import { assertStrongPassword, attachPasswordHelp } from '../lib/password';
+
+  attachPasswordHelp(
+    document.getElementById('password') as HTMLInputElement,
+    document.getElementById('password-rules') as HTMLElement,
+  );
 
   onSubmit(document.getElementById('register-form') as HTMLFormElement, async (data) => {
     const password = String(data.get('password') ?? '');
+    assertStrongPassword(password);
     const user = {
       email: str(data, 'email'),
       username: str(data, 'username'),
