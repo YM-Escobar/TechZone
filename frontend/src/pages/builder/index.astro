@@ -5,11 +5,13 @@ import BuilderSidebar from '../../components/build/BuilderSidebar.astro';
 import BuilderViewer from '../../components/build/BuilderViewer.astro';
 import BuilderSpecifications from '../../components/build/BuilderSpecifications.astro';
 import BuilderProducts from '../../components/build/BuilderProducts.astro';
+import BuilderAutoBuild from '../../components/build/BuilderAutoBuild.astro';
 ---
 
 <Base title="PC Builder | TechZone" showChrome={false}>
   <div class="builder-page min-h-full bg-ink-950 text-ink-100">
     <BuilderHeader />
+    <BuilderAutoBuild />
     <div class="builder-layout grid min-w-0">
       <BuilderSidebar />
       <BuilderViewer />
@@ -21,9 +23,13 @@ import BuilderProducts from '../../components/build/BuilderProducts.astro';
 
 <script>
   import { initializeBuilder } from '../../lib/builder/ui';
+  import { mountAutoBuild } from '../../lib/builder/auto-build';
 
   const root = document.querySelector<HTMLElement>('.builder-page');
-  if (root) initializeBuilder(root);
+  const controller = root ? initializeBuilder(root) : null;
+  if (controller) {
+    mountAutoBuild(controller, document.getElementById('autobuild-open'));
+  }
 </script>
 
 <style>

@@ -1,0 +1,395 @@
+---
+/*
+  «Armar por mí» (RF-011): panel lateral para generar un ensamble 100 % compatible
+  según el perfil de uso y el presupuesto, y barra de resumen con «Otra opción» y «Deshacer».
+  La lógica está en lib/builder/auto-build.ts.
+*/
+---
+
+<div id="autobuild-summary" class="autobuild-summary" hidden>
+  <div class="autobuild-summary__inner">
+    <span class="autobuild-summary__dot" aria-hidden="true"></span>
+    <p id="autobuild-summary-text" class="autobuild-summary__text" aria-live="polite"></p>
+    <div class="autobuild-summary__actions">
+      <button type="button" id="autobuild-why" class="autobuild-chip" aria-expanded="false" aria-controls="autobuild-why-panel">Por qué</button>
+      <button type="button" id="autobuild-next" class="autobuild-chip">Otra opción</button>
+      <button type="button" id="autobuild-undo" class="autobuild-chip">Deshacer</button>
+    </div>
+  </div>
+  <div id="autobuild-why-panel" class="autobuild-why" hidden></div>
+</div>
+
+<div id="autobuild-drawer" class="autobuild-drawer" hidden>
+  <div class="autobuild-drawer__backdrop" data-close></div>
+  <section class="autobuild-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="autobuild-title" tabindex="-1">
+    <header class="autobuild-drawer__head">
+      <div>
+        <p class="autobuild-eyebrow">RECOMENDADOR // ARMAR POR MÍ</p>
+        <h2 id="autobuild-title">Arma un PC compatible en un clic</h2>
+        <p class="autobuild-lead">Elige para qué lo vas a usar y cuánto quieres gastar. Llenamos el Builder con piezas que encajan entre sí.</p>
+      </div>
+      <button type="button" class="autobuild-close" data-close aria-label="Cerrar">×</button>
+    </header>
+
+    <form id="autobuild-form" class="autobuild-form" novalidate>
+      <fieldset>
+        <legend class="autobuild-legend"><span>01</span> Perfil de uso</legend>
+        <div id="autobuild-profiles" class="autobuild-profiles" role="radiogroup" aria-label="Perfil de uso">
+          <p class="autobuild-muted">Cargando perfiles…</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="autobuild-legend"><span>02</span> Presupuesto (USD)</legend>
+        <div class="autobuild-budget">
+          <input id="autobuild-budget-range" type="range" min="300" max="5000" step="50" value="1200" aria-label="Presupuesto en USD" />
+          <label class="autobuild-budget__field">
+            <span aria-hidden="true">USD</span>
+            <input id="autobuild-budget" name="presupuesto" type="number" min="300" max="100000" step="10" value="1200" inputmode="numeric" aria-label="Presupuesto en dólares" />
+          </label>
+        </div>
+        <p id="autobuild-budget-hint" class="autobuild-hint" aria-live="polite"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend class="autobuild-legend"><span>03</span> Marcas <small>(opcional)</small></legend>
+        <div class="autobuild-brands">
+          <label>
+            <span>Procesador</span>
+            <select id="autobuild-cpu" class="field">
+              <option value="">Sin preferencia</option>
+              <option value="AMD">AMD</option>
+              <option value="Intel">Intel</option>
+            </select>
+          </label>
+          <label>
+            <span>Tarjeta gráfica</span>
+            <select id="autobuild-gpu" class="field">
+              <option value="">Sin preferencia</option>
+              <option value="NVIDIA">NVIDIA</option>
+              <option value="AMD">AMD</option>
+              <option value="Intel">Intel</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <div id="autobuild-alert" role="alert" hidden></div>
+
+      <button type="submit" id="autobuild-submit" class="btn-primary autobuild-submit">
+        <span aria-hidden="true">✦</span> Generar ensamble
+      </button>
+      <p class="autobuild-muted">El gabinete no se evalúa. Los precios son de referencia.</p>
+    </form>
+  </section>
+</div>
+
+<style>
+  .autobuild-summary {
+    border-bottom: 1px solid var(--color-ink-800);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-violet-950) 80%, transparent), var(--color-ink-950) 70%);
+  }
+
+  .autobuild-summary__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 10px clamp(16px, 3vw, 36px);
+  }
+
+  .autobuild-summary__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-ok);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--color-ok) 70%, transparent);
+  }
+
+  .autobuild-summary__text {
+    flex: 1 1 320px;
+    margin: 0;
+    color: var(--color-ink-100);
+    font: 500 11px/1.5 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .autobuild-summary__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .autobuild-chip {
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 1px solid var(--color-ink-700);
+    border-radius: var(--radius-sm);
+    background: var(--color-ink-900);
+    color: var(--color-ink-100);
+    font: 600 11px var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .autobuild-chip:hover:not(:disabled) {
+    border-color: var(--color-rose-500);
+  }
+
+  .autobuild-chip:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .autobuild-why {
+    display: grid;
+    gap: 8px;
+    padding: 0 clamp(16px, 3vw, 36px) 14px;
+    color: var(--color-ink-200);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .autobuild-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+  }
+
+  .autobuild-drawer__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 0.6);
+  }
+
+  .autobuild-drawer__panel {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    width: min(460px, 100vw);
+    overflow-y: auto;
+    border-left: 1px solid var(--color-ink-700);
+    background: var(--color-ink-950);
+    box-shadow: -20px 0 60px rgb(0 0 0 / 0.5);
+    outline: none;
+    animation: autobuild-in 220ms ease-out;
+  }
+
+  @keyframes autobuild-in {
+    from {
+      transform: translateX(24px);
+      opacity: 0;
+    }
+  }
+
+  .autobuild-drawer__head {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 22px 22px 14px;
+    border-bottom: 1px solid var(--color-ink-800);
+  }
+
+  .autobuild-eyebrow {
+    margin: 0;
+    color: var(--color-violet-300);
+    font: 500 11px var(--font-mono);
+    letter-spacing: 0.12em;
+  }
+
+  .autobuild-drawer__head h2 {
+    margin: 6px 0 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .autobuild-lead {
+    margin: 6px 0 0;
+    color: var(--color-ink-400);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .autobuild-close {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    place-items: center;
+    border: 1px solid var(--color-ink-700);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-ink-200);
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  .autobuild-form {
+    display: grid;
+    gap: 22px;
+    padding: 20px 22px 28px;
+  }
+
+  .autobuild-form fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .autobuild-legend {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 10px;
+    color: var(--color-ink-100);
+    font: 600 12px var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .autobuild-legend span {
+    color: var(--color-rose-400);
+  }
+
+  .autobuild-legend small {
+    color: var(--color-ink-400);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .autobuild-profiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  :global(.autobuild-profile) {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 4px 10px;
+    align-items: center;
+    min-height: 64px;
+    padding: 10px;
+    border: 1px solid var(--color-ink-700);
+    border-radius: var(--radius-sm);
+    background: var(--color-ink-900);
+    color: var(--color-ink-200);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 150ms ease, background 150ms ease;
+  }
+
+  :global(.autobuild-profile:hover) {
+    border-color: var(--color-violet-400);
+  }
+
+  :global(.autobuild-profile[aria-checked='true']) {
+    border-color: var(--color-rose-500);
+    background: color-mix(in srgb, var(--color-rose-950) 55%, var(--color-ink-900));
+    color: var(--color-ink-100);
+  }
+
+  :global(.autobuild-profile svg) {
+    grid-row: span 2;
+    color: var(--color-violet-300);
+  }
+
+  :global(.autobuild-profile[aria-checked='true'] svg) {
+    color: var(--color-rose-400);
+  }
+
+  :global(.autobuild-profile strong) {
+    font-size: 13px;
+  }
+
+  :global(.autobuild-profile small) {
+    color: var(--color-ink-400);
+    font: 11px var(--font-mono);
+  }
+
+  .autobuild-budget {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 130px;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .autobuild-budget input[type='range'] {
+    width: 100%;
+    accent-color: var(--color-rose-500);
+  }
+
+  .autobuild-budget__field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    border: 1px solid var(--color-ink-500);
+    border-radius: var(--radius-sm);
+    background: var(--color-ink-900);
+    color: var(--color-ink-400);
+    font: 12px var(--font-mono);
+  }
+
+  .autobuild-budget__field:focus-within {
+    border-color: var(--color-rose-500);
+  }
+
+  .autobuild-budget__field input {
+    width: 100%;
+    min-height: 42px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--color-ink-100);
+    font: 600 15px var(--font-mono);
+  }
+
+  .autobuild-hint {
+    min-height: 18px;
+    margin: 8px 0 0;
+    color: var(--color-ink-400);
+    font-size: 12px;
+  }
+
+  .autobuild-hint[data-tone='warn'] {
+    color: var(--color-warn);
+  }
+
+  .autobuild-brands {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .autobuild-brands label {
+    display: grid;
+    gap: 6px;
+    color: var(--color-ink-200);
+    font-size: 12px;
+  }
+
+  .autobuild-submit {
+    width: 100%;
+    min-height: 48px;
+    font-size: 15px;
+  }
+
+  .autobuild-muted {
+    margin: 0;
+    color: var(--color-ink-400);
+    font-size: 12px;
+  }
+
+  @media (max-width: 480px) {
+    .autobuild-profiles,
+    .autobuild-brands {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

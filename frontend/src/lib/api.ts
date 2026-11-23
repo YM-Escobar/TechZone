@@ -7,7 +7,8 @@ const ACCESS_KEY = 'tz_access';
 const REFRESH_KEY = 'tz_refresh';
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  /** body: cuerpo JSON de la respuesta de error (p. ej. presupuesto_minimo_usd del recomendador). */
+  constructor(public status: number, message: string, public body: unknown = null) {
     super(message);
   }
 }
@@ -210,6 +211,6 @@ export async function api<T>(path: string, opts: RequestOptions = {}, retried = 
   if (res.status === 204) return undefined as T;
 
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, errorMessage(data, res.status));
+  if (!res.ok) throw new ApiError(res.status, errorMessage(data, res.status), data);
   return data as T;
 }

@@ -4,11 +4,12 @@ import { BUILDER_CATEGORIES, DEFAULT_BUILD_NAME, SINGLE_UNIT_CATEGORIES } from '
 import { saveBuilder } from './builds';
 import { getBuilderProducts, renderProductCard } from './products';
 import { createCompatibilityUpdater } from './ui-compatibility';
-import { renderSelected, setFeedback, showDiagnostics, type BuilderViewElements } from './ui-view';
-import type { BuildItemInput, BuilderCategory, SelectedProduct } from './types';
+import { renderCompatibility, renderSelected, setFeedback, showDiagnostics, type BuilderViewElements } from './ui-view';
+import type { BuildItemInput, BuilderCategory, CompatibilityResult, SelectedProduct } from './types';
+import { BuilderEmitter, type BuilderController } from './events';
 
-export function initializeBuilder(root: HTMLElement): void {
-  if (root.dataset.initialized === 'true') return;
+export function initializeBuilder(root: HTMLElement): BuilderController | null {
+  if (root.dataset.initialized === 'true') return null;
 
   const $ = <T extends HTMLElement>(selector: string): T => {
     const element = root.querySelector<T>(selector);
@@ -42,7 +43,12 @@ export function initializeBuilder(root: HTMLElement): void {
   const saveButton = $<HTMLButtonElement>('#builder-save');
   const buildName = $<HTMLInputElement>('#builder-name');
   const selected = new Map<number, SelectedProduct>();
-  const scheduleCompatibility = createCompatibilityUpdater(selected, view);
+  const events = new BuilderEmitter();
+  let diagnostic: CompatibilityResult | null = null;
+  const scheduleCompatibility = createCompatibilityUpdater(selected, view, (result) => {
+    diagnostic = result;
+    events.emit('diagnostic', result);
+  });
 
   let activeCategory: BuilderCategory = 'cpu';
   let searchTerm = '';
@@ -99,27 +105,52 @@ export function initializeBuilder(root: HTMLElement): void {
     }
   }
 
-  function addProduct(product: Product): void {
+  function addProduct(product: Product, refresh = true): Product[] {
     const existing = selected.get(product.id);
     const singleUnit = SINGLE_UNIT_CATEGORIES.has(product.category);
+    const removed: Product[] = [];
     if (existing && (singleUnit || existing.quantity >= 20)) {
       productsCount.textContent = singleUnit ? 'Solo se permite una unidad de este componente.' : 'Máximo 20 unidades por componente.';
-      return;
+      return removed;
     }
     if (existing) {
       existing.quantity += 1;
     } else {
       if (SINGLE_UNIT_CATEGORIES.has(product.category)) {
         for (const [id, item] of selected) {
-          if (item.product.category === product.category) selected.delete(id);
+          if (item.product.category === product.category) {
+            selected.delete(id);
+            removed.push(item.product);
+          }
         }
       }
       selected.set(product.id, { product, quantity: 1 });
     }
 
+    if (refresh) {
+      renderSelected(view, selected, activeCategory);
+      void loadProducts();
+      scheduleCompatibility();
+      events.emit('selection', {
+        selection: [...selected.values()],
+        added: [product],
+        removed: [],
+        replaced: removed.map((before) => ({ before, after: product })),
+        bulk: false,
+      });
+    }
+    return removed;
+  }
+
+  function setActiveCategory(category: BuilderCategory): void {
+    const config = BUILDER_CATEGORIES.find((item) => item.value === category);
+    if (!config) return;
+    activeCategory = config.value;
+    searchTerm = '';
+    productsSearch.value = '';
     renderSelected(view, selected, activeCategory);
     void loadProducts();
-    scheduleCompatibility();
+    events.emit('category', activeCategory);
   }
 
   view.categoryList.addEventListener('click', (event) => {
@@ -128,16 +159,7 @@ export function initializeBuilder(root: HTMLElement): void {
     const button = target.closest<HTMLButtonElement>('[data-category]');
     if (!button) return;
 
-    const config = BUILDER_CATEGORIES.find(
-      (item) => item.value === button.dataset.category,
-    );
-    if (!config) return;
-
-    activeCategory = config.value;
-    searchTerm = '';
-    productsSearch.value = '';
-    renderSelected(view, selected, activeCategory);
-    void loadProducts();
+    setActiveCategory(button.dataset.category as BuilderCategory);
   });
 
   productsSearch.addEventListener('input', () => {
@@ -161,10 +183,16 @@ export function initializeBuilder(root: HTMLElement): void {
     const button = target.closest<HTMLButtonElement>('[data-remove-product]');
     if (!button) return;
 
+    const removed = selected.get(Number(button.dataset.removeProduct));
     selected.delete(Number(button.dataset.removeProduct));
     renderSelected(view, selected, activeCategory);
     void loadProducts();
     scheduleCompatibility();
+    if (removed) {
+      events.emit('selection', {
+        selection: [...selected.values()], added: [], removed: [removed.product], replaced: [], bulk: false,
+      });
+    }
   });
 
   view.panelToggle.addEventListener('click', () => {
@@ -216,4 +244,33 @@ export function initializeBuilder(root: HTMLElement): void {
 
   renderSelected(view, selected, activeCategory);
   void loadProducts();
+
+  return {
+    events,
+    getSelection: () => [...selected.values()],
+    getDiagnostic: () => diagnostic,
+    applySelection(products: Product[]) {
+      const before = [...selected.values()].map((item) => item.product);
+      selected.clear();
+      // Misma ruta que el clic del usuario (reglas de unidad única incluidas), con un solo refresco al final
+      products.forEach((product) => addProduct(product, false));
+      const after = [...selected.values()].map((item) => item.product);
+      renderSelected(view, selected, activeCategory);
+      void loadProducts();
+      scheduleCompatibility();
+      events.emit('selection', {
+        selection: [...selected.values()],
+        added: after.filter((p) => !before.some((b) => b.id === p.id)),
+        removed: before.filter((p) => !after.some((a) => a.id === p.id)),
+        replaced: [],
+        bulk: true,
+      });
+    },
+    showDiagnostic(result: CompatibilityResult) {
+      diagnostic = result;
+      renderCompatibility(view, result);
+      events.emit('diagnostic', result);
+    },
+    setActiveCategory,
+  };
 }
