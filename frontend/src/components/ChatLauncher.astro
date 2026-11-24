@@ -59,11 +59,12 @@
     }
   }
 
-  /* En el Builder sube y se ancla al borde para no tapar «GUARDAR / COMPARTIR» */
+  /* En el Builder sube y se ancla al borde derecho, entre el panel de especificaciones
+     (con «GUARDAR / COMPARTIR») y el catálogo inferior, para no tapar nada */
   body:has(.builder-page) .tz-chat-fab {
     right: 0;
     bottom: auto;
-    top: 42%;
+    top: 64%;
     border-radius: 12px 0 0 12px;
     padding: 10px 8px;
     flex-direction: column;
