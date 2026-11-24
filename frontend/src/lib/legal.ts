@@ -26,7 +26,7 @@ export function mountCookieNotice(): void {
     <p class="flex-1 leading-relaxed">
       <span class="label mr-1 text-violet-300">Cookies //</span>
       Guardamos tu sesión en este navegador y usamos servicios de Google (inicio de sesión y reCAPTCHA).
-      <a href="/cookies" class="text-violet-300 underline underline-offset-2">Más información</a>.
+      <a href="/cookies" class="text-violet-300 underline underline-offset-2">Más información sobre cookies</a>.
     </p>
     <button type="button" class="btn-primary shrink-0">Entendido</button>`;
   notice.querySelector('button')!.addEventListener('click', () => {

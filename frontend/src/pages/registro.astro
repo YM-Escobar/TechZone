@@ -132,7 +132,7 @@ import GoogleSignIn from '../components/auth/GoogleSignIn.astro';
   import { api } from '../lib/api';
   import { login, nextUrl } from '../lib/session';
   import { onSubmit, showAlert, str } from '../lib/forms';
-  import { mountRecaptcha } from '../lib/recaptcha';
+  import { mountRecaptcha, RECAPTCHA_SITE_KEY } from '../lib/recaptcha';
   import { mountGoogleButton } from '../lib/google';
   import { assertStrongPassword, attachPasswordHelp } from '../lib/password';
 
@@ -169,6 +169,12 @@ import GoogleSignIn from '../components/auth/GoogleSignIn.astro';
     } catch (error) {
       captcha.reset();
       throw error;
+    }
+    // Con reCAPTCHA activo el token ya se usó en el registro (es de un solo uso): se pasa al login
+    if (RECAPTCHA_SITE_KEY) {
+      const params = new URLSearchParams({ registrado: '1', usuario: user.email, next: nextUrl('/perfil') });
+      location.href = `/login?${params}`;
+      return;
     }
     await login(user.email, password);
     location.href = nextUrl('/perfil');

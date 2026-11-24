@@ -121,6 +121,13 @@ import GoogleSignIn from '../components/auth/GoogleSignIn.astro';
 
   currentUser().then((user) => user && location.replace(nextUrl()));
 
+  // Viene de crear la cuenta: se precarga el correo y se avisa
+  const fromRegister = new URLSearchParams(location.search);
+  if (fromRegister.get('registrado')) {
+    (document.getElementById('identifier') as HTMLInputElement).value = fromRegister.get('usuario') ?? '';
+    showAlert(document.querySelector<HTMLElement>('#login-form [data-alert]'), '¡Tu cuenta fue creada! Te enviamos un correo para verificarla. Ingresa para continuar.', 'ok');
+  }
+
   const passwordInput = document.getElementById('password') as HTMLInputElement;
   const togglePassword = document.getElementById('toggle-password') as HTMLButtonElement;
 
