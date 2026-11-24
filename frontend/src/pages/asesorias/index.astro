@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Asesorías" description="Pide una asesoría gratuita: un asesor del equipo te recomienda un ensamble.">
+  <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[400px_minmax(0,1fr)]">
+    <section>
+      <p class="label text-violet-300">Asesorías // UI-12</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight">Pide una asesoría</h1>
+      <p class="mt-2 text-sm leading-relaxed text-ink-400">Cuéntanos qué necesitas. Un asesor te responde con una build recomendada que puedes abrir en el Builder.</p>
+      <form id="advisory-form" class="panel mt-6 space-y-4 p-5">
+        <div data-alert hidden></div>
+        <div>
+          <label for="title" class="field-label">Título</label>
+          <input id="title" name="title" class="field" required minlength="3" maxlength="150" placeholder="PC para jugar y estudiar" />
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="purpose" class="field-label">Uso principal</label>
+            <select id="purpose" name="purpose" class="field">
+              <option value="gaming">Gaming</option><option value="oficina">Oficina</option><option value="diseno">Diseño</option>
+              <option value="edicion_video">Edición de video</option><option value="streaming">Streaming</option>
+              <option value="programacion">Programación</option><option value="otro">Otro</option>
+            </select>
+          </div>
+          <div>
+            <label for="budget" class="field-label">Presupuesto (USD)</label>
+            <input id="budget" name="budget" type="number" min="1" step="1" class="field" required value="1000" />
+          </div>
+        </div>
+        <div>
+          <label for="preferences" class="field-label">Descripción <span class="text-ink-400">(opcional)</span></label>
+          <textarea id="preferences" name="preferences" rows="4" maxlength="5000" class="field resize-y" placeholder="Juegos que usas, programas, piezas que ya tienes…"></textarea>
+        </div>
+        <div>
+          <label for="attached" class="field-label">Adjuntar una de tus builds <span class="text-ink-400">(opcional)</span></label>
+          <select id="attached" name="attached" class="field"><option value="">Ninguna</option></select>
+        </div>
+        <button type="submit" class="btn-primary w-full">Enviar solicitud</button>
+      </form>
+    </section>
+
+    <section>
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <h2 class="text-xl font-semibold">Mis solicitudes</h2>
+        <label class="sr-only" for="status-filter">Filtrar por estado</label>
+        <select id="status-filter" class="field w-auto">
+          <option value="">Todas</option><option value="pendiente">Pendientes</option><option value="en_progreso">En progreso</option>
+          <option value="completada">Completadas</option><option value="cancelada">Canceladas</option>
+        </select>
+      </div>
+      <div id="advisory-list" class="mt-4"></div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { api, type Build, type Page } from '../../lib/api';
+  import { requireUser } from '../../lib/session';
+  import { escapeHtml } from '../../lib/format';
+  import { onSubmit, str } from '../../lib/forms';
+  import { advisoryRow, type Advisory } from '../../lib/advisories';
+  import { emptyState, errorState, skeletonList, toast } from '../../lib/ui';
+
+  const list = document.getElementById('advisory-list')!;
+  const filter = document.getElementById('status-filter') as HTMLSelectElement;
+
+  async function load() {
+    list.innerHTML = skeletonList(3);
+    try {
+      const page = await api<Page<Advisory>>('/advisories/me', { query: { status: filter.value || undefined, limit: 50 } });
+      list.innerHTML = page.items.length
+        ? `<div class="grid gap-3">${page.items.map((a) => advisoryRow(a, `/asesorias/${a.id}`)).join('')}</div>`
+        : emptyState('Sin solicitudes', filter.value ? 'No hay asesorías con este estado.' : 'Cuando pidas una asesoría la verás aquí con su estado.', undefined, 'chat');
+    } catch (error) {
+      list.innerHTML = errorState((error as Error).message);
+    }
+  }
+
+  requireUser().then(async (user) => {
+    const builds = await api<Page<Build>>('/builds/me', { query: { limit: 100 } }).catch(() => null);
+    const select = document.getElementById('attached') as HTMLSelectElement;
+    for (const build of builds?.items ?? []) {
+      select.insertAdjacentHTML('beforeend', `<option value="${build.id}">${escapeHtml(build.name)} (#${build.id})</option>`);
+    }
+    const params = new URLSearchParams(location.search);
+    if (params.get('build')) select.value = params.get('build')!;
+    filter.addEventListener('change', load);
+    await load();
+    onSubmit(document.getElementById('advisory-form') as HTMLFormElement, async (data) => {
+      const created = await api<Advisory>('/advisories', {
+        method: 'POST',
+        json: {
+          title: str(data, 'title'),
+          purpose: str(data, 'purpose'),
+          budget: Number(data.get('budget')),
+          preferences: str(data, 'preferences') || null,
+          attached_build_id: Number(data.get('attached')) || null,
+        },
+      });
+      toast(`Solicitud #${created.id} enviada`);
+      (document.getElementById('advisory-form') as HTMLFormElement).reset();
+      await load();
+      return user.is_verified ? 'Te avisaremos por correo cuando un asesor responda.' : 'Enviada. Verifica tu correo para recibir el aviso de respuesta.';
+    });
+  });
+</script>

@@ -25,6 +25,10 @@ class AdvisoryService:
     # Usuario que solicita la asesoría
 
     def create(self, user: User, data: AdvisoryCreate) -> AdvisoryRequest:
+        if data.attached_build_id is not None:
+            build = self.builds.get(data.attached_build_id)
+            if build is None or build.user_id != user.id:
+                raise BadRequestError("Solo puedes adjuntar una de tus builds")
         return self.advisories.add(AdvisoryRequest(user_id=user.id, **data.model_dump()))
 
     def list_mine(

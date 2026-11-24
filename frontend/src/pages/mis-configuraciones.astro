@@ -1,0 +1,204 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Mis configuraciones" description="Tus ensambles guardados y tus favoritos.">
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-ink-800 pb-6">
+      <div>
+        <p class="label text-violet-300">Cuenta // Ensambles</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight">Mis configuraciones</h1>
+      </div>
+      <a href="/builder" class="btn-primary">+ Nuevo ensamble</a>
+    </div>
+
+    <div class="mt-6 flex gap-1 border-b border-ink-800" role="tablist" aria-label="Secciones">
+      <button role="tab" id="tab-builds" aria-controls="panel-builds" aria-selected="true" class="tab">Mis builds</button>
+      <button role="tab" id="tab-favs" aria-controls="panel-favs" aria-selected="false" tabindex="-1" class="tab">Favoritos</button>
+    </div>
+
+    <section id="panel-builds" role="tabpanel" aria-labelledby="tab-builds" class="mt-6">
+      <div id="builds-list"></div>
+      <nav id="builds-pager" class="mt-6 flex items-center justify-center gap-3" aria-label="Paginación"></nav>
+    </section>
+
+    <section id="panel-favs" role="tabpanel" aria-labelledby="tab-favs" class="mt-6" hidden>
+      <h2 class="label mb-3">Productos</h2>
+      <div id="favs-products" class="grid border-l border-t border-ink-800 sm:grid-cols-2 lg:grid-cols-4"></div>
+      <h2 class="label mb-3 mt-10">Builds</h2>
+      <div id="favs-builds" class="grid gap-4 lg:grid-cols-2"></div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .tab {
+    min-height: 44px;
+    padding: 0 16px;
+    border-bottom: 2px solid transparent;
+    color: var(--color-ink-400);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .tab[aria-selected='true'] {
+    border-color: var(--color-rose-500);
+    color: var(--color-ink-100);
+  }
+</style>
+
+<script>
+  import { api, type Build, type Page, type Product } from '../lib/api';
+  import { requireUser } from '../lib/session';
+  import { date, escapeHtml, price, productCard } from '../lib/format';
+  import { confirmDialog, promptDialog } from '../lib/dialog';
+  import { buildCard, buildCompatibility, buildItemsList, compatibilityBadge } from '../lib/builds-ui';
+  import { emptyState, errorState, pager, skeletonList, toast } from '../lib/ui';
+  import { enableFavorites, heartButton, paintFavorites } from '../lib/favorites';
+
+  const list = document.getElementById('builds-list')!;
+  const pagerNav = document.getElementById('builds-pager')!;
+  const LIMIT = 10;
+  let skip = 0;
+
+  // Pestañas accesibles
+  const tabs = [document.getElementById('tab-builds')!, document.getElementById('tab-favs')!];
+  function select(tab: HTMLElement) {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+    });
+    if (tab.id === 'tab-favs') void loadFavorites();
+    history.replaceState(null, '', tab.id === 'tab-favs' ? '#favoritos' : location.pathname);
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        next.focus();
+        select(next);
+      }
+    });
+  });
+
+  async function loadBuilds() {
+    list.innerHTML = skeletonList(3, 'h-40');
+    try {
+      const page = await api<Page<Build>>('/builds/me', { query: { skip, limit: LIMIT } });
+      if (!page.items.length) {
+        list.innerHTML = emptyState('Aún no tienes ensambles', 'Arma uno en el PC Builder o deja que el recomendador lo haga por ti.', { href: '/builder', label: 'Ir al Builder' }, 'cube');
+        pagerNav.innerHTML = '';
+        return;
+      }
+      list.innerHTML = `<div class="grid gap-4">${page.items.map(row).join('')}</div>`;
+      pagerNav.innerHTML = pager(page.total, skip, LIMIT);
+      for (const build of page.items) {
+        buildCompatibility(build).then((result) => {
+          const slot = list.querySelector(`[data-compat="${build.id}"]`);
+          if (slot) slot.innerHTML = compatibilityBadge(result);
+        });
+      }
+    } catch (error) {
+      list.innerHTML = errorState((error as Error).message, 'retry-builds');
+      document.getElementById('retry-builds')?.addEventListener('click', loadBuilds);
+    }
+  }
+
+  function row(build: Build): string {
+    return `
+      <article class="panel p-5" data-build="${build.id}">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="label">#${build.id} · ${date(build.updated_at)} · ${build.is_public ? '<span class="text-ok">Pública</span>' : 'Privada'}</p>
+            <h2 class="mt-1 truncate text-lg font-semibold">${escapeHtml(build.name)}</h2>
+            <p class="mt-1 text-xs text-ink-400">${build.items.length} piezas · <span data-compat="${build.id}"><span class="font-mono text-[11px] text-ink-500">EVALUANDO…</span></span></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <p class="font-mono text-xl font-semibold">${price(build.total_price)}</p>
+            ${heartButton('build', build.id, build.name)}
+          </div>
+        </div>
+        <details class="mt-3"><summary class="cursor-pointer text-sm text-violet-300">Ver piezas</summary><div class="mt-2">${buildItemsList(build)}</div></details>
+        <div class="mt-4 flex flex-wrap gap-2 border-t border-ink-800 pt-4">
+          <a href="/builder?build=${build.id}" class="btn-primary min-h-0 px-3 py-2 text-xs">Abrir</a>
+          <button type="button" data-action="rename" class="btn-ghost min-h-0 px-3 py-2 text-xs">Renombrar</button>
+          <button type="button" data-action="clone" class="btn-ghost min-h-0 px-3 py-2 text-xs">Clonar</button>
+          <button type="button" data-action="visibility" data-public="${build.is_public}" class="btn-ghost min-h-0 px-3 py-2 text-xs">${build.is_public ? 'Hacer privada' : 'Hacer pública'}</button>
+          ${build.is_public ? `<a href="/build/${build.id}" class="btn-ghost min-h-0 px-3 py-2 text-xs">Enlace público ↗</a>` : ''}
+          <button type="button" data-action="delete" class="btn-danger ml-auto min-h-0 px-3 py-2 text-xs">Eliminar</button>
+        </div>
+      </article>`;
+  }
+
+  list.addEventListener('click', async (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-action]');
+    const card = button?.closest<HTMLElement>('[data-build]');
+    if (!button || !card) return;
+    const id = Number(card.dataset.build);
+    const name = card.querySelector('h2')?.textContent ?? '';
+    try {
+      if (button.dataset.action === 'rename') {
+        const value = await promptDialog({ title: 'Renombrar ensamble', label: 'Nombre', value: name, minLength: 2 });
+        if (!value) return;
+        await api(`/builds/${id}`, { method: 'PATCH', json: { name: value } });
+        toast('Nombre actualizado');
+      } else if (button.dataset.action === 'clone') {
+        const copy = await api<Build>(`/builds/${id}/clone`, { method: 'POST' });
+        toast(`Copia creada (#${copy.id})`);
+      } else if (button.dataset.action === 'visibility') {
+        const makePublic = button.dataset.public !== 'true';
+        await api(`/builds/${id}`, { method: 'PATCH', json: { is_public: makePublic } });
+        toast(makePublic ? 'Ahora es pública: cualquiera con el enlace la ve' : 'Ahora es privada');
+      } else if (button.dataset.action === 'delete') {
+        const ok = await confirmDialog({ title: `Eliminar «${name}»`, body: 'Se borrará el ensamble. Esta acción no se puede deshacer.', confirmLabel: 'Eliminar', tone: 'danger' });
+        if (!ok) return;
+        await api(`/builds/${id}`, { method: 'DELETE' });
+        toast('Ensamble eliminado');
+      }
+      await loadBuilds();
+      void paintFavorites(list);
+    } catch (error) {
+      toast((error as Error).message, 'error');
+    }
+  });
+
+  pagerNav.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-page]');
+    if (!button || button.disabled) return;
+    skip = (Number(button.dataset.page) - 1) * LIMIT;
+    void loadBuilds().then(() => paintFavorites(list));
+    window.scrollTo({ top: 0 });
+  });
+
+  async function loadFavorites() {
+    const productsBox = document.getElementById('favs-products')!;
+    const buildsBox = document.getElementById('favs-builds')!;
+    productsBox.innerHTML = skeletonList(1, 'h-48');
+    buildsBox.innerHTML = '';
+    try {
+      const favorites = await api<{ id: number; product: Product | null; build: Build | null }[]>('/favorites');
+      const products = favorites.flatMap((f) => (f.product ? [f.product] : []));
+      const builds = favorites.flatMap((f) => (f.build ? [f.build] : []));
+      productsBox.className = products.length ? 'grid border-l border-t border-ink-800 sm:grid-cols-2 lg:grid-cols-4' : '';
+      productsBox.innerHTML = products.length
+        ? products.map(productCard).join('')
+        : emptyState('Sin productos favoritos', 'Toca el corazón en el catálogo o en la ficha de un producto.', { href: '/productos', label: 'Ver componentes' }, 'heart');
+      buildsBox.innerHTML = builds.length
+        ? builds.map((b) => buildCard(b, heartButton('build', b.id, b.name))).join('')
+        : emptyState('Sin builds favoritas', 'Guarda builds de la comunidad con el corazón.', { href: '/foro', label: 'Ir al foro' }, 'heart');
+      void paintFavorites();
+    } catch (error) {
+      productsBox.innerHTML = errorState((error as Error).message);
+    }
+  }
+
+  requireUser().then(async () => {
+    enableFavorites();
+    await loadBuilds();
+    void paintFavorites();
+    if (location.hash === '#favoritos') select(tabs[1]);
+  });
+</script>

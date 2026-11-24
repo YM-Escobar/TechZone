@@ -13,6 +13,7 @@ class AdvisoryCreate(BaseModel):
     purpose: AdvisoryPurpose
     budget: Money = Field(gt=0, max_digits=10, decimal_places=2)
     preferences: str | None = Field(default=None, max_length=5000)
+    attached_build_id: int | None = None
 
 
 class AdvisoryUpdate(BaseModel):
@@ -47,6 +48,7 @@ class AdvisoryOut(ORMModel):
     advisor: UserSummary | None
     advisor_notes: str | None
     recommended_build: BuildOut | None
+    attached_build: BuildOut | None = None
     created_at: datetime
     updated_at: datetime
     completed_at: datetime | None

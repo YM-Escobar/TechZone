@@ -19,9 +19,10 @@ class CommunityService:
     # Publicaciones
 
     def list_posts(
-        self, skip: int, limit: int, search: str | None = None, author_id: int | None = None
+        self, skip: int, limit: int, search: str | None = None, author_id: int | None = None,
+        order: str = "recientes",
     ) -> PageResult[Post]:
-        items, total = self.posts.list(skip, limit, search=search, author_id=author_id)
+        items, total = self.posts.list(skip, limit, search=search, author_id=author_id, order=order)
         return PageResult(items, total, skip, limit)
 
     def get_post(self, post_id: int) -> Post:
@@ -56,6 +57,10 @@ class CommunityService:
         if self.posts.get_like(post_id, user.id) is None:
             self.posts.add_like(post_id, user.id)
         return post
+
+    def has_liked(self, post_id: int, user: User) -> bool:
+        self.get_post(post_id)
+        return self.posts.get_like(post_id, user.id) is not None
 
     def unlike_post(self, post_id: int, user: User) -> Post:
         post = self.get_post(post_id)

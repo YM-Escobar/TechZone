@@ -6,7 +6,14 @@ from fastapi import APIRouter, Depends, UploadFile, status
 from app.api.deps import AdminUser, DbSession, OptionalUser, PaginationDep, read_upload
 from app.Models.product import ProductCategory
 from app.Schema.common_schema import Page
-from app.Schema.product_schema import ProductCreate, ProductOut, ProductUpdate
+from app.Schema.product_schema import (
+    EligibilityPreview,
+    EligibilityRequest,
+    ProductCreate,
+    ProductOut,
+    ProductUpdate,
+)
+from app.Services.product_eligibility.eligibility import is_product_builder_eligible
 from app.Services.products import ProductService
 
 router = APIRouter(prefix="/products", tags=["productos"])
@@ -37,6 +44,12 @@ def list_products(
         min_price=min_price, max_price=max_price, include_inactive=include_inactive,
         is_builder_eligible=is_builder_eligible,
     )
+
+
+@router.post("/eligibility", response_model=EligibilityPreview)
+def preview_eligibility(data: EligibilityRequest, _: AdminUser):
+    """Vista previa: si un producto con esa categoría y specs podría usarse en el Builder."""
+    return EligibilityPreview(eligible=is_product_builder_eligible(data.category, data.specs))
 
 
 @router.get("/{product_id}", response_model=ProductOut)

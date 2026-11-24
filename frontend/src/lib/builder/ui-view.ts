@@ -1,4 +1,5 @@
 import { category, escapeHtml, price } from '../format';
+import { heartButton, paintFavorites } from '../favorites';
 import {
   calculateComponentCount,
   calculateTotal,
@@ -73,10 +74,13 @@ export function renderSelected(
             <span class="font-mono text-[9px] tracking-wider text-violet-300">
               ${escapeHtml(category(product.category).code)}
             </span>
-            <button type="button" class="grid size-6 place-items-center
+            <span class="flex items-center gap-1">
+            ${heartButton('product', product.id, product.name, 'size-8! border-0')}
+            <button type="button" class="grid size-8 place-items-center
               rounded-sm text-lg text-ink-400 hover:bg-ink-800 hover:text-rose-400"
               data-remove-product="${product.id}"
               aria-label="Retirar ${escapeHtml(product.name)}">×</button>
+            </span>
           </div>
           <strong class="col-span-2 text-xs font-semibold leading-snug text-ink-100">
             ${escapeHtml(product.name)}
@@ -91,6 +95,7 @@ export function renderSelected(
           </span>
         </article>`;
     }).join('');
+    void paintFavorites(view.selectedList);
   }
 
   const total = calculateTotal(items);

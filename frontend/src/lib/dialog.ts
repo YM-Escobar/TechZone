@@ -114,3 +114,43 @@ export function confirmDialog(options: DialogOptions): Promise<boolean> {
     });
   });
 }
+
+/** Diálogo con un campo de texto; resuelve el texto o null si se cancela. */
+export function promptDialog(options: { title: string; label: string; value?: string; confirmLabel?: string; maxLength?: number; minLength?: number; multiline?: boolean }): Promise<string | null> {
+  return new Promise((resolve) => {
+    const id = `dlg-${Math.random().toString(36).slice(2, 8)}`;
+    const overlay = document.createElement('div');
+    overlay.className = 'fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-4 sm:items-center';
+    overlay.innerHTML = `
+      <form role="dialog" aria-modal="true" aria-labelledby="${id}-t" class="panel w-full max-w-md p-5 shadow-2xl shadow-black/60 sm:p-6">
+        <h2 id="${id}-t" class="text-lg font-semibold">${escapeHtml(options.title)}</h2>
+        <label class="field-label mt-4" for="${id}-i">${escapeHtml(options.label)}</label>
+        ${options.multiline
+          ? `<textarea id="${id}-i" class="field resize-y" rows="6" maxlength="${options.maxLength ?? 2000}" required data-autofocus>${escapeHtml(options.value ?? '')}</textarea>`
+          : `<input id="${id}-i" class="field" value="${escapeHtml(options.value ?? '')}" maxlength="${options.maxLength ?? 120}" minlength="${options.minLength ?? 1}" required data-autofocus />`}
+        <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button type="button" data-cancel class="btn-ghost">Cancelar</button>
+          <button type="submit" class="btn-primary">${escapeHtml(options.confirmLabel ?? 'Guardar')}</button>
+        </div>
+      </form>`;
+    document.body.append(overlay);
+    const dialog = overlay.firstElementChild as HTMLFormElement;
+    const input = dialog.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea')!;
+    const close = (value: string | null) => {
+      release();
+      overlay.remove();
+      resolve(value);
+    };
+    const release = trapFocus(dialog, () => close(null));
+    input.select();
+    dialog.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const value = input.value.trim();
+      if (value.length >= (options.minLength ?? 1)) close(value);
+    });
+    dialog.querySelector('[data-cancel]')!.addEventListener('click', () => close(null));
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) close(null);
+    });
+  });
+}

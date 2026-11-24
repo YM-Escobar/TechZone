@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Foro" description="Comunidad de TechZone: comparte tus builds, pide opiniones y ayuda a otros.">
+  <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-ink-800 pb-6">
+      <div>
+        <p class="label text-violet-300">Comunidad // Foro</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight">Foro de la comunidad</h1>
+        <p class="mt-2 text-sm text-ink-400">Comparte tu build, pide opiniones y resuelve dudas. <a href="/terminos#comunidad" class="text-violet-300 underline-offset-2 hover:underline">Normas</a></p>
+      </div>
+      <a href="/foro/nuevo" class="btn-primary">+ Nuevo tema</a>
+    </div>
+
+    <form id="forum-filters" class="mt-6 grid gap-3 sm:grid-cols-[1fr_200px]" role="search">
+      <label class="sr-only" for="forum-search">Buscar en el foro</label>
+      <input id="forum-search" type="search" class="field" placeholder="Buscar temas…" />
+      <label class="sr-only" for="forum-order">Ordenar</label>
+      <select id="forum-order" class="field">
+        <option value="recientes">Más recientes</option>
+        <option value="populares">Más populares</option>
+      </select>
+    </form>
+    <p id="forum-count" class="mt-4 font-mono text-xs text-ink-400" aria-live="polite"></p>
+    <div id="forum-list" class="mt-3 grid gap-3"></div>
+    <nav id="forum-pager" class="mt-6 flex items-center justify-center gap-3" aria-label="Paginación"></nav>
+  </div>
+</Base>
+
+<script>
+  import { api, type Page } from '../../lib/api';
+  import { postRow, type Post } from '../../lib/forum';
+  import { emptyState, errorState, pager, skeletonList } from '../../lib/ui';
+
+  const list = document.getElementById('forum-list')!;
+  const pagerNav = document.getElementById('forum-pager')!;
+  const search = document.getElementById('forum-search') as HTMLInputElement;
+  const order = document.getElementById('forum-order') as HTMLSelectElement;
+  const LIMIT = 15;
+  let skip = 0;
+  let timer = 0;
+
+  async function load() {
+    list.innerHTML = skeletonList(5);
+    try {
+      const page = await api<Page<Post>>('/posts', { query: { search: search.value.trim() || undefined, order: order.value, skip, limit: LIMIT }, auth: false });
+      document.getElementById('forum-count')!.textContent = `${page.total} ${page.total === 1 ? 'TEMA' : 'TEMAS'}`;
+      list.innerHTML = page.items.length
+        ? page.items.map(postRow).join('')
+        : emptyState(search.value ? 'Sin resultados' : 'Aún no hay temas', search.value ? 'Prueba con otras palabras.' : 'Sé el primero en compartir tu build o hacer una pregunta.', { href: '/foro/nuevo', label: 'Crear tema' }, 'users');
+      pagerNav.innerHTML = pager(page.total, skip, LIMIT);
+    } catch (error) {
+      list.innerHTML = errorState((error as Error).message);
+    }
+  }
+
+  search.addEventListener('input', () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      skip = 0;
+      void load();
+    }, 300);
+  });
+  order.addEventListener('change', () => {
+    skip = 0;
+    void load();
+  });
+  document.getElementById('forum-filters')!.addEventListener('submit', (e) => e.preventDefault());
+  pagerNav.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-page]');
+    if (!button || button.disabled) return;
+    skip = (Number(button.dataset.page) - 1) * LIMIT;
+    void load();
+    window.scrollTo({ top: 0 });
+  });
+  void load();
+</script>

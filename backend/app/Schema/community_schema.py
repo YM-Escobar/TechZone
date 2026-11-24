@@ -31,6 +31,10 @@ class PostOut(ORMModel):
     updated_at: datetime
 
 
+class LikeState(BaseModel):
+    liked: bool
+
+
 class CommentCreate(BaseModel):
     content: str = Field(min_length=1, max_length=2000)
 

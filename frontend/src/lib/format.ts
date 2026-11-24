@@ -1,4 +1,5 @@
 import { mediaUrl, type Product } from './api';
+import { heartButton } from './fav-markup';
 
 // Mismos valores que ProductCategory en el backend (app/Models/product.py)
 export const CATEGORIES = [
@@ -52,7 +53,9 @@ export function productImage(p: Product, sizeClass = 'text-2xl'): string {
 
 export function productCard(p: Product): string {
   const stock = stockLabel(p.stock);
-  return `<a href="/producto?id=${p.id}" class="group flex flex-col border-r border-b border-ink-800 bg-ink-950 transition-colors hover:bg-ink-900">
+  return `<div class="relative border-r border-b border-ink-800">
+  <div class="absolute right-3 top-3 z-10">${heartButton('product', p.id, p.name)}</div>
+  <a href="/producto?id=${p.id}" class="group flex h-full flex-col bg-ink-950 transition-colors hover:bg-ink-900">
     <div class="aspect-[4/3] border-b border-ink-800 bg-ink-900">${productImage(p)}</div>
     <div class="flex flex-1 flex-col gap-1 p-4">
       <p class="label">${escapeHtml(p.brand)} · ${escapeHtml(category(p.category).code)}</p>
@@ -62,5 +65,6 @@ export function productCard(p: Product): string {
         <span class="font-mono text-[11px] ${stock.tone}">${stock.text}</span>
       </div>
     </div>
-  </a>`;
+  </a>
+  </div>`;
 }

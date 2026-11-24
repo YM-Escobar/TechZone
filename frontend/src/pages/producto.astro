@@ -30,6 +30,10 @@ import Base from '../layouts/Base.astro';
 <script>
   import { api, ApiError, type Page, type Product } from '../lib/api';
   import { category, escapeHtml, price, productCard, productImage, stockLabel } from '../lib/format';
+  import { enableFavorites, heartButton, paintFavorites } from '../lib/favorites';
+
+  enableFavorites();
+  const BUILDER_CATEGORIES = ['cpu', 'gpu', 'placa_madre', 'ram', 'almacenamiento', 'refrigeracion', 'fuente'];
 
   const root = document.getElementById('product')!;
   const crumbs = document.getElementById('crumbs')!;
@@ -65,7 +69,10 @@ import Base from '../layouts/Base.astro';
         <div class="aspect-square border border-ink-800 bg-ink-900">${productImage(p, 'text-5xl')}</div>
 
         <div>
-          <p class="label">${escapeHtml(p.brand)} · ${escapeHtml(cat.label)}</p>
+          <div class="flex items-start justify-between gap-3">
+            <p class="label">${escapeHtml(p.brand)} · ${escapeHtml(cat.label)}</p>
+            ${heartButton('product', p.id, p.name)}
+          </div>
           <h1 class="mt-2 text-3xl font-semibold leading-tight tracking-tight text-balance sm:text-4xl">${escapeHtml(p.name)}</h1>
           ${p.is_active ? '' : '<p class="mt-3 inline-block border border-warn/40 px-2 py-0.5 font-mono text-[11px] text-warn">Producto inactivo</p>'}
 
@@ -80,6 +87,7 @@ import Base from '../layouts/Base.astro';
                  <p class="mt-2 font-mono text-[11px] text-ink-500">Se abre en ${escapeHtml(storeName(p.purchase_url))}</p>`
               : ''
           }
+          ${BUILDER_CATEGORIES.includes(p.category) ? `<a href="/builder?items=${p.id}" class="btn-ghost mt-3">Ver en el Builder</a>` : ''}
 
           ${p.description ? `<p class="mt-6 whitespace-pre-line leading-relaxed text-ink-200">${escapeHtml(p.description)}</p>` : ''}
 
@@ -111,6 +119,7 @@ import Base from '../layouts/Base.astro';
     const items = page.items.filter((x) => x.id !== p.id).slice(0, 4);
     if (!items.length) return;
     document.getElementById('related')!.innerHTML = items.map(productCard).join('');
+    void paintFavorites(document.getElementById('related')!);
     document.getElementById('related-wrap')!.classList.remove('hidden');
   }
 
@@ -127,6 +136,7 @@ import Base from '../layouts/Base.astro';
     api<Product>(`/products/${id}`)
       .then((p) => {
         render(p);
+        void paintFavorites();
         loadRelated(p).catch(() => {});
       })
       .catch((err) => notFound(err instanceof ApiError && err.status === 404 ? 'Producto no encontrado.' : err.message));

@@ -45,6 +45,8 @@ class AdvisoryRequest(Base):
     )
     advisor_notes: Mapped[str | None] = mapped_column(Text)
     recommended_build_id: Mapped[int | None] = mapped_column(ForeignKey("builds.id", ondelete="SET NULL"))
+    # Build del usuario adjunta a la solicitud (opcional)
+    attached_build_id: Mapped[int | None] = mapped_column(ForeignKey("builds.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -55,4 +57,5 @@ class AdvisoryRequest(Base):
         back_populates="advisory_requests", foreign_keys=[user_id], lazy="joined"
     )
     advisor: Mapped[User | None] = relationship(foreign_keys=[advisor_id], lazy="joined")
-    recommended_build: Mapped[Build | None] = relationship(lazy="selectin")
+    recommended_build: Mapped[Build | None] = relationship(lazy="selectin", foreign_keys=[recommended_build_id])
+    attached_build: Mapped[Build | None] = relationship(lazy="selectin", foreign_keys=[attached_build_id])

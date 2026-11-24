@@ -25,6 +25,9 @@ import BuilderAutoBuild from '../../components/build/BuilderAutoBuild.astro';
   import { initializeBuilder } from '../../lib/builder/ui';
   import { mountAutoBuild } from '../../lib/builder/auto-build';
   import { mountViewer } from '../../lib/builder/viewer';
+  import { enableFavorites } from '../../lib/favorites';
+
+  enableFavorites();
 
   const root = document.querySelector<HTMLElement>('.builder-page');
   const controller = root ? initializeBuilder(root) : null;

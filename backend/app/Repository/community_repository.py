@@ -10,9 +10,15 @@ class PostRepository(BaseRepository[Post]):
     model = Post
 
     def list(
-        self, skip: int, limit: int, search: str | None = None, author_id: int | None = None
+        self, skip: int, limit: int, search: str | None = None, author_id: int | None = None,
+        order: str = "recientes",
     ) -> tuple[list[Post], int]:
-        stmt = select(Post).order_by(Post.created_at.desc(), Post.id.desc())
+        if order == "populares":
+            stmt = select(Post).order_by(
+                Post.like_count.desc(), Post.comment_count.desc(), Post.created_at.desc(), Post.id.desc()
+            )
+        else:
+            stmt = select(Post).order_by(Post.created_at.desc(), Post.id.desc())
         if search:
             pattern = f"%{search}%"
             stmt = stmt.where(or_(Post.title.ilike(pattern), Post.content.ilike(pattern)))

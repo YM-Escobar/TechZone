@@ -1,0 +1,208 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<!-- /foro/{id} redirige aquí desde 404.astro -->
+<Base title="Tema del foro" description="Tema de la comunidad de TechZone.">
+  <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <nav class="label" aria-label="Ruta"><a href="/foro" class="hover:text-ink-100">Foro</a> / <span id="crumb">Tema</span></nav>
+    <article id="post" class="mt-6"><div class="h-64 animate-pulse rounded-md border border-ink-800 bg-ink-900"></div></article>
+    <section class="mt-10" aria-labelledby="comments-title">
+      <h2 id="comments-title" class="text-xl font-semibold">Comentarios</h2>
+      <div id="comments" class="mt-4 grid gap-3"></div>
+      <nav id="comments-more" class="mt-4"></nav>
+      <form id="comment-form" class="panel mt-6 space-y-3 p-4">
+        <div data-alert hidden></div>
+        <label class="field-label" for="comment">Escribe un comentario</label>
+        <textarea id="comment" name="content" rows="3" required maxlength="2000" class="field resize-y"></textarea>
+        <button type="submit" class="btn-primary">Comentar</button>
+      </form>
+      <p id="comment-login" class="mt-6 text-sm text-ink-400" hidden><a href="/login" class="text-violet-300">Inicia sesión</a> para comentar, dar «me gusta» o reportar.</p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { api, ApiError, type Build, type Page, type User } from '../../lib/api';
+  import { currentUser } from '../../lib/session';
+  import { escapeHtml } from '../../lib/format';
+  import { confirmDialog, promptDialog } from '../../lib/dialog';
+  import { onSubmit, str } from '../../lib/forms';
+  import { buildCard } from '../../lib/builds-ui';
+  import type { Comment, Post } from '../../lib/forum';
+  import { emptyState, errorState, timeAgo, toast } from '../../lib/ui';
+
+  const id = Number(new URLSearchParams(location.search).get('id'));
+  const postBox = document.getElementById('post')!;
+  const commentsBox = document.getElementById('comments')!;
+  let me: User | null = null;
+  let post: Post;
+  let liked = false;
+  let commentsSkip = 0;
+
+  const canEdit = (authorId: number) => me && (me.id === authorId || me.role === 'admin');
+
+  function renderPost() {
+    document.title = `${post.title} — Foro TechZone`;
+    document.getElementById('crumb')!.textContent = post.title;
+    const moderation = me?.role === 'admin' && me.id !== post.author.id ? '<span class="font-mono text-[11px] text-warn">MODERACIÓN</span>' : '';
+    postBox.innerHTML = `
+      <p class="label">@${escapeHtml(post.author.username)} · ${timeAgo(post.created_at)}${post.updated_at !== post.created_at ? ' · editado' : ''}</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight">${escapeHtml(post.title)}</h1>
+      <div id="post-content" class="mt-4 whitespace-pre-line leading-relaxed text-ink-200">${escapeHtml(post.content)}</div>
+      <div id="post-build" class="mt-6"></div>
+      <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-ink-800 pt-4">
+        <button type="button" id="like" class="btn-ghost min-h-0 px-3 py-2 text-sm" aria-pressed="${liked}">
+          <span class="${liked ? 'text-rose-400' : ''}" aria-hidden="true">♥</span> ${post.like_count} <span class="sr-only">me gusta</span>
+        </button>
+        <span class="font-mono text-xs text-ink-400">💬 ${post.comment_count}</span>
+        <span class="ml-auto flex flex-wrap items-center gap-2">
+          ${moderation}
+          ${canEdit(post.author.id) ? '<button type="button" id="post-edit" class="btn-ghost min-h-0 px-3 py-2 text-xs">Editar</button><button type="button" id="post-delete" class="btn-danger min-h-0 px-3 py-2 text-xs">Eliminar</button>' : ''}
+          ${me && me.id !== post.author.id ? '<button type="button" id="post-report" class="btn-ghost min-h-0 px-3 py-2 text-xs">Reportar</button>' : ''}
+        </span>
+      </div>`;
+    if (post.build_id) {
+      api<Build>(`/builds/${post.build_id}`).then((build) => {
+        document.getElementById('post-build')!.innerHTML = `<h2 class="label mb-2">Build adjunta</h2>${buildCard(build)}`;
+      }).catch(() => {});
+    }
+    document.getElementById('like')!.addEventListener('click', toggleLike);
+    document.getElementById('post-edit')?.addEventListener('click', editPost);
+    document.getElementById('post-delete')?.addEventListener('click', deletePost);
+    document.getElementById('post-report')?.addEventListener('click', () => report(`/posts/${post.id}/report`));
+  }
+
+  async function toggleLike() {
+    if (!me) {
+      toast('Inicia sesión para dar «me gusta».', 'info');
+      return;
+    }
+    try {
+      post = await api<Post>(`/posts/${post.id}/like`, { method: liked ? 'DELETE' : 'POST' });
+      liked = !liked;
+      renderPost();
+    } catch (error) {
+      toast((error as Error).message, 'error');
+    }
+  }
+
+  async function editPost() {
+    const title = await promptDialog({ title: 'Editar tema', label: 'Título', value: post.title, minLength: 3, maxLength: 200 });
+    if (!title) return;
+    const content = await promptDialog({ title: 'Editar tema', label: 'Mensaje', value: post.content, maxLength: 10000, multiline: true });
+    if (!content) return;
+    try {
+      post = await api<Post>(`/posts/${post.id}`, { method: 'PATCH', json: { title, content } });
+      renderPost();
+      toast('Tema actualizado');
+    } catch (error) {
+      toast((error as Error).message, 'error');
+    }
+  }
+
+  async function deletePost() {
+    const ok = await confirmDialog({ title: 'Eliminar el tema', body: 'Se borrarán el tema y sus comentarios.', confirmLabel: 'Eliminar', tone: 'danger' });
+    if (!ok) return;
+    try {
+      await api(`/posts/${post.id}`, { method: 'DELETE' });
+      location.href = '/foro';
+    } catch (error) {
+      toast((error as Error).message, 'error');
+    }
+  }
+
+  async function report(path: string) {
+    const reason = await promptDialog({ title: 'Reportar contenido', label: 'Motivo (lo revisa un administrador)', minLength: 3, maxLength: 1000, confirmLabel: 'Enviar reporte', multiline: true });
+    if (!reason) return;
+    try {
+      await api(path, { method: 'POST', json: { reason } });
+      toast('Reporte enviado. Gracias por cuidar la comunidad.');
+    } catch (error) {
+      toast((error as Error).message, 'error');
+    }
+  }
+
+  function commentHtml(c: Comment): string {
+    return `
+      <article class="panel p-4" data-comment="${c.id}">
+        <p class="label">@${escapeHtml(c.author.username)} · ${timeAgo(c.created_at)}</p>
+        <p class="mt-1 whitespace-pre-line text-sm leading-relaxed" data-text>${escapeHtml(c.content)}</p>
+        <div class="mt-2 flex gap-3 text-xs">
+          ${canEdit(c.author.id) ? '<button type="button" data-c="edit" class="text-violet-300 hover:underline">Editar</button><button type="button" data-c="delete" class="text-danger hover:underline">Eliminar</button>' : ''}
+          ${me && me.id !== c.author.id ? '<button type="button" data-c="report" class="text-ink-400 hover:text-ink-100">Reportar</button>' : ''}
+        </div>
+      </article>`;
+  }
+
+  async function loadComments(reset = true) {
+    if (reset) {
+      commentsSkip = 0;
+      commentsBox.innerHTML = '';
+    }
+    const page = await api<Page<Comment>>(`/posts/${id}/comments`, { query: { skip: commentsSkip, limit: 30 }, auth: false });
+    commentsBox.insertAdjacentHTML('beforeend', page.items.map(commentHtml).join(''));
+    if (!commentsBox.children.length) commentsBox.innerHTML = '<p class="text-sm text-ink-400">Todavía no hay comentarios.</p>';
+    commentsSkip += page.items.length;
+    document.getElementById('comments-more')!.innerHTML = commentsSkip < page.total
+      ? '<button type="button" id="more" class="btn-ghost">Cargar más comentarios</button>' : '';
+    document.getElementById('more')?.addEventListener('click', () => void loadComments(false));
+  }
+
+  commentsBox.addEventListener('click', async (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-c]');
+    const card = button?.closest<HTMLElement>('[data-comment]');
+    if (!button || !card) return;
+    const commentId = Number(card.dataset.comment);
+    try {
+      if (button.dataset.c === 'edit') {
+        const content = await promptDialog({ title: 'Editar comentario', label: 'Comentario', value: card.querySelector('[data-text]')!.textContent ?? '', maxLength: 2000, multiline: true });
+        if (!content) return;
+        await api(`/comments/${commentId}`, { method: 'PATCH', json: { content } });
+        card.querySelector('[data-text]')!.textContent = content;
+      } else if (button.dataset.c === 'delete') {
+        if (!(await confirmDialog({ title: 'Eliminar comentario', body: 'Esta acción no se puede deshacer.', confirmLabel: 'Eliminar', tone: 'danger' }))) return;
+        await api(`/comments/${commentId}`, { method: 'DELETE' });
+        card.remove();
+        toast('Comentario eliminado');
+      } else {
+        await report(`/comments/${commentId}/report`);
+      }
+    } catch (error) {
+      toast((error as Error).message, 'error');
+    }
+  });
+
+  async function main() {
+    if (!id) {
+      postBox.innerHTML = emptyState('Tema no encontrado', 'El enlace no es válido.', { href: '/foro', label: 'Volver al foro' });
+      return;
+    }
+    me = await currentUser();
+    try {
+      post = await api<Post>(`/posts/${id}`, { auth: false });
+      if (me) liked = (await api<{ liked: boolean }>(`/posts/${id}/like`).catch(() => ({ liked: false }))).liked;
+      renderPost();
+      await loadComments();
+    } catch (error) {
+      postBox.innerHTML = error instanceof ApiError && error.status === 404
+        ? emptyState('Tema no encontrado', 'Puede que se haya eliminado.', { href: '/foro', label: 'Volver al foro' })
+        : errorState((error as Error).message);
+      return;
+    }
+    const form = document.getElementById('comment-form') as HTMLFormElement;
+    if (!me) {
+      form.hidden = true;
+      document.getElementById('comment-login')!.hidden = false;
+      return;
+    }
+    onSubmit(form, async (data) => {
+      await api(`/posts/${id}/comments`, { method: 'POST', json: { content: str(data, 'content') } });
+      form.reset();
+      post.comment_count += 1;
+      renderPost();
+      await loadComments();
+    });
+  }
+  void main();
+</script>

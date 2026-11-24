@@ -44,6 +44,9 @@ export interface User {
   auth_provider?: 'password' | 'google';
   google_linked?: boolean;
   has_password?: boolean;
+  budget_usd?: number | null;
+  preferred_use?: string | null;
+  current_hardware?: { product_id?: number | null; name: string; category: string }[] | null;
 }
 
 export interface AdminStats {
@@ -213,4 +216,23 @@ export async function api<T>(path: string, opts: RequestOptions = {}, retried = 
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, errorMessage(data, res.status), data);
   return data as T;
+}
+
+export interface BuildSummaryUser {
+  id: number;
+  username: string;
+  full_name: string | null;
+  avatar_url: string | null;
+}
+
+export interface Build {
+  id: number;
+  name: string;
+  description: string | null;
+  is_public: boolean;
+  owner: BuildSummaryUser;
+  items: { id: number; quantity: number; product: Product; subtotal: number }[];
+  total_price: number;
+  created_at: string;
+  updated_at: string;
 }

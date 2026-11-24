@@ -169,3 +169,51 @@
     transparent 1px 9px
   );
 }
+/* Tablas que se vuelven tarjetas en móvil: cada <td> lleva data-label con el nombre de la columna */
+@media (max-width: 640px) {
+  .responsive-table {
+    min-width: 0 !important;
+  }
+
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tbody,
+  .responsive-table tr,
+  .responsive-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .responsive-table tr {
+    border-bottom: 1px solid var(--color-ink-800);
+    padding: 12px 16px;
+  }
+
+  .responsive-table td {
+    padding: 4px 0 !important;
+    text-align: left !important;
+  }
+
+  .responsive-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--color-ink-400);
+    font: 500 11px var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+}
+
+.toast {
+  animation: toast-in 180ms ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
