@@ -1,0 +1,211 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Preguntas frecuentes" description="Base de conocimiento del asistente (sin IA) y preguntas que no supo responder.">
+  <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+    <section class="panel overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-800 px-5 py-4">
+        <div><p class="label">Asistente // Base de conocimiento</p><h2 class="mt-1 text-lg font-semibold">Entradas</h2></div>
+        <button id="new-entry" class="btn-primary px-3 py-2 text-xs"><span aria-hidden="true">+</span> Nueva entrada</button>
+      </div>
+      <form id="filters" class="grid gap-3 border-b border-ink-800 p-5 sm:grid-cols-[1fr_220px_auto]" role="search">
+        <label class="sr-only" for="f-search">Buscar</label>
+        <input id="f-search" class="field" type="search" placeholder="Buscar en preguntas y respuestas…" />
+        <label class="sr-only" for="f-category">Categoría</label>
+        <select id="f-category" class="field"><option value="">Todas las categorías</option></select>
+        <button class="btn-ghost" type="submit">Filtrar</button>
+      </form>
+      <ul id="entries" class="divide-y divide-ink-800"></ul>
+      <div class="flex items-center justify-between border-t border-ink-800 px-5 py-4">
+        <p id="count" class="font-mono text-xs text-ink-400"></p>
+        <nav id="pager" class="flex items-center gap-2" aria-label="Paginación"></nav>
+      </div>
+    </section>
+
+    <aside class="space-y-6">
+      <form id="entry-form" class="panel space-y-4 p-5" hidden>
+        <div class="flex items-center justify-between"><h2 id="form-title" class="font-semibold">Nueva entrada</h2><button type="button" id="form-cancel" class="text-sm text-ink-400 hover:text-ink-100">Cerrar</button></div>
+        <div data-alert hidden></div>
+        <label class="field-label">Categoría<input name="category" class="field mt-1.5" required minlength="2" maxlength="60" list="cat-list" /></label>
+        <datalist id="cat-list"></datalist>
+        <label class="field-label">Pregunta canónica<input name="question" class="field mt-1.5" required minlength="3" maxlength="255" /></label>
+        <label class="field-label">Variantes (una por línea)<textarea name="variants" rows="3" class="field mt-1.5 resize-y"></textarea></label>
+        <label class="field-label">Palabras clave (separadas por coma)<input name="keywords" class="field mt-1.5" /></label>
+        <label class="field-label">Respuesta (markdown limitado: **negrita**, listas «- », [enlace](/ruta))<textarea name="answer" rows="6" class="field mt-1.5 resize-y" required></textarea></label>
+        <label class="field-label">Botones (uno por línea: Texto | /ruta)<textarea name="actions" rows="2" class="field mt-1.5 resize-y" placeholder="Ir al Builder | /builder"></textarea></label>
+        <div class="flex items-center gap-4">
+          <label class="flex items-center gap-2 text-sm"><input name="is_active" type="checkbox" class="size-5 accent-rose-500" checked /> Activa</label>
+          <label class="flex items-center gap-2 text-sm">Orden <input name="order" type="number" class="field w-20" value="0" /></label>
+        </div>
+        <div>
+          <p class="label mb-2">Vista previa</p>
+          <div id="preview" class="rounded-md border border-ink-800 bg-ink-900 p-3 text-sm leading-relaxed"></div>
+        </div>
+        <button type="submit" class="btn-primary w-full">Guardar entrada</button>
+      </form>
+
+      <section class="panel overflow-hidden">
+        <div class="border-b border-ink-800 px-5 py-4"><p class="label">Sin respuesta</p><h2 class="mt-1 font-semibold">Preguntas que no supo responder</h2><p class="mt-1 text-xs text-ink-400">Anónimas: sin usuario ni IP.</p></div>
+        <ul id="unanswered" class="divide-y divide-ink-800"></ul>
+      </section>
+    </aside>
+  </div>
+</AdminLayout>
+
+<script>
+  import { api, type Page } from '../../lib/api';
+  import { requireAdminUser } from '../../lib/admin';
+  import { escapeHtml } from '../../lib/format';
+  import { confirmDialog } from '../../lib/dialog';
+  import { showAlert } from '../../lib/forms';
+  import { renderLimitedMarkdown } from '../../lib/chatbot/widget';
+  import { pager, timeAgo, toast } from '../../lib/ui';
+
+  interface Entry {
+    id: number; category: string; question: string; variants: string[]; keywords: string[];
+    answer: string; actions: { label: string; href: string }[]; is_active: boolean; order: number;
+  }
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('entry-form');
+  const LIMIT = 25;
+  let skip = 0;
+  let editing: Entry | null = null;
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+
+  async function loadCategories() {
+    const categories = await api<string[]>('/admin/faq/categories');
+    $('f-category').innerHTML = '<option value="">Todas las categorías</option>' + categories.map((c) => `<option>${escapeHtml(c)}</option>`).join('');
+    $('cat-list').innerHTML = categories.map((c) => `<option value="${escapeHtml(c)}"></option>`).join('');
+  }
+
+  async function load() {
+    const list = $('entries');
+    list.innerHTML = '<li class="px-5 py-8 text-center text-ink-400">Cargando…</li>';
+    const page = await api<Page<Entry>>('/admin/faq', {
+      query: { skip, limit: LIMIT, search: $<HTMLInputElement>('f-search').value.trim() || undefined, category: $<HTMLSelectElement>('f-category').value || undefined },
+    });
+    $('count').textContent = `${page.total} ENTRADAS`;
+    $('pager').innerHTML = pager(page.total, skip, LIMIT);
+    list.innerHTML = page.items.map((e) => `
+      <li class="flex flex-wrap items-start justify-between gap-3 px-5 py-3" data-id="${e.id}">
+        <div class="min-w-0 flex-1">
+          <p class="label">${escapeHtml(e.category)} · ${e.variants.length} variantes ${e.is_active ? '' : '· <span class="text-warn">inactiva</span>'}</p>
+          <p class="mt-1 font-medium">${escapeHtml(e.question)}</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" data-edit class="btn-ghost min-h-0 px-2.5 py-1.5 text-xs">Editar</button>
+          <button type="button" data-delete class="btn-danger min-h-0 px-2.5 py-1.5 text-xs">Eliminar</button>
+        </div>
+      </li>`).join('') || '<li class="px-5 py-8 text-center text-ink-400">Sin entradas.</li>';
+    list.querySelectorAll<HTMLElement>('[data-id]').forEach((li) => {
+      const entry = page.items.find((e) => e.id === Number(li.dataset.id))!;
+      li.querySelector('[data-edit]')!.addEventListener('click', () => openForm(entry));
+      li.querySelector('[data-delete]')!.addEventListener('click', async () => {
+        if (!(await confirmDialog({ title: 'Eliminar entrada', body: escapeHtml(entry.question), confirmLabel: 'Eliminar', tone: 'danger' }))) return;
+        await api(`/admin/faq/${entry.id}`, { method: 'DELETE' });
+        toast('Entrada eliminada');
+        void load();
+      });
+    });
+  }
+
+  async function loadUnanswered() {
+    const list = $('unanswered');
+    const page = await api<Page<{ id: number; text: string; score: number; created_at: string }>>('/admin/faq/unanswered', { query: { limit: 30 } });
+    list.innerHTML = page.items.map((u) => `
+      <li class="px-5 py-3" data-u="${u.id}">
+        <p class="text-sm">${escapeHtml(u.text)}</p>
+        <p class="mt-1 font-mono text-[11px] text-ink-400">${timeAgo(u.created_at)} · puntaje ${u.score.toFixed(2)}</p>
+        <div class="mt-2 flex gap-2">
+          <button type="button" data-convert class="btn-ghost min-h-0 px-2.5 py-1.5 text-xs">Convertir en entrada</button>
+          <button type="button" data-discard class="min-h-0 px-2.5 py-1.5 text-xs text-ink-400 hover:text-danger">Descartar</button>
+        </div>
+      </li>`).join('') || '<li class="px-5 py-8 text-center text-sm text-ink-400">No hay preguntas pendientes.</li>';
+    list.querySelectorAll<HTMLElement>('[data-u]').forEach((li) => {
+      const item = page.items.find((u) => u.id === Number(li.dataset.u))!;
+      li.querySelector('[data-convert]')!.addEventListener('click', () => {
+        openForm(null);
+        field('question').value = item.text.slice(0, 255);
+        field('variants').value = item.text;
+        form.dataset.fromUnanswered = String(item.id);
+      });
+      li.querySelector('[data-discard]')!.addEventListener('click', async () => {
+        await api(`/admin/faq/unanswered/${item.id}`, { method: 'DELETE' });
+        void loadUnanswered();
+      });
+    });
+  }
+
+  function openForm(entry: Entry | null) {
+    editing = entry;
+    form.hidden = false;
+    form.reset();
+    delete form.dataset.fromUnanswered;
+    showAlert(form.querySelector('[data-alert]'), null);
+    $('form-title').textContent = entry ? `Editar #${entry.id}` : 'Nueva entrada';
+    if (entry) {
+      field('category').value = entry.category;
+      field('question').value = entry.question;
+      field('variants').value = entry.variants.join('\n');
+      field('keywords').value = entry.keywords.join(', ');
+      field('answer').value = entry.answer;
+      field('actions').value = entry.actions.map((a) => `${a.label} | ${a.href}`).join('\n');
+      field('is_active').checked = entry.is_active;
+      field('order').value = String(entry.order);
+    }
+    updatePreview();
+    field('question').focus();
+  }
+
+  function updatePreview() {
+    $('preview').innerHTML = renderLimitedMarkdown(field('answer').value || '_Escribe la respuesta para verla aquí._');
+  }
+  field('answer').addEventListener('input', updatePreview);
+  $('form-cancel').addEventListener('click', () => (form.hidden = true));
+  $('new-entry').addEventListener('click', () => openForm(null));
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const lines = (value: string) => value.split('\n').map((l) => l.trim()).filter(Boolean);
+    const body = {
+      category: field('category').value.trim(),
+      question: field('question').value.trim(),
+      variants: lines(field('variants').value),
+      keywords: field('keywords').value.split(',').map((k) => k.trim()).filter(Boolean),
+      answer: field('answer').value.trim(),
+      actions: lines(field('actions').value).map((line) => {
+        const [label, href] = line.split('|').map((x) => x.trim());
+        return { label, href };
+      }),
+      is_active: field('is_active').checked,
+      order: Number(field('order').value || 0),
+    };
+    try {
+      await api(editing ? `/admin/faq/${editing.id}` : '/admin/faq', { method: editing ? 'PATCH' : 'POST', json: body });
+      if (form.dataset.fromUnanswered) await api(`/admin/faq/unanswered/${form.dataset.fromUnanswered}`, { method: 'DELETE' });
+      toast(editing ? 'Entrada actualizada' : 'Entrada creada');
+      form.hidden = true;
+      await Promise.all([load(), loadUnanswered(), loadCategories()]);
+    } catch (error) {
+      showAlert(form.querySelector('[data-alert]'), (error as Error).message);
+    }
+  });
+
+  $('filters').addEventListener('submit', (event) => {
+    event.preventDefault();
+    skip = 0;
+    void load();
+  });
+  $('pager').addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-page]');
+    if (!button || button.disabled) return;
+    skip = (Number(button.dataset.page) - 1) * LIMIT;
+    void load();
+  });
+
+  requireAdminUser().then(async (user) => {
+    if (!user) return;
+    await Promise.all([loadCategories(), load(), loadUnanswered()]);
+  });
+</script>

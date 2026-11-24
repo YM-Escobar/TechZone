@@ -45,6 +45,11 @@ class Settings(BaseSettings):
     # Recomendador: ancho del haz de la búsqueda (más ancho = más combinaciones, más lento)
     RECOMMENDER_BEAM_WIDTH: int = 30
 
+    # Asistente de preguntas frecuentes: límite por IP (peticiones por minuto) y umbrales de confianza
+    CHATBOT_RATE_LIMIT: int = 30
+    CHATBOT_HIGH_THRESHOLD: float = 0.6
+    CHATBOT_MEDIUM_THRESHOLD: float = 0.38
+
     # RN-004: bloqueo por intentos fallidos (ventana fija en minutos)
     LOGIN_MAX_FAILURES: int = 5
     LOGIN_MAX_FAILURES_PER_IP: int = 20

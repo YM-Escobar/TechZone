@@ -44,13 +44,15 @@ def test_product_builder_eligibility_filter(client, admin, make_product):
     eligible = make_product(category="gpu", specs=eligible_specs)
     ineligible = make_product(category="gpu", specs={})
 
-    response = client.get("/api/products?is_builder_eligible=true")
+    # Se filtra por nombre para no depender del orden ni de otros productos de la base de pruebas
+    response = client.get("/api/products", params={"is_builder_eligible": "true", "search": eligible["name"]})
     assert response.status_code == 200
     assert eligible["id"] in [product["id"] for product in response.json()["items"]]
+    assert all(product["is_builder_eligible"] for product in response.json()["items"])
+    response = client.get("/api/products", params={"is_builder_eligible": "true", "search": ineligible["name"]})
     assert ineligible["id"] not in [product["id"] for product in response.json()["items"]]
-    assert response.json()["items"][0]["is_builder_eligible"] is True
 
-    response = client.get("/api/products?is_builder_eligible=false")
+    response = client.get("/api/products", params={"is_builder_eligible": "false", "search": ineligible["name"]})
     assert response.status_code == 200
     assert ineligible["id"] in [product["id"] for product in response.json()["items"]]
 

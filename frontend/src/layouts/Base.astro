@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BrandHead from '../components/BrandHead.astro';
+import ChatLauncher from '../components/ChatLauncher.astro';
 
 interface Props {
   title?: string;
@@ -34,6 +35,7 @@ const fullTitle = title ? `${title} — TechZone` : 'TechZone — Componentes de
       <slot />
     </main>
     {showChrome && <Footer />}
+    <ChatLauncher />
     <script>
       import { mountCookieNotice } from '../lib/legal';
       mountCookieNotice();

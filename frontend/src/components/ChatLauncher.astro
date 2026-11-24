@@ -1,0 +1,243 @@
+---
+/* Botón flotante del asistente. El panel (lib/chatbot/widget.ts) se carga solo al abrirlo. */
+---
+
+<button type="button" id="tz-chat-fab" class="tz-chat-fab" aria-haspopup="dialog" aria-expanded="false" aria-label="Abrir el asistente de preguntas frecuentes">
+  <img src="/brand/isotipo.svg" alt="" width="30" height="30" />
+  <span class="tz-chat-fab__label">¿Dudas?</span>
+</button>
+
+<script>
+  const fab = document.getElementById('tz-chat-fab') as HTMLButtonElement | null;
+  let chat: { open(): void; close(): void } | null = null;
+  async function openChat() {
+    if (!fab) return;
+    if (!chat) {
+      const { createChat } = await import('../lib/chatbot/widget');
+      chat = createChat(fab);
+    }
+    if (fab.getAttribute('aria-expanded') === 'true') chat.close();
+    else chat.open();
+  }
+  fab?.addEventListener('click', () => void openChat());
+  document.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('[data-open-chat]')) void openChat();
+  });
+</script>
+
+<style is:global>
+  .tz-chat-fab {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 8px 16px 8px 10px;
+    border: 1px solid color-mix(in srgb, var(--color-violet-500) 60%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-ink-950) 92%, transparent);
+    color: var(--color-ink-100);
+    font: 600 13px var(--font-sans);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.5), 0 0 0 0 color-mix(in srgb, var(--color-violet-500) 40%, transparent);
+    animation: tz-pulse 3.2s ease-out infinite;
+    cursor: pointer;
+  }
+
+  .tz-chat-fab:hover {
+    border-color: var(--color-rose-500);
+  }
+
+  @keyframes tz-pulse {
+    0%, 60% {
+      box-shadow: 0 10px 30px rgb(0 0 0 / 0.5), 0 0 0 0 color-mix(in srgb, var(--color-violet-500) 45%, transparent);
+    }
+    100% {
+      box-shadow: 0 10px 30px rgb(0 0 0 / 0.5), 0 0 0 14px transparent;
+    }
+  }
+
+  /* En el Builder sube y se ancla al borde para no tapar «GUARDAR / COMPARTIR» */
+  body:has(.builder-page) .tz-chat-fab {
+    right: 0;
+    bottom: auto;
+    top: 42%;
+    border-radius: 12px 0 0 12px;
+    padding: 10px 8px;
+    flex-direction: column;
+  }
+
+  body:has(.builder-page) .tz-chat-fab__label {
+    writing-mode: vertical-rl;
+    font-size: 12px;
+  }
+
+  @media (max-width: 640px) {
+    body:has(#cookie-notice) .tz-chat-fab {
+      bottom: 150px;
+    }
+  }
+
+  body.tz-chat-open .tz-chat-fab {
+    display: none;
+  }
+
+  .tz-chat {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 95;
+    display: flex;
+    flex-direction: column;
+    width: 380px;
+    height: min(620px, calc(100dvh - 36px));
+    border: 1px solid var(--color-ink-700);
+    border-radius: 12px;
+    background: var(--color-ink-950);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.6);
+    overflow: hidden;
+  }
+
+  .tz-chat[hidden] {
+    display: none;
+  }
+
+  .tz-chat__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--color-ink-800);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-violet-950) 80%, transparent), transparent);
+  }
+
+  .tz-chat__log {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .tz-msg {
+    display: flex;
+    gap: 8px;
+    max-width: 100%;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .tz-msg--user {
+    align-self: flex-end;
+    max-width: 85%;
+    padding: 8px 12px;
+    border-radius: 12px 12px 2px 12px;
+    background: var(--color-violet-600);
+    color: white;
+  }
+
+  .tz-msg__body {
+    display: grid;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-ink-800);
+    border-radius: 2px 12px 12px 12px;
+    background: var(--color-ink-900);
+    color: var(--color-ink-100);
+  }
+
+  .tz-typing {
+    color: var(--color-ink-400);
+    font: 12px var(--font-mono);
+  }
+
+  .tz-typing span span {
+    animation: tz-dot 1s infinite;
+  }
+
+  .tz-typing span span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .tz-typing span span:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  @keyframes tz-dot {
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  .tz-chat__chips {
+    display: flex;
+    gap: 6px;
+    padding: 0 14px 10px;
+    overflow-x: auto;
+  }
+
+  .tz-chip {
+    flex-shrink: 0;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid var(--color-ink-700);
+    border-radius: 999px;
+    background: var(--color-ink-900);
+    color: var(--color-ink-200);
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .tz-chip:hover {
+    border-color: var(--color-rose-500);
+    color: var(--color-ink-100);
+  }
+
+  .tz-chip--link {
+    border-color: color-mix(in srgb, var(--color-violet-500) 50%, transparent);
+    color: var(--color-violet-200);
+  }
+
+  .tz-chat__form {
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--color-ink-800);
+  }
+
+  .tz-chat__legal {
+    margin: 0;
+    padding: 0 14px 10px;
+    color: var(--color-ink-400);
+    font-size: 11px;
+  }
+
+  @media (max-width: 640px) {
+    .tz-chat {
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .tz-chat-fab__label {
+      display: none;
+    }
+
+    .tz-chat-fab {
+      padding: 10px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tz-chat-fab {
+      animation: none;
+    }
+  }
+</style>
