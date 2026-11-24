@@ -43,3 +43,16 @@ def test_advisory_with_attached_build(client, make_user, make_eligible_product):
     assert client.get(f"/api/builds/{build['id']}", headers=advisor).status_code == 200
     without = client.post("/api/advisories", json={**request, "attached_build_id": None}, headers=owner).json()
     assert without["attached_build"] is None
+
+
+def test_public_stats_and_rule_catalog(client):
+    import re
+    from pathlib import Path
+
+    from app.Services.compatibility.rule_catalog import RULE_IDS
+
+    source = "".join(p.read_text(encoding="utf-8") for p in Path("app/Services/compatibility").rglob("*.py"))
+    assert set(re.findall(r'rule_id="([a-z_]+)"', source)) == set(RULE_IDS)
+    stats = client.get("/api/stats/public").json()
+    assert stats["reglas"] == 18 and stats["perfiles"] == 8
+    assert stats["productos"] >= 0 and set(stats) == {"productos", "categorias", "reglas", "perfiles", "temas"}

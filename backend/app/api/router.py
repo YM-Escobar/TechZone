@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.endpoints import (
-    admin, advisory, auth, builds, chatbot, community, favorites, products, recommendations, users,
+    admin, advisory, auth, builds, chatbot, community, favorites, products, public, recommendations, users,
 )
 
 api_router = APIRouter()
@@ -15,3 +15,4 @@ api_router.include_router(advisory.router)
 api_router.include_router(recommendations.router)
 api_router.include_router(favorites.router)
 api_router.include_router(chatbot.router)
+api_router.include_router(public.router)
