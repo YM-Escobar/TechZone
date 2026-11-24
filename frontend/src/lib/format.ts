@@ -62,7 +62,8 @@ export function productCard(p: Product): string {
   const stock = stockLabel(p.stock);
   return `<div class="relative border-r border-b border-ink-800">
   <div class="absolute right-3 top-3 z-10">${heartButton('product', p.id, p.name)}</div>
-  <a href="/producto?id=${p.id}" class="group flex h-full flex-col bg-ink-950 transition-colors hover:bg-ink-900">
+  <a href="/producto?id=${p.id}" class="group relative flex h-full flex-col bg-ink-950 transition duration-200 hover:z-[1] hover:-translate-y-1 hover:bg-ink-900 hover:shadow-[0_18px_40px_-18px_rgba(139,92,246,0.55)]">
+    ${p.is_builder_eligible ? '<span class="absolute left-3 top-3 z-[1] border border-ok/40 bg-ink-950/90 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-ok">Builder ✓</span>' : ''}
     <div class="aspect-[4/3] border-b border-ink-800 bg-ink-900">${productImage(p)}</div>
     <div class="flex flex-1 flex-col gap-1 p-4">
       <p class="label">${escapeHtml(p.brand)} · ${escapeHtml(category(p.category).code)}</p>

@@ -31,6 +31,7 @@ import Base from '../layouts/Base.astro';
   import { api, ApiError, type Page, type Product } from '../lib/api';
   import { category, escapeHtml, price, productCard, productImage, stockLabel } from '../lib/format';
   import { enableFavorites, heartButton, paintFavorites } from '../lib/favorites';
+  import { compatibleWith, specsTable } from '../lib/specs';
 
   enableFavorites();
   const BUILDER_CATEGORIES = ['cpu', 'gpu', 'placa_madre', 'ram', 'almacenamiento', 'refrigeracion', 'fuente'];
@@ -38,11 +39,6 @@ import Base from '../layouts/Base.astro';
   const root = document.getElementById('product')!;
   const crumbs = document.getElementById('crumbs')!;
   const id = Number(new URLSearchParams(location.search).get('id'));
-
-  // "socket_type" -> "Socket type"
-  const specName = (key: string) => key.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
-  const specValue = (v: unknown) =>
-    Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'Sí' : 'No') : typeof v === 'object' && v ? JSON.stringify(v) : String(v);
 
   // Nombre legible de la tienda a partir del dominio del enlace
   const storeName = (url: string) => {
@@ -95,23 +91,12 @@ import Base from '../layouts/Base.astro';
         </div>
       </div>
 
-      ${
-        specs.length
-          ? `<section class="mt-14 max-w-3xl">
-              <h2 class="label mb-3">Especificaciones</h2>
-              <dl class="divide-y divide-ink-800 border-y border-ink-800 text-sm">
-                ${specs
-                  .map(
-                    ([k, v]) => `<div class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 py-2.5">
-                      <dt class="text-ink-400">${escapeHtml(specName(k))}</dt>
-                      <dd class="font-mono text-ink-100">${escapeHtml(specValue(v))}</dd>
-                    </div>`,
-                  )
-                  .join('')}
-              </dl>
-            </section>`
-          : ''
-      }`;
+      ${specs.length ? `<section class="mt-14 max-w-3xl"><h2 class="text-xl font-semibold tracking-tight">Especificaciones</h2>${specsTable(p.specs)}</section>` : ''}
+      <section id="compatible-wrap" class="mt-14 hidden max-w-5xl">
+        <p class="label text-ok">Compatible con</p>
+        <h2 id="compatible-title" class="mt-1 mb-5 text-xl font-semibold tracking-tight"></h2>
+        <div id="compatible" class="grid border-l border-t border-ink-800 sm:grid-cols-3"></div>
+      </section>`;
   }
 
   async function loadRelated(p: Product) {
@@ -137,6 +122,14 @@ import Base from '../layouts/Base.astro';
       .then((p) => {
         render(p);
         void paintFavorites();
+        compatibleWith(p).then((result) => {
+          if (!result) return;
+          document.getElementById('compatible-title')!.textContent = result.title;
+          const box = document.getElementById('compatible')!;
+          box.innerHTML = result.items.map(productCard).join('');
+          document.getElementById('compatible-wrap')!.classList.remove('hidden');
+          void paintFavorites(box);
+        }).catch(() => {});
         loadRelated(p).catch(() => {});
       })
       .catch((err) => notFound(err instanceof ApiError && err.status === 404 ? 'Producto no encontrado.' : err.message));

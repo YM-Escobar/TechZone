@@ -97,6 +97,7 @@ export interface Product {
   purchase_url: string | null;
   specs: Record<string, unknown>;
   is_active: boolean;
+  is_builder_eligible?: boolean;
   created_at: string;
   updated_at: string;
 }
