@@ -1,5 +1,10 @@
 # Uso: docker compose up --build
-# Requiere backend/.env (ver backend/.env.example)
+# Requiere backend/.env (ver backend/.env.example) y frontend/.env (ver frontend/.env.example)
+# La API aplica las migraciones al arrancar (RUN_MIGRATIONS_ON_STARTUP=true por defecto).
+# Datos de ejemplo (opcional, idempotente), con los contenedores arriba:
+#   docker compose exec backend python -m app.db.seed_products
+#   docker compose exec backend python -m app.db.seed_images
+#   docker compose exec backend python -m app.db.seed_faq
 
 services:
   backend:

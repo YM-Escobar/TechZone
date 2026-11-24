@@ -16,5 +16,6 @@ USER appuser
 
 EXPOSE 8000
 
-# Las migraciones de Alembic se aplican automáticamente al arrancar la app
+# Con RUN_MIGRATIONS_ON_STARTUP=true (por defecto) las migraciones se aplican al arrancar.
+# En producción: RUN_MIGRATIONS_ON_STARTUP=false y `python -m app.db.migrate` como paso previo.
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

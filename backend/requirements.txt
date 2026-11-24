@@ -19,3 +19,4 @@ python-dotenv==1.2.4
 resend==2.55.0
 google-auth==2.63.1
 httpx==0.28.1
+boto3==1.44.10
