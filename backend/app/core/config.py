@@ -64,6 +64,9 @@ class Settings(BaseSettings):
     RECAPTCHA_ENABLED: bool = False
     RECAPTCHA_SECRET_KEY: str = ""
 
+    # seed_images: carpeta con las imágenes del catálogo (vacío = ../frontend/public/img/productos)
+    SEED_IMAGES_DIR: str = ""
+
     # Recomendador: ancho del haz de la búsqueda (más ancho = más combinaciones, más lento)
     RECOMMENDER_BEAM_WIDTH: int = 30
 

@@ -1,5 +1,5 @@
-import { api, mediaUrl, type Page, type Product } from '../api';
-import { category, escapeHtml, price } from '../format';
+import { api, type Page, type Product } from '../api';
+import { category, escapeHtml, price, productImage } from '../format';
 import { SINGLE_UNIT_CATEGORIES } from './constants';
 import type { BuilderCategory } from './types';
 
@@ -19,10 +19,7 @@ export async function getBuilderProducts(
 }
 
 export function renderProductCard(product: Product, selected: boolean): string {
-  const image = mediaUrl(product.image_url);
-  const imageMarkup = image
-    ? `<img class="h-full max-h-31.5 w-full object-contain p-2" src="${escapeHtml(image)}" alt="" loading="lazy">`
-    : `<span class="font-mono text-sm font-bold text-ink-400">${escapeHtml(category(product.category).code)}</span>`;
+  const imageMarkup = productImage(product, 'text-sm', 'p-1');
 
   const unavailable = product.stock <= 0;
   const selectedStyles = selected

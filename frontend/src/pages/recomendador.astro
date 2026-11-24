@@ -100,7 +100,7 @@ import Base from '../layouts/Base.astro';
 
 <script>
   import { api, tokens } from '../lib/api';
-  import { escapeHtml, price } from '../lib/format';
+  import { escapeHtml, price, productImage } from '../lib/format';
   import { icon } from '../lib/icons';
   import { builderItemsUrl, getProfiles, InsufficientBudgetError, recommend, type RecommendationOption, type UsageProfile } from '../lib/recommendations';
   import { badge, toast } from '../lib/ui';
@@ -235,8 +235,8 @@ import Base from '../layouts/Base.astro';
         </header>
         <ul class="divide-y divide-ink-800 text-sm">
           ${option.productos.map((p) => `
-            <li class="flex items-baseline justify-between gap-3 px-5 py-2.5">
-              <span><span class="mr-2 font-mono text-[11px] text-violet-300">${escapeHtml(p.category.toUpperCase().slice(0, 4))}</span>${escapeHtml(p.name)}</span>
+            <li class="flex items-center justify-between gap-3 px-5 py-2">
+              <span class="flex min-w-0 items-center gap-3"><span class="size-10 shrink-0 overflow-hidden rounded-sm bg-ink-850">${productImage(p, 'text-[10px]', 'p-0')}</span><span class="min-w-0"><span class="block font-mono text-[11px] text-violet-300">${escapeHtml(p.category.toUpperCase().slice(0, 4))}</span>${escapeHtml(p.name)}</span></span>
               <span class="shrink-0 font-mono text-xs text-ink-200">${price(p.price)}</span>
             </li>`).join('')}
         </ul>

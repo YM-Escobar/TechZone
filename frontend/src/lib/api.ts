@@ -126,11 +126,21 @@ export const tokens = {
   },
 };
 
-/** Convierte las rutas relativas del backend (/uploads/...) en URLs absolutas. */
-export function mediaUrl(path: string | null | undefined): string | null {
+/**
+ * Única función para resolver URLs de imágenes en todo el sitio:
+ * - /img/...      → estáticas del frontend (catálogo semilla), se sirven tal cual;
+ * - /uploads/...  → archivos subidos con almacenamiento local de la API, se antepone PUBLIC_API_URL;
+ * - https://...   → almacenamiento externo (S3/R2), se usan tal cual.
+ */
+export function resolveImageUrl(path: string | null | undefined): string | null {
   if (!path) return null;
+  if (/^https?:\/\//.test(path) || path.startsWith('/img/') || path.startsWith('/brand/')) return path;
+  if (path.startsWith('/uploads/')) return `${API_URL}${path}`;
   return path.startsWith('/') ? `${API_URL}${path}` : path;
 }
+
+/** @deprecated usar resolveImageUrl (se conserva por compatibilidad). */
+export const mediaUrl = resolveImageUrl;
 
 /** Saca un mensaje legible de una respuesta de error de FastAPI. */
 function errorMessage(body: unknown, status: number): string {

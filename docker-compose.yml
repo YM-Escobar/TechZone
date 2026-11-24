@@ -14,6 +14,10 @@ services:
       - "8000:8000"
     volumes:
       - uploads:/app/uploads
+      # Solo lectura: seed_images valida aquí las imágenes estáticas del catálogo
+      - ./frontend/public/img:/app/frontend-img:ro
+    environment:
+      SEED_IMAGES_DIR: /app/frontend-img/productos
     restart: unless-stopped
 
   frontend:

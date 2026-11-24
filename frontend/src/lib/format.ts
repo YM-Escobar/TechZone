@@ -1,4 +1,4 @@
-import { mediaUrl, type Product } from './api';
+import { resolveImageUrl, type Product } from './api';
 import { heartButton } from './fav-markup';
 
 // Mismos valores que ProductCategory en el backend (app/Models/product.py)
@@ -40,11 +40,18 @@ export function stockLabel(stock: number): { text: string; tone: string } {
   return { text: 'En stock', tone: 'text-ok' };
 }
 
-/** Imagen del producto, o un recuadro rayado con el código de la categoría. */
-export function productImage(p: Product, sizeClass = 'text-2xl'): string {
-  const src = mediaUrl(p.image_url);
+const ILLUSTRATED = new Set(['cpu', 'gpu', 'placa_madre', 'ram', 'almacenamiento', 'fuente', 'refrigeracion']);
+
+/** Ilustración propia de la categoría (respaldo cuando el producto no tiene imagen). */
+export function categoryIllustration(value: string): string | null {
+  return ILLUSTRATED.has(value) ? `/img/productos/_categorias/${value}.svg` : null;
+}
+
+/** Imagen del producto; si no tiene, la ilustración de su categoría (o el código sobre fondo rayado). */
+export function productImage(p: Product, sizeClass = 'text-2xl', padding = 'p-4'): string {
+  const src = resolveImageUrl(p.image_url) ?? categoryIllustration(p.category);
   if (src) {
-    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.name)}" loading="lazy" class="h-full w-full object-contain p-4" />`;
+    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.name)}" width="800" height="800" loading="lazy" decoding="async" class="h-full w-full object-contain ${padding}" />`;
   }
   return `<div class="hatch flex h-full w-full items-center justify-center">
     <span class="font-mono ${sizeClass} font-medium tracking-widest text-ink-700">${escapeHtml(category(p.category).code)}</span>
