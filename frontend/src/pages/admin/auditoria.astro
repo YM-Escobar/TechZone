@@ -1,0 +1,102 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Auditoría" description="Registro de acciones sensibles (RF-005 / RN-012): inicios de sesión, cambios de contraseña, rol y estado, productos y reportes.">
+  <section class="panel overflow-hidden">
+    <form id="filters" class="grid gap-3 border-b border-ink-800 p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_160px_160px_auto]">
+      <label class="field-label mb-0">Acción
+        <select id="f-action" class="field mt-1.5"><option value="">Todas</option></select>
+      </label>
+      <label class="field-label mb-0">Actor (ID de usuario)
+        <input id="f-actor" type="number" min="1" class="field mt-1.5" placeholder="p. ej. 1" />
+      </label>
+      <label class="field-label mb-0">Desde<input id="f-from" type="date" class="field mt-1.5" /></label>
+      <label class="field-label mb-0">Hasta<input id="f-to" type="date" class="field mt-1.5" /></label>
+      <button class="btn-ghost self-end" type="submit">Filtrar</button>
+    </form>
+    <div class="overflow-x-auto">
+      <table class="responsive-table w-full min-w-[860px] text-left text-sm">
+        <thead class="bg-ink-950/60 font-mono text-[11px] uppercase tracking-wider text-ink-400">
+          <tr><th class="px-5 py-3">Fecha</th><th class="px-4 py-3">Acción</th><th class="px-4 py-3">Actor</th><th class="px-4 py-3">Entidad</th><th class="px-4 py-3">IP</th><th class="px-5 py-3">Detalle</th></tr>
+        </thead>
+        <tbody id="rows" class="divide-y divide-ink-800"></tbody>
+      </table>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-ink-800 px-5 py-4">
+      <p id="count" class="font-mono text-xs text-ink-400" aria-live="polite"></p>
+      <nav id="pager" class="flex items-center gap-2" aria-label="Paginación de auditoría"></nav>
+    </div>
+  </section>
+</AdminLayout>
+
+<script>
+  import { api, type Page } from '../../lib/api';
+  import { requireAdminUser } from '../../lib/admin';
+  import { escapeHtml } from '../../lib/format';
+  import { pager } from '../../lib/ui';
+
+  interface AuditLog {
+    id: number;
+    actor: { id: number; username: string } | null;
+    action: string;
+    entity: string | null;
+    entity_id: number | null;
+    ip: string | null;
+    details: Record<string, unknown>;
+    created_at: string;
+  }
+  const rows = document.getElementById('rows')!;
+  const pagerNav = document.getElementById('pager')!;
+  const LIMIT = 30;
+  let skip = 0;
+  const value = (id: string) => (document.getElementById(id) as HTMLInputElement).value;
+
+  async function load() {
+    rows.innerHTML = '<tr><td colspan="6" class="px-5 py-10 text-center text-ink-400">Cargando registros…</td></tr>';
+    try {
+      const page = await api<Page<AuditLog>>('/admin/audit', {
+        query: {
+          skip, limit: LIMIT,
+          action: value('f-action') || undefined,
+          actor_id: value('f-actor') || undefined,
+          date_from: value('f-from') ? `${value('f-from')}T00:00:00` : undefined,
+          date_to: value('f-to') ? `${value('f-to')}T23:59:59` : undefined,
+        },
+      });
+      document.getElementById('count')!.textContent = `${page.total} REGISTROS`;
+      pagerNav.innerHTML = pager(page.total, skip, LIMIT);
+      rows.innerHTML = page.items.length ? page.items.map((log) => `
+        <tr>
+          <td class="whitespace-nowrap px-5 py-3 font-mono text-xs" data-label="Fecha">${new Date(log.created_at).toLocaleString('es')}</td>
+          <td class="px-4 py-3" data-label="Acción"><span class="border border-violet-500/40 px-2 py-0.5 font-mono text-[11px] text-violet-200">${escapeHtml(log.action)}</span></td>
+          <td class="px-4 py-3" data-label="Actor">${log.actor ? `@${escapeHtml(log.actor.username)} <span class="text-ink-400">#${log.actor.id}</span>` : '<span class="text-ink-400">—</span>'}</td>
+          <td class="px-4 py-3" data-label="Entidad">${log.entity ? `${escapeHtml(log.entity)} #${log.entity_id ?? ''}` : '—'}</td>
+          <td class="px-4 py-3 font-mono text-xs" data-label="IP">${escapeHtml(log.ip ?? '—')}</td>
+          <td class="px-5 py-3 font-mono text-xs text-ink-300" data-label="Detalle">${escapeHtml(Object.keys(log.details ?? {}).length ? JSON.stringify(log.details) : '—')}</td>
+        </tr>`).join('') : '<tr><td colspan="6" class="px-5 py-10 text-center text-ink-400">Sin registros con estos filtros.</td></tr>';
+    } catch (error) {
+      rows.innerHTML = `<tr><td colspan="6" class="px-5 py-10 text-center text-danger">${escapeHtml((error as Error).message)}</td></tr>`;
+    }
+  }
+
+  document.getElementById('filters')!.addEventListener('submit', (event) => {
+    event.preventDefault();
+    skip = 0;
+    void load();
+  });
+  pagerNav.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-page]');
+    if (!button || button.disabled) return;
+    skip = (Number(button.dataset.page) - 1) * LIMIT;
+    void load();
+  });
+
+  requireAdminUser().then(async (user) => {
+    if (!user) return;
+    const actions = await api<string[]>('/admin/audit/actions').catch(() => []);
+    const select = document.getElementById('f-action')!;
+    actions.forEach((a) => select.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`));
+    await load();
+  });
+</script>

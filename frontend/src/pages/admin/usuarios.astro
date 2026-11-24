@@ -70,7 +70,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     </form>
 
     <div class="overflow-x-auto">
-      <table class="w-full min-w-[820px] text-left text-sm">
+      <table class="responsive-table w-full min-w-[820px] text-left text-sm">
         <thead class="bg-ink-950/60 font-mono text-[9px] uppercase tracking-wider text-ink-500">
           <tr>
             <th class="px-5 py-3 font-medium">Cuenta</th>
@@ -145,19 +145,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           const activeTone = user.is_active ? 'border-ok/20 bg-ok/5 text-ok' : 'border-ink-700 bg-ink-850 text-ink-400';
           return `
             <tr class="transition-colors hover:bg-ink-850/50">
-              <td class="px-5 py-4">
+              <td data-label="Cuenta" class="px-5 py-4">
                 <p class="font-medium text-ink-100">${escapeHtml(user.full_name || user.username)}${ownAccount ? ' <span class="font-mono text-[9px] text-violet-300">TÚ</span>' : ''}</p>
                 <p class="mt-1 font-mono text-[10px] text-ink-500">@${escapeHtml(user.username)} · ${escapeHtml(user.email)}</p>
               </td>
-              <td class="px-4 py-4">
+              <td data-label="Rol" class="px-4 py-4">
                 <label class="sr-only" for="role-${user.id}">Rol de ${escapeHtml(user.username)}</label>
                 <select id="role-${user.id}" data-action="role" data-id="${user.id}" data-original="${user.role}" class="field min-w-32 py-2 text-xs" ${ownAccount ? 'disabled title="No puedes cambiar tu propio rol"' : ''}>
                   ${(['usuario', 'asesor', 'admin'] as Role[]).map((role) => `<option value="${role}" ${role === user.role ? 'selected' : ''}>${roleLabels[role]}</option>`).join('')}
                 </select>
               </td>
-              <td class="px-4 py-4"><span class="inline-flex border px-2 py-1 font-mono text-[9px] uppercase tracking-wider ${activeTone}">${user.is_active ? 'Activo' : 'Inactivo'}</span></td>
-              <td class="px-4 py-4 whitespace-nowrap text-xs text-ink-400">${date(user.created_at)}</td>
-              <td class="px-5 py-4">
+              <td data-label="Estado" class="px-4 py-4"><span class="inline-flex border px-2 py-1 font-mono text-[9px] uppercase tracking-wider ${activeTone}">${user.is_active ? 'Activo' : 'Inactivo'}</span></td>
+              <td data-label="Registrado" class="px-4 py-4 whitespace-nowrap text-xs text-ink-400">${date(user.created_at)}</td>
+              <td data-label="Acciones" class="px-5 py-4">
                 <div class="flex justify-end gap-2">
                   <button data-action="status" data-id="${user.id}" data-next="${!user.is_active}" class="border border-ink-700 px-2.5 py-1.5 text-[10px] text-ink-300 transition-colors hover:border-violet-500/50 hover:text-violet-300" ${ownAccount ? 'disabled title="No puedes cambiar tu propio estado"' : ''}>${user.is_active ? 'Desactivar' : 'Activar'}</button>
                   <button data-action="delete" data-id="${user.id}" data-username="${escapeHtml(user.username)}" class="border border-danger/30 px-2.5 py-1.5 text-[10px] text-danger transition-colors hover:bg-danger/10" ${ownAccount ? 'disabled title="No puedes eliminar tu propia cuenta"' : ''}>Eliminar</button>

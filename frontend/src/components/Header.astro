@@ -3,7 +3,10 @@ import Logo from './Logo.astro';
 
 const links = [
   { href: '/builder', label: 'Armar PC' },
+  { href: '/recomendador', label: 'Recomendador' },
   { href: '/productos', label: 'Componentes' },
+  { href: '/foro', label: 'Comunidad' },
+  { href: '/asesorias', label: 'Asesorías' },
 ];
 const path = Astro.url.pathname;
 ---
@@ -12,7 +15,7 @@ const path = Astro.url.pathname;
   <div class="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4 sm:px-6">
     <Logo />
 
-    <nav class="hidden items-center gap-5 md:flex" aria-label="Principal">
+    <nav class="hidden items-center gap-5 lg:flex" aria-label="Principal">
       {links.map((l) => (
         <a
           href={l.href}
@@ -36,14 +39,14 @@ const path = Astro.url.pathname;
       <a href="/login" class="text-sm text-ink-400 hover:text-ink-100">Ingresar</a>
     </div>
 
-    <button id="menu-toggle" class="-mr-2 grid size-11 place-items-center text-ink-200 md:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">
+    <button id="menu-toggle" class="-mr-2 grid size-11 place-items-center text-ink-200 lg:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <path d="M3 6h14M3 10h14M3 14h14" />
       </svg>
     </button>
   </div>
 
-  <div id="mobile-menu" class="hidden border-t border-ink-800 px-4 pb-4 md:hidden">
+  <div id="mobile-menu" class="hidden border-t border-ink-800 px-4 pb-4 lg:hidden">
     <form action="/productos" class="pt-3" role="search">
       <label class="sr-only" for="mobile-search">Buscar componentes</label>
       <input id="mobile-search" name="search" type="search" placeholder="Buscar componentes" class="field" />
@@ -92,6 +95,10 @@ const path = Astro.url.pathname;
         </button>
         <div id="user-menu" role="menu" class="panel absolute right-0 mt-1 hidden w-48 py-1 shadow-xl shadow-black/40">
           <a href="/perfil" role="menuitem" class="block px-3 py-2 text-sm text-ink-200 hover:bg-ink-850">Mi perfil</a>
+          <a href="/mis-configuraciones" role="menuitem" class="block px-3 py-2 text-sm text-ink-200 hover:bg-ink-850">Mis configuraciones</a>
+          <a href="/mis-configuraciones#favoritos" role="menuitem" class="block px-3 py-2 text-sm text-ink-200 hover:bg-ink-850">Favoritos</a>
+          <a href="/asesorias" role="menuitem" class="block px-3 py-2 text-sm text-ink-200 hover:bg-ink-850">Mis asesorías</a>
+          ${user.role === 'asesor' || user.role === 'admin' ? '<a href="/asesor" role="menuitem" class="block px-3 py-2 text-sm text-violet-300 hover:bg-ink-850">Bandeja de asesorías</a>' : ''}
           ${adminLink}
           <button id="logout-btn" role="menuitem" class="block w-full px-3 py-2 text-left text-sm text-ink-400 hover:bg-ink-850 hover:text-ink-100">Cerrar sesión</button>
         </div>

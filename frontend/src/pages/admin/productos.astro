@@ -1,0 +1,311 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { CATEGORIES } from '../../lib/format';
+---
+
+<AdminLayout title="Productos" description="Catálogo: crea, edita, desactiva o elimina productos, con vista previa de elegibilidad para el Builder.">
+  <section class="panel overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-800 px-5 py-4">
+      <div>
+        <p class="label">Catálogo // UI-17</p>
+        <h2 class="mt-1 text-lg font-semibold">Productos</h2>
+      </div>
+      <button id="new-product" class="btn-primary px-3 py-2 text-xs"><span aria-hidden="true">+</span> Nuevo producto</button>
+    </div>
+    <form id="filters" class="grid gap-3 border-b border-ink-800 p-5 sm:grid-cols-[1fr_200px_180px_auto]" role="search">
+      <label class="sr-only" for="f-search">Buscar</label>
+      <input id="f-search" class="field" type="search" placeholder="Buscar por nombre o marca…" />
+      <label class="sr-only" for="f-category">Categoría</label>
+      <select id="f-category" class="field">
+        <option value="">Todas las categorías</option>
+        {CATEGORIES.map((c) => <option value={c.value}>{c.label}</option>)}
+      </select>
+      <label class="sr-only" for="f-eligible">Elegibilidad</label>
+      <select id="f-eligible" class="field">
+        <option value="">Elegibles y no</option><option value="true">Elegibles</option><option value="false">No elegibles</option>
+      </select>
+      <button class="btn-ghost" type="submit">Filtrar</button>
+    </form>
+    <div class="overflow-x-auto">
+      <table class="responsive-table w-full min-w-[860px] text-left text-sm">
+        <thead class="bg-ink-950/60 font-mono text-[11px] uppercase tracking-wider text-ink-400">
+          <tr><th class="px-5 py-3">Producto</th><th class="px-4 py-3">Categoría</th><th class="px-4 py-3">Precio</th><th class="px-4 py-3">Stock</th><th class="px-4 py-3">Builder</th><th class="px-4 py-3">Estado</th><th class="px-5 py-3 text-right">Acciones</th></tr>
+        </thead>
+        <tbody id="rows" class="divide-y divide-ink-800"></tbody>
+      </table>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-ink-800 px-5 py-4">
+      <p id="count" class="font-mono text-xs text-ink-400" aria-live="polite"></p>
+      <nav id="pager" class="flex items-center gap-2" aria-label="Paginación de productos"></nav>
+    </div>
+  </section>
+
+  <div id="editor" class="fixed inset-0 z-[90]" hidden>
+    <div class="absolute inset-0 bg-black/70" data-close></div>
+    <form id="product-form" role="dialog" aria-modal="true" aria-labelledby="editor-title" class="absolute inset-y-0 right-0 flex w-[min(720px,100vw)] flex-col overflow-y-auto border-l border-ink-700 bg-ink-950 p-5 sm:p-7">
+      <div class="flex items-start justify-between gap-3">
+        <div><p class="label text-violet-300">Editor</p><h2 id="editor-title" class="mt-1 text-xl font-bold">Nuevo producto</h2></div>
+        <button type="button" class="grid size-11 place-items-center border border-ink-700 text-xl" data-close aria-label="Cerrar">×</button>
+      </div>
+      <div data-alert hidden class="mt-4"></div>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <label class="field-label">Nombre<input name="name" class="field mt-1.5" required minlength="2" maxlength="150" /></label>
+        <label class="field-label">Marca<input name="brand" class="field mt-1.5" required maxlength="80" /></label>
+        <label class="field-label">Categoría
+          <select name="category" class="field mt-1.5">{CATEGORIES.map((c) => <option value={c.value}>{c.label}</option>)}</select>
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="field-label">Precio (USD)<input name="price" type="number" step="0.01" min="0.01" class="field mt-1.5" required /></label>
+          <label class="field-label">Stock<input name="stock" type="number" min="0" step="1" class="field mt-1.5" value="0" /></label>
+        </div>
+        <label class="field-label sm:col-span-2">Enlace de compra (http/https)<input name="purchase_url" type="url" class="field mt-1.5" placeholder="https://…" /></label>
+        <label class="field-label sm:col-span-2">Descripción<textarea name="description" rows="3" class="field mt-1.5 resize-y"></textarea></label>
+        <label class="flex items-center gap-2 text-sm text-ink-200"><input name="is_active" type="checkbox" class="size-5 accent-rose-500" checked /> Activo (visible en el catálogo)</label>
+      </div>
+      <div class="mt-6">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <label class="field-label mb-0" for="specs">Especificaciones (JSON)</label>
+          <div class="flex items-center gap-2">
+            <button type="button" id="template" class="btn-ghost min-h-0 px-3 py-1.5 text-xs">Usar plantilla de la categoría</button>
+            <span id="eligibility" class="font-mono text-[11px]" aria-live="polite"></span>
+          </div>
+        </div>
+        <textarea id="specs" name="specs" rows="14" spellcheck="false" class="field mt-1.5 font-mono text-xs leading-relaxed"></textarea>
+        <p class="mt-1 text-xs text-ink-400">La vista previa indica si el producto podrá usarse en el PC Builder (regla de elegibilidad del backend).</p>
+      </div>
+      <div id="image-block" class="mt-6" hidden>
+        <p class="field-label">Imagen (JPG, PNG, WEBP o GIF · máx. 5 MB)</p>
+        <div class="flex items-center gap-4">
+          <div id="image-preview" class="grid size-24 place-items-center overflow-hidden border border-ink-800 bg-ink-900"></div>
+          <label class="btn-ghost cursor-pointer">Subir imagen<input id="image-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" /></label>
+        </div>
+      </div>
+      <div class="mt-auto flex justify-end gap-2 border-t border-ink-800 pt-5">
+        <button type="button" class="btn-ghost" data-close>Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+</AdminLayout>
+
+<script>
+  import { api, mediaUrl, type Page, type Product } from '../../lib/api';
+  import { requireAdminUser } from '../../lib/admin';
+  import { category, escapeHtml, price } from '../../lib/format';
+  import { confirmDialog, trapFocus } from '../../lib/dialog';
+  import { showAlert } from '../../lib/forms';
+  import { SPEC_TEMPLATES } from '../../lib/spec-templates';
+  import { pager, toast } from '../../lib/ui';
+
+  type AdminProduct = Product & { is_builder_eligible?: boolean };
+  const rows = document.getElementById('rows')!;
+  const pagerNav = document.getElementById('pager')!;
+  const editor = document.getElementById('editor')!;
+  const form = document.getElementById('product-form') as HTMLFormElement;
+  const specs = document.getElementById('specs') as HTMLTextAreaElement;
+  const eligibility = document.getElementById('eligibility')!;
+  const LIMIT = 20;
+  let skip = 0;
+  let editing: AdminProduct | null = null;
+  let release: (() => void) | null = null;
+  let previewTimer = 0;
+
+  async function load() {
+    rows.innerHTML = '<tr><td colspan="7" class="px-5 py-10 text-center text-ink-400">Cargando productos…</td></tr>';
+    const eligible = (document.getElementById('f-eligible') as HTMLSelectElement).value;
+    try {
+      const page = await api<Page<AdminProduct>>('/products', {
+        query: {
+          skip, limit: LIMIT, include_inactive: true,
+          search: (document.getElementById('f-search') as HTMLInputElement).value.trim() || undefined,
+          category: (document.getElementById('f-category') as HTMLSelectElement).value || undefined,
+          is_builder_eligible: eligible || undefined,
+        },
+      });
+      document.getElementById('count')!.textContent = `${page.total} PRODUCTOS`;
+      pagerNav.innerHTML = pager(page.total, skip, LIMIT);
+      rows.innerHTML = page.items.length ? page.items.map((p) => `
+        <tr data-id="${p.id}">
+          <td class="px-5 py-3" data-label="Producto"><p class="font-medium">${escapeHtml(p.name)}</p><p class="text-xs text-ink-400">${escapeHtml(p.brand)} · #${p.id}</p></td>
+          <td class="px-4 py-3" data-label="Categoría">${escapeHtml(category(p.category).label)}</td>
+          <td class="px-4 py-3 font-mono" data-label="Precio">${price(p.price)}</td>
+          <td class="px-4 py-3 font-mono" data-label="Stock">${p.stock}</td>
+          <td class="px-4 py-3" data-label="Builder">${p.is_builder_eligible ? '<span class="text-ok">Elegible</span>' : '<span class="text-ink-400">No elegible</span>'}</td>
+          <td class="px-4 py-3" data-label="Estado">${p.is_active ? 'Activo' : '<span class="text-warn">Inactivo</span>'}</td>
+          <td class="px-5 py-3 text-right" data-label="Acciones">
+            <button type="button" data-act="edit" class="btn-ghost min-h-0 px-2.5 py-1.5 text-xs">Editar</button>
+            <button type="button" data-act="toggle" class="btn-ghost min-h-0 px-2.5 py-1.5 text-xs">${p.is_active ? 'Desactivar' : 'Activar'}</button>
+            <button type="button" data-act="delete" class="btn-danger min-h-0 px-2.5 py-1.5 text-xs">Eliminar</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="7" class="px-5 py-10 text-center text-ink-400">Sin productos con estos filtros.</td></tr>';
+      rows.querySelectorAll<HTMLTableRowElement>('tr[data-id]').forEach((tr) => {
+        const product = page.items.find((p) => p.id === Number(tr.dataset.id))!;
+        tr.querySelector('[data-act=edit]')!.addEventListener('click', () => open(product));
+        tr.querySelector('[data-act=toggle]')!.addEventListener('click', async () => {
+          await run(() => api(`/products/${product.id}`, { method: 'PATCH', json: { is_active: !product.is_active } }), product.is_active ? 'Producto desactivado' : 'Producto activado');
+        });
+        tr.querySelector('[data-act=delete]')!.addEventListener('click', async () => {
+          const ok = await confirmDialog({ title: `Eliminar ${product.name}`, body: 'Si el producto se usa en alguna build no se puede eliminar: desactívalo.', confirmLabel: 'Eliminar', tone: 'danger' });
+          if (ok) await run(() => api(`/products/${product.id}`, { method: 'DELETE' }), 'Producto eliminado');
+        });
+      });
+    } catch (error) {
+      rows.innerHTML = `<tr><td colspan="7" class="px-5 py-10 text-center text-danger">${escapeHtml((error as Error).message)}</td></tr>`;
+    }
+  }
+
+  async function run(fn: () => Promise<unknown>, message: string) {
+    try {
+      await fn();
+      toast(message);
+      await load();
+    } catch (error) {
+      toast((error as Error).message, 'error');
+    }
+  }
+
+  function open(product: AdminProduct | null) {
+    editing = product;
+    form.reset();
+    showAlert(form.querySelector('[data-alert]'), null);
+    document.getElementById('editor-title')!.textContent = product ? `Editar #${product.id}` : 'Nuevo producto';
+    const set = (name: string, value: string) => ((form.elements.namedItem(name) as HTMLInputElement).value = value);
+    if (product) {
+      set('name', product.name);
+      set('brand', product.brand);
+      set('category', product.category);
+      set('price', String(product.price));
+      set('stock', String(product.stock));
+      set('purchase_url', product.purchase_url ?? '');
+      set('description', product.description ?? '');
+      (form.elements.namedItem('is_active') as HTMLInputElement).checked = product.is_active;
+      specs.value = JSON.stringify(product.specs ?? {}, null, 2);
+    } else {
+      specs.value = JSON.stringify(SPEC_TEMPLATES.cpu, null, 2);
+    }
+    renderImage();
+    editor.hidden = false;
+    release = trapFocus(form, close);
+    previewEligibility();
+  }
+
+  function close() {
+    editor.hidden = true;
+    release?.();
+    release = null;
+  }
+  editor.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', close));
+  document.getElementById('new-product')!.addEventListener('click', () => open(null));
+
+  function renderImage() {
+    const block = document.getElementById('image-block')!;
+    block.hidden = !editing;
+    const src = mediaUrl(editing?.image_url);
+    document.getElementById('image-preview')!.innerHTML = src ? `<img src="${escapeHtml(src)}" alt="" class="h-full w-full object-contain" />` : '<span class="font-mono text-xs text-ink-400">SIN IMAGEN</span>';
+  }
+
+  document.getElementById('image-input')!.addEventListener('change', async (event) => {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file || !editing) return;
+    const data = new FormData();
+    data.append('file', file);
+    try {
+      editing = await api<AdminProduct>(`/products/${editing.id}/image`, { method: 'PUT', form: data });
+      renderImage();
+      toast('Imagen actualizada');
+      void load();
+    } catch (error) {
+      toast((error as Error).message, 'error');
+    } finally {
+      input.value = '';
+    }
+  });
+
+  function parseSpecs(): Record<string, unknown> | null {
+    try {
+      const value = JSON.parse(specs.value || '{}');
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function previewEligibility() {
+    window.clearTimeout(previewTimer);
+    previewTimer = window.setTimeout(async () => {
+      const parsed = parseSpecs();
+      if (!parsed) {
+        eligibility.textContent = 'JSON INVÁLIDO';
+        eligibility.className = 'font-mono text-[11px] text-danger';
+        return;
+      }
+      try {
+        const result = await api<{ eligible: boolean }>('/products/eligibility', {
+          method: 'POST', json: { category: (form.elements.namedItem('category') as HTMLSelectElement).value, specs: parsed },
+        });
+        eligibility.textContent = result.eligible ? '✓ ELEGIBLE PARA EL BUILDER' : '○ NO ELEGIBLE PARA EL BUILDER';
+        eligibility.className = `font-mono text-[11px] ${result.eligible ? 'text-ok' : 'text-warn'}`;
+      } catch {
+        eligibility.textContent = '';
+      }
+    }, 350);
+  }
+  specs.addEventListener('input', previewEligibility);
+  (form.elements.namedItem('category') as HTMLSelectElement).addEventListener('change', previewEligibility);
+  document.getElementById('template')!.addEventListener('click', () => {
+    const cat = (form.elements.namedItem('category') as HTMLSelectElement).value;
+    specs.value = JSON.stringify(SPEC_TEMPLATES[cat] ?? {}, null, 2);
+    previewEligibility();
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const alertBox = form.querySelector<HTMLElement>('[data-alert]');
+    const parsed = parseSpecs();
+    if (!parsed) {
+      showAlert(alertBox, 'Las especificaciones no son un JSON válido (debe ser un objeto { … }).');
+      return;
+    }
+    const data = new FormData(form);
+    const body = {
+      name: String(data.get('name')).trim(),
+      brand: String(data.get('brand')).trim(),
+      category: String(data.get('category')),
+      price: Number(data.get('price')),
+      stock: Number(data.get('stock') || 0),
+      purchase_url: String(data.get('purchase_url') ?? '').trim() || null,
+      description: String(data.get('description') ?? '').trim() || null,
+      is_active: data.get('is_active') === 'on',
+      specs: parsed,
+    };
+    try {
+      const saved = await api<AdminProduct>(editing ? `/products/${editing.id}` : '/products', { method: editing ? 'PATCH' : 'POST', json: body });
+      toast(editing ? 'Producto actualizado' : `Producto creado (#${saved.id})`);
+      if (!editing) {
+        editing = saved;
+        renderImage();
+        document.getElementById('editor-title')!.textContent = `Editar #${saved.id}`;
+      } else {
+        close();
+      }
+      await load();
+    } catch (error) {
+      showAlert(alertBox, (error as Error).message);
+    }
+  });
+
+  document.getElementById('filters')!.addEventListener('submit', (event) => {
+    event.preventDefault();
+    skip = 0;
+    void load();
+  });
+  pagerNav.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-page]');
+    if (!button || button.disabled) return;
+    skip = (Number(button.dataset.page) - 1) * LIMIT;
+    void load();
+  });
+
+  requireAdminUser().then((user) => user && load());
+</script>
