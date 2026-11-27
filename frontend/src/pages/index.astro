@@ -533,7 +533,7 @@ const faqs = [
     items.forEach((el) => observer.observe(el));
   }
 
-  // Indicadores reales de la API
+  // Sincroniza métricas públicas si el endpoint responde.
   api<Record<string, number>>('/stats/public', { auth: false }).then((stats) => {
     if (!stats || typeof stats !== 'object') return;
     document.querySelectorAll<HTMLElement>('[data-stat]').forEach((el) => {
