@@ -52,58 +52,126 @@ const faqs = [
             <a href="#diagnostico" class="btn-primary min-h-12 px-6 text-base shadow-[0_8px_32px_rgba(124,58,237,0.25)]">Probar el diagnóstico <span aria-hidden="true">→</span></a>
             <a href="/builder" class="btn-ghost min-h-12 border-ink-700 bg-ink-900/70 px-6 text-base">Armar mi PC</a>
           </div>
-          <dl id="stats" class="mt-10 grid w-full max-w-3xl grid-cols-3 divide-x divide-ink-800 border-y border-ink-800/90 text-left" aria-live="polite">
-            <div class="px-3 py-4 sm:px-6"><dt class="label">Componentes</dt><dd class="mt-1 font-mono text-2xl font-semibold text-violet-200" data-stat="productos">—</dd></div>
-            <div class="px-3 py-4 sm:px-6"><dt class="label">Reglas</dt><dd class="mt-1 font-mono text-2xl font-semibold text-rose-300" data-stat="reglas">—</dd></div>
-            <div class="px-3 py-4 sm:px-6"><dt class="label">Categorías</dt><dd class="mt-1 font-mono text-2xl font-semibold text-[#00dbe9]" data-stat="categorias">—</dd></div>
-          </dl>
         </div>
 
-        <div class="reveal relative mx-auto w-full max-w-[580px]" aria-hidden="true">
-          <div class="absolute inset-[12%] rounded-full bg-violet-600/25 blur-[90px]"></div>
-          <div class="relative overflow-hidden rounded-2xl border border-violet-400/20 bg-ink-900/65 p-3 shadow-[0_28px_90px_rgba(0,0,0,0.45)] backdrop-blur sm:p-5">
-            <div class="mb-1 flex items-center justify-between gap-3 px-2 pt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-ink-400 sm:text-[10px]">
-              <span class="flex items-center gap-2 text-[#00dbe9]"><span class="size-1.5 rounded-full bg-[#00dbe9] shadow-[0_0_10px_rgba(0,219,233,0.7)]"></span>Vista // Ensamble de PC</span>
-              <span class="text-violet-300">TechZone // 01</span>
+        <!-- Banco de pruebas estilo TechZone -->
+        <div class="reveal relative mt-12 w-full max-w-6xl text-left">
+          <dl id="stats" class="grid grid-cols-3 border-y border-violet-400/15 bg-ink-950/45" aria-live="polite">
+            <div class="px-3 py-4 sm:px-6"><dt class="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-400 sm:text-[10px]">Componentes</dt><dd class="mt-1 font-mono text-xl font-semibold text-violet-200 sm:text-2xl" data-stat="productos">154</dd></div>
+            <div class="border-l border-violet-400/15 px-3 py-4 sm:px-6"><dt class="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-400 sm:text-[10px]">Reglas</dt><dd class="mt-1 font-mono text-xl font-semibold text-rose-300 sm:text-2xl" data-stat="reglas">18</dd></div>
+            <div class="border-l border-violet-400/15 px-3 py-4 sm:px-6"><dt class="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-400 sm:text-[10px]">Categorías</dt><dd class="mt-1 font-mono text-xl font-semibold text-[#00dbe9] sm:text-2xl" data-stat="categorias">7</dd></div>
+          </dl>
+
+          <div class="mt-5 grid gap-3 md:grid-cols-3">
+            <article class="flex items-start gap-3 border border-white/[0.08] bg-ink-900/70 p-4">
+              <div class="grid size-10 shrink-0 place-items-center border border-cyan-400/25 bg-cyan-500/[0.08] text-[#00dbe9]">
+                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33H15a1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15H4.5a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 6 9.9a1.65 1.65 0 0 0-.33-1.82L5.6 8a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 5.6V5.5a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1.1 1.51A1.65 1.65 0 0 0 17 6.77l.06-.06A2 2 0 1 1 19.89 9l-.06.06A1.65 1.65 0 0 0 19.4 11H19.5a2 2 0 1 1 0 4h-.1Z"/></svg>
+              </div>
+              <div><h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-white">Cero cuello de botella</h2><p class="mt-1 text-xs text-ink-400">Balance GPU/CPU recomendado.</p></div>
+            </article>
+            <article class="flex items-start gap-3 border border-white/[0.08] bg-ink-900/70 p-4">
+              <div class="grid size-10 shrink-0 place-items-center border border-violet-400/25 bg-violet-500/[0.08] text-violet-300">
+                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
+              </div>
+              <div><h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-white">Clearance milimétrico</h2><p class="mt-1 text-xs text-ink-400">Gabinetes y refrigeración revisados.</p></div>
+            </article>
+            <article class="flex items-start gap-3 border border-white/[0.08] bg-ink-900/70 p-4">
+              <div class="grid size-10 shrink-0 place-items-center border border-rose-400/25 bg-rose-500/[0.08] text-rose-300">
+                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <div><h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-white">Compatibilidad validada</h2><p class="mt-1 text-xs text-ink-400">Diagnóstico antes de comprar.</p></div>
+            </article>
+          </div>
+
+          <div class="mt-5 overflow-hidden border border-violet-400/20 bg-ink-950 shadow-[0_28px_90px_rgba(0,0,0,0.55)]">
+            <div class="hero-bench relative min-h-[330px] overflow-hidden sm:min-h-[430px]">
+              <div class="absolute left-4 top-4 z-10 border border-white/[0.08] bg-ink-950/80 px-3.5 py-2.5 backdrop-blur sm:left-6 sm:top-6">
+                <p class="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-[#00dbe9]">Motor algorítmico v4.18 // Standby</p>
+                <p class="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-ink-300">Banco de pruebas térmicas TechZone #01</p>
+              </div>
+              <div class="absolute right-4 top-4 z-10 border border-white/[0.08] bg-ink-950/75 px-3 py-1.5 backdrop-blur sm:right-6 sm:top-6">
+                <p class="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-violet-300">TechZone // 01</p>
+              </div>
+
+              <svg viewBox="0 0 900 480" class="absolute inset-0 h-full w-full" fill="none" role="img" aria-label="Ilustración técnica de un gabinete PC compatible">
+                <defs>
+                  <linearGradient id="bench-bg" x1="450" y1="0" x2="450" y2="480" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#14102d" /><stop offset=".58" stop-color="#09091a" /><stop offset="1" stop-color="#05050a" />
+                  </linearGradient>
+                  <linearGradient id="bench-edge" x1="300" y1="80" x2="650" y2="410" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#b8a8ff" /><stop offset=".46" stop-color="#7c3cff" /><stop offset="1" stop-color="#ff2d95" />
+                  </linearGradient>
+                  <filter id="bench-glow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                  <pattern id="bench-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                    <path d="M30 0H0V30" stroke="#8b5cf6" stroke-opacity=".09" stroke-width="1" />
+                  </pattern>
+                </defs>
+                <rect width="900" height="480" fill="url(#bench-bg)" />
+                <rect width="900" height="480" fill="url(#bench-grid)" />
+                <ellipse cx="450" cy="410" rx="250" ry="38" fill="#7c3cff" opacity=".11" filter="url(#bench-glow)" />
+                <ellipse cx="450" cy="392" rx="205" ry="28" stroke="#a78bfa" stroke-opacity=".18" />
+
+                <path d="M300 128 520 68 650 126 650 392 445 454 300 392Z" fill="#090911" fill-opacity=".82" stroke="url(#bench-edge)" stroke-width="3" />
+                <path d="M300 128 445 188 650 126M445 188V454" stroke="url(#bench-edge)" stroke-width="3" />
+                <path d="M320 143 520 88 630 137" stroke="#c4b5fd" stroke-opacity=".55" />
+                <path d="M320 143V378L445 436M630 137V378L445 436" stroke="#ff2d95" stroke-opacity=".55" stroke-width="2" />
+
+                <path d="M472 190 626 238V352L472 304Z" fill="#0d0d18" stroke="#6d28d9" stroke-width="2" />
+                <path d="M472 212 626 260M472 256 626 304" stroke="#7c3cff" stroke-opacity=".26" />
+                <path d="M493 206 607 242V328L493 292Z" fill="#15132a" />
+                <circle cx="550" cy="247" r="47" fill="#090911" stroke="#ff2d95" stroke-width="3" />
+                <circle cx="550" cy="247" r="34" stroke="#c4b5fd" stroke-width="2" stroke-dasharray="4 7" />
+                <circle cx="550" cy="247" r="14" fill="#7c3cff" opacity=".8" />
+
+                <path d="M330 216 445 260V344L330 300Z" fill="#13111f" stroke="#9b83ff" stroke-width="2" />
+                <path d="M345 242 430 274V290L345 258Z" fill="#25134a" stroke="#ff2d95" stroke-width="2" />
+                <circle cx="387" cy="266" r="9" fill="#ff2d95" filter="url(#bench-glow)" />
+
+                <path d="M325 354 445 394V438L325 398Z" fill="#11111a" stroke="#59546e" stroke-width="2" />
+                <path d="M344 368 425 395M344 380 425 407" stroke="#00dbe9" stroke-opacity=".45" />
+
+                <path d="M472 155 626 205" stroke="#ff2d95" stroke-width="2" />
+                <circle cx="472" cy="155" r="4" fill="#ff2d95" filter="url(#bench-glow)" />
+                <path d="M626 205 700 182" stroke="#ff2d95" />
+                <text x="708" y="184" fill="#ff8ac1" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="2">GPU // OK</text>
+
+                <path d="M300 300 224 270" stroke="#7c3cff" />
+                <circle cx="300" cy="300" r="4" fill="#a78bfa" />
+                <text x="104" y="266" fill="#c4b5fd" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="2">CPU // AM5</text>
+
+                <path d="M445 436 570 470" stroke="#00dbe9" />
+                <text x="580" y="469" fill="#00dbe9" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="2">VALIDACIÓN // OK</text>
+
+                <path d="M730 118h90M730 132h58M730 146h76" stroke="#a78bfa" stroke-opacity=".18" />
+                <path d="M80 118h90M112 132h58M94 146h76" stroke="#ff2d95" stroke-opacity=".15" />
+              </svg>
             </div>
-            <svg viewBox="0 0 520 520" class="relative w-full" fill="none">
-              <defs>
-                <linearGradient id="hero-edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa" /><stop offset="1" stop-color="#ff2d95" /></linearGradient>
-                <linearGradient id="hero-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1038" stop-opacity=".7" /><stop offset="1" stop-color="#0a0a0a" stop-opacity=".4" /></linearGradient>
-              </defs>
-              <!-- piso -->
-              <path d="M60 400 260 500 460 400 260 300Z" stroke="#30303b" />
-              <path d="M110 400 260 475 410 400M160 400 260 450 360 400" stroke="#202027" />
-              <!-- gabinete isométrico -->
-              <path d="M160 110 330 50 440 105 440 395 270 455 160 400Z" fill="url(#hero-glass)" />
-              <path class="hero-draw" d="M160 110 330 50 440 105 270 165Z M160 110 160 400 270 455 270 165 M270 455 440 395 440 105" stroke="url(#hero-edge)" stroke-width="2.5" stroke-linejoin="round" />
-              <!-- placa -->
-              <path d="M300 95 420 132 420 330 300 293Z" fill="#171717" stroke="#6d28d9" />
-              <!-- cpu + disipador -->
-              <path d="M335 150 375 162 375 202 335 190Z" fill="#30303b" stroke="#c4b5fd" />
-              <path d="M330 145 380 160 380 168 330 153Z" fill="#ff2d95" opacity=".85" />
-              <!-- ram -->
-              <path d="M388 165 398 168 398 236 388 233ZM402 170 412 173 412 241 402 238Z" fill="#8b5cf6" />
-              <!-- gpu -->
-              <path d="M190 225 330 270 330 300 190 255Z" fill="#202027" stroke="#a78bfa" />
-              <circle cx="230" cy="252" r="12" stroke="#c4b5fd" /><circle cx="285" cy="270" r="12" stroke="#c4b5fd" />
-              <path d="M195 233 325 275" stroke="#ff2d95" stroke-width="2" />
-              <!-- fuente -->
-              <path d="M190 350 300 386 300 430 190 394Z" fill="#202027" stroke="#777783" />
-              <path d="M200 372 290 401" stroke="#a78bfa" />
-              <!-- logo en el frente -->
-              <g transform="translate(186 128) scale(.2)">
-                <rect x="15" y="15" width="210" height="210" rx="38" stroke="#9b83ff" stroke-width="6" />
-                <path d="M82 88H158M120 88V158" stroke="#f5f5f7" stroke-width="14" stroke-linecap="round" />
-                <path d="M91 122H149L91 157H149" stroke="#ff426f" stroke-width="12" />
-              </g>
-              <!-- etiquetas tipo HUD -->
-              <g font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1.5">
-                <path d="M380 165 470 120" stroke="#ff2d95" /><text x="440" y="112" fill="#ff8ac1">CPU // OK</text>
-                <path d="M250 262 110 225" stroke="#8b5cf6" /><text x="40" y="218" fill="#c4b5fd">GPU // PCIE 4.0</text>
-                <path d="M300 410 400 455" stroke="#6fd39b" /><text x="372" y="472" fill="#6fd39b">VALIDACIÓN // OK</text>
-              </g>
-            </svg>
+
+            <div class="flex flex-col justify-between gap-4 border-t border-white/[0.08] bg-ink-950/95 px-4 py-4 sm:flex-row sm:items-center sm:px-6" aria-live="polite">
+              <div class="flex items-start gap-3">
+                <span class="mt-1.5 size-2.5 shrink-0 rounded-full bg-[#ff2d95] shadow-[0_0_12px_rgba(255,45,149,0.9)]" aria-hidden="true"></span>
+                <div>
+                  <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-400">Estado de plataforma</p>
+                  <p class="mt-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-white sm:text-sm">
+                    Base de datos de compatibilidad actualizada hoy
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-6 sm:gap-8">
+                <div>
+                  <p class="font-mono text-sm font-semibold text-[#00dbe9]" data-stat="productos">142,800+</p>
+                  <p class="font-mono text-[11px] text-ink-400">Matriz de Pines &amp; TDP</p>
+                </div>
+                <div class="h-8 w-px bg-ink-800" aria-hidden="true"></div>
+                <div>
+                  <p class="font-mono text-sm font-semibold text-rose-300">0.00%</p>
+                  <p class="font-mono text-[11px] text-ink-400">Margen de Error</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -354,6 +422,13 @@ const faqs = [
 </Base>
 
 <style>
+  .hero-bench {
+    background:
+      radial-gradient(circle at 50% 52%, rgba(255, 45, 149, 0.16), transparent 34%),
+      radial-gradient(circle at 50% 44%, rgba(139, 92, 246, 0.18), transparent 55%),
+      linear-gradient(180deg, #17112e 0%, #090912 72%, #050508 100%);
+  }
+
   .grid-bg {
     background-image:
       linear-gradient(to right, color-mix(in srgb, var(--color-violet-500) 9%, transparent) 1px, transparent 1px),
@@ -385,26 +460,10 @@ const faqs = [
     transform: none;
   }
 
-  .hero-draw {
-    stroke-dasharray: 1600;
-    stroke-dashoffset: 1600;
-    animation: hero-draw 1.6s ease-out 0.2s forwards;
-  }
-
-  @keyframes hero-draw {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .reveal {
       opacity: 1;
       transform: none;
-    }
-
-    .hero-draw {
-      stroke-dashoffset: 0;
     }
   }
 
@@ -459,58 +518,20 @@ const faqs = [
     buildsBox.innerHTML = `<p class="rounded-md border border-dashed border-ink-700 p-6 text-sm text-ink-400">${emptyMessage} <a href="/foro" class="text-violet-300">Explora el foro</a>.</p>`;
     buildsStatus.textContent = emptyMessage;
   }).catch((error: unknown) => {
-    const message = 'No se pudieron cargar las builds públicas ahora.';
-    buildsBox.innerHTML = `<p class="rounded-md border border-ink-800 p-6 text-sm text-ink-400">${message} <a href="/foro" class="text-violet-300">Visita el foro</a>.</p>`;
+    const message = error instanceof Error ? error.message : 'No se pudieron cargar las builds públicas.';
+    buildsBox.innerHTML = `<p class="rounded-md border border-danger/30 bg-danger/5 p-6 text-sm text-danger">${escapeHtml(message)}</p>`;
     buildsStatus.textContent = message;
-    console.error('TechZone public builds request failed:', error);
   });
 
-  // Demo de incompatibilidad
-  const demo = document.getElementById('demo')!;
-  document.getElementById('demo-fix')!.addEventListener('click', (event) => {
-    const fixed = demo.dataset.state === 'bad';
-    demo.dataset.state = fixed ? 'ok' : 'bad';
-    demo.classList.toggle('border-danger/30', !fixed);
-    demo.classList.toggle('border-ok/30', fixed);
-    const accent = document.getElementById('demo-accent')!;
-    accent.classList.toggle('from-danger/0', !fixed);
-    accent.classList.toggle('via-danger/80', !fixed);
-    accent.classList.toggle('to-danger/0', !fixed);
-    accent.classList.toggle('from-ok/0', fixed);
-    accent.classList.toggle('via-ok/80', fixed);
-    accent.classList.toggle('to-ok/0', fixed);
-    document.getElementById('demo-board')!.textContent = fixed ? 'MSI MAG B550 TOMAHAWK' : 'MSI MAG Z790 TOMAHAWK WIFI';
-    const socket = document.getElementById('demo-socket')!;
-    socket.textContent = fixed ? 'AM4' : 'LGA1700';
-    socket.className = `shrink-0 rounded-sm px-2 py-1 font-mono text-xs ${fixed ? 'bg-ok/10 text-ok' : 'bg-danger/10 text-danger'}`;
-    const status = document.getElementById('demo-status')!;
-    status.textContent = fixed ? '100 % COMPATIBLE' : 'INCOMPATIBLE';
-    status.className = `border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider ${fixed ? 'border-ok/50 bg-ok/10 text-ok' : 'border-danger/50 bg-danger/10 text-danger'}`;
-    const message = document.getElementById('demo-message')!;
-    message.className = `mt-2 border-l-2 bg-ink-900 px-4 py-3 text-sm leading-relaxed text-ink-200 ${fixed ? 'border-ok' : 'border-danger'}`;
-    message.textContent = fixed
-      ? 'Mismo socket AM4 y memoria DDR4: el procesador y la placa son compatibles.'
-      : 'El socket AM4 del procesador no coincide con el socket LGA1700 de la placa. No se pueden instalar juntos.';
-    (event.currentTarget as HTMLButtonElement).textContent = fixed ? 'Volver al error' : 'Cambiar a una placa AM4';
-  });
-
-  // El enlace de la demo abre el Builder con las piezas reales del catálogo (los ids cambian por base)
-  Promise.all([
-    api<Page<{ id: number; name: string }>>('/products', { query: { search: 'Ryzen 5 5600', category: 'cpu', limit: 5 }, auth: false }),
-    api<Page<{ id: number; name: string }>>('/products', { query: { search: 'Z790 TOMAHAWK', category: 'placa_madre', limit: 5 }, auth: false }),
-  ]).then(([cpus, boards]) => {
-    const cpu = cpus.items.find((p) => p.name === 'AMD Ryzen 5 5600');
-    const board = boards.items[0];
-    if (cpu && board) (document.getElementById('demo-builder') as HTMLAnchorElement).href = `/builder?items=${cpu.id},${board.id}`;
-  }).catch(() => {});
-
-  // Últimos temas del foro
-  api<Page<Post>>('/posts', { query: { limit: 3 }, auth: false }).then((page) => {
-    const box = document.getElementById('latest-posts')!;
-    box.innerHTML = page.items.length
-      ? page.items.map(postRow).join('')
-      : `<p class="rounded-md border border-dashed border-ink-700 p-6 text-sm text-ink-400">Aún no hay temas. <a href="/foro/nuevo" class="text-violet-300">${escapeHtml('Sé el primero en publicar')}</a>.</p>`;
+  // Últimas publicaciones del foro
+  const postsBox = document.getElementById('latest-posts')!;
+  api<Page<Post>>('/forum/posts', { query: { limit: 2 }, auth: false }).then((page) => {
+    if (page.items.length) {
+      postsBox.innerHTML = page.items.slice(0, 2).map((post) => postRow(post)).join('');
+      return;
+    }
+    postsBox.innerHTML = '<p class="rounded-md border border-dashed border-ink-700 p-6 text-sm text-ink-400">Todavía no hay publicaciones recientes en el foro.</p>';
   }).catch(() => {
-    document.getElementById('latest-posts')!.innerHTML = '<p class="text-sm text-ink-400">No se pudo cargar el foro ahora.</p>';
+    postsBox.innerHTML = '<p class="rounded-md border border-ink-800 bg-ink-900/60 p-6 text-sm text-ink-400">No se pudieron cargar las publicaciones recientes.</p>';
   });
 </script>
