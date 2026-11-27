@@ -535,6 +535,7 @@ const faqs = [
 
   // Indicadores reales de la API
   api<Record<string, number>>('/stats/public', { auth: false }).then((stats) => {
+    if (!stats || typeof stats !== 'object') return;
     document.querySelectorAll<HTMLElement>('[data-stat]').forEach((el) => {
       const value = stats[el.dataset.stat!];
       if (typeof value === 'number') el.textContent = String(value);
