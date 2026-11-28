@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="TechZone"><title>TechZone</title><g transform="translate(0 0) scale(1.0)" fill="none">
+<rect x="15" y="15" width="210" height="210" rx="38" stroke="#9B83FF" stroke-width="3"/>
+<rect x="58" y="58" width="124" height="124" rx="22" stroke="#B9A4FF" stroke-width="4"/>
+<path d="M82 88H158M120 88V158" stroke="#F5F5F7" stroke-width="10" stroke-linecap="round"/>
+<path d="M91 122H149L91 157H149" stroke="#FF426F" stroke-width="9" stroke-linecap="square"/>
+<circle cx="153" cy="78" r="5" fill="#FF426F"/>
+</g></svg>

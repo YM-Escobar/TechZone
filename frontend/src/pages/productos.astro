@@ -71,6 +71,9 @@ import { CATEGORIES } from '../lib/format';
 <script>
   import { api, type Page, type Product } from '../lib/api';
   import { category, escapeHtml, productCard } from '../lib/format';
+  import { enableFavorites, paintFavorites } from '../lib/favorites';
+
+  enableFavorites();
 
   const PAGE_SIZE = 24;
   const params = new URLSearchParams(location.search);
@@ -139,6 +142,7 @@ import { CATEGORIES } from '../lib/format';
         return;
       }
       results.innerHTML = data.items.map(productCard).join('');
+      void paintFavorites(results);
 
       const pages = Math.ceil(data.total / PAGE_SIZE);
       pager.innerHTML =

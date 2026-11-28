@@ -1,0 +1,163 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { SUPPORT_EMAIL } from '../lib/legal';
+
+const sections = [
+  { id: 'responsable', title: 'Responsable' },
+  { id: 'marco', title: 'Marco legal' },
+  { id: 'datos', title: 'Datos que tratamos' },
+  { id: 'finalidades', title: 'Finalidades' },
+  { id: 'terceros', title: 'Encargados y terceros' },
+  { id: 'conservacion', title: 'Conservación' },
+  { id: 'derechos', title: 'Tus derechos' },
+  { id: 'procedimiento', title: 'Cómo ejercerlos' },
+  { id: 'eliminar', title: 'Eliminar tu cuenta' },
+  { id: 'seguridad', title: 'Seguridad' },
+  { id: 'menores', title: 'Menores de edad' },
+  { id: 'vigencia', title: 'Vigencia y cambios' },
+];
+---
+
+<LegalLayout
+  title="Política de tratamiento de datos personales"
+  kicker="Privacidad"
+  description="Cómo recogemos, usamos, guardamos y protegemos tus datos personales, y cómo puedes ejercer tus derechos como titular."
+  sections={sections}
+>
+  <section id="responsable">
+    <h2>1. Responsable del tratamiento</h2>
+    <p>
+      <strong>TechZone</strong>, proyecto académico de aprendices del programa ADSO del SENA (ficha 3223874), Colombia.
+    </p>
+    <p>
+      Canal de atención: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+    </p>
+  </section>
+
+  <section id="marco">
+    <h2>2. Marco legal</h2>
+    <p>
+      Esta política sigue la <strong>Ley Estatutaria 1581 de 2012</strong> de protección de datos personales y el
+      <strong>Decreto 1377 de 2013</strong>, hoy compilado en el <strong>Decreto Único Reglamentario 1074 de 2015</strong>.
+    </p>
+  </section>
+
+  <section id="datos">
+    <h2>3. Datos que tratamos</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Dato</th><th>Cuándo</th><th>Obligatorio</th></tr></thead>
+        <tbody>
+          <tr><td>Correo electrónico y nombre de usuario</td><td>Registro o inicio con Google</td><td>Sí</td></tr>
+          <tr><td>Contraseña (guardada solo como hash Argon2)</td><td>Registro con correo</td><td>Sí, salvo con Google</td></tr>
+          <tr><td>Nombre completo, biografía y foto de perfil</td><td>Mi perfil</td><td>No</td></tr>
+          <tr><td>Identificador de tu cuenta de Google</td><td>Inicio con Google</td><td>Solo con Google</td></tr>
+          <tr><td>Presupuesto, uso preferido y hardware actual</td><td>Preferencias del perfil</td><td>No</td></tr>
+          <tr><td>Builds, favoritos, publicaciones, comentarios y asesorías</td><td>Al usar esas funciones</td><td>No</td></tr>
+          <tr><td>Fecha, acción y dirección IP de eventos de seguridad</td><td>Inicio de sesión y acciones sensibles</td><td>Sí</td></tr>
+          <tr><td>Fecha y versión de los términos aceptados</td><td>Registro</td><td>Sí</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>No pedimos datos sensibles ni datos de pago.</p>
+  </section>
+
+  <section id="finalidades">
+    <h2>4. Finalidades</h2>
+    <ul>
+      <li>Crear y administrar tu cuenta y mantener tu sesión iniciada.</li>
+      <li>Guardar tus builds, favoritos y preferencias y darte recomendaciones según ellas.</li>
+      <li>Gestionar tus asesorías y avisarte por correo cuando tengan respuesta.</li>
+      <li>Publicar tu contenido en la comunidad con tu nombre de usuario.</li>
+      <li>Enviarte correos de verificación y de recuperación de contraseña.</li>
+      <li>Proteger el servicio: bloquear intentos de acceso abusivos, verificar que no eres un robot y auditar acciones sensibles.</li>
+      <li>Mejorar el asistente de preguntas con las preguntas que no supo responder, que se guardan sin datos personales.</li>
+    </ul>
+    <p>No vendemos ni cedemos tus datos y no los usamos para publicidad.</p>
+  </section>
+
+  <section id="terceros">
+    <h2>5. Encargados y terceros</h2>
+    <ul>
+      <li><strong>Neon</strong> (base de datos PostgreSQL), donde se guarda la información.</li>
+      <li><strong>Resend</strong>, que envía los correos del servicio.</li>
+      <li><strong>Google</strong>, si inicias sesión con tu cuenta de Google, y por la verificación reCAPTCHA de los formularios.</li>
+      <li>El proveedor de almacenamiento de archivos, para la foto de perfil.</li>
+    </ul>
+    <p>
+      Algunos de estos proveedores guardan la información fuera de Colombia. Al aceptar esta política autorizas esa
+      transferencia, que se hace solo para las finalidades descritas.
+    </p>
+  </section>
+
+  <section id="conservacion">
+    <h2>6. Conservación</h2>
+    <ul>
+      <li>Los datos de tu cuenta se conservan mientras la tengas activa.</li>
+      <li>Si eliminas tu cuenta, se borran tus datos y tu contenido.</li>
+      <li>Los registros de auditoría se conservan sin el vínculo con tu cuenta, como registro de seguridad.</li>
+      <li>Los intentos fallidos de inicio de sesión se borran a los pocos minutos.</li>
+      <li>Al terminar el proyecto académico, la base de datos se eliminará.</li>
+    </ul>
+  </section>
+
+  <section id="derechos">
+    <h2>7. Tus derechos como titular</h2>
+    <p>Según el artículo 8 de la Ley 1581 de 2012, puedes:</p>
+    <ul>
+      <li><strong>Conocer</strong> los datos que tenemos sobre ti.</li>
+      <li><strong>Actualizarlos y rectificarlos</strong> si están incompletos o son incorrectos.</li>
+      <li><strong>Pedir prueba</strong> de la autorización que nos diste.</li>
+      <li><strong>Saber cómo los usamos</strong>.</li>
+      <li><strong>Revocar la autorización y pedir que los suprimamos</strong>, cuando no exista un deber legal de conservarlos.</li>
+      <li><strong>Presentar quejas</strong> ante la Superintendencia de Industria y Comercio después de consultarnos.</li>
+      <li><strong>Acceder gratis</strong> a tus datos.</li>
+    </ul>
+  </section>
+
+  <section id="procedimiento">
+    <h2>8. Cómo ejercer tus derechos</h2>
+    <p>
+      Muchos de ellos los puedes ejercer tú mismo desde <a href="/perfil">Mi perfil</a>: ver y editar tus datos, cambiar tu
+      foto o eliminar tu cuenta. Para lo demás, escribe a <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> desde el
+      correo de tu cuenta, indicando tu nombre de usuario y lo que solicitas.
+    </p>
+    <ul>
+      <li><strong>Consultas:</strong> respondemos en máximo 10 días hábiles, prorrogables 5 días hábiles más avisándote el motivo.</li>
+      <li><strong>Reclamos</strong> (corrección, actualización, supresión o revocatoria): respondemos en máximo 15 días hábiles, prorrogables 8 días hábiles más avisándote el motivo.</li>
+    </ul>
+  </section>
+
+  <section id="eliminar">
+    <h2>9. Eliminar tu cuenta</h2>
+    <p>
+      En <a href="/perfil">Mi perfil</a> → «Eliminar mi cuenta». Debes escribir tu nombre de usuario para confirmar. Se
+      eliminan de inmediato tu perfil, tus builds, favoritos, publicaciones, comentarios y asesorías. Esta acción no se puede
+      deshacer.
+    </p>
+  </section>
+
+  <section id="seguridad">
+    <h2>10. Seguridad</h2>
+    <p>
+      Las contraseñas se guardan como hash Argon2, las sesiones usan tokens que caducan, el acceso a la API viaja cifrado
+      (HTTPS) y registramos las acciones sensibles. Ningún sistema es infalible; si detectas un problema, avísanos.
+    </p>
+  </section>
+
+  <section id="menores">
+    <h2>11. Menores de edad</h2>
+    <p>
+      TechZone está pensado para mayores de 14 años. Si eres menor de edad, usa el servicio con autorización de tu madre,
+      padre o acudiente.
+    </p>
+  </section>
+
+  <section id="vigencia">
+    <h2>12. Vigencia y cambios</h2>
+    <p>
+      Esta política rige desde la fecha indicada arriba. Si cambia, publicaremos la nueva versión aquí y te pediremos
+      aceptarla cuando corresponda.
+    </p>
+  </section>
+</LegalLayout>

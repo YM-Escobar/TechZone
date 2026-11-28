@@ -13,6 +13,7 @@ from app.Repository.user_repository import UserRepository
 from app.Schema.common_schema import PageResult, update_data
 from app.Schema.user_schema import AdminStats, AdminUserCreate, AdminUserUpdate, UserStats
 from app.Services import storage
+from app.Services.audit import AuditService
 from app.Services.auth import create_user, ensure_user_unique
 from app.Services.profile import PROFILE_NULLABLE
 
@@ -26,6 +27,7 @@ class AdminService:
         self.comments = CommentRepository(db)
         self.advisories = AdvisoryRepository(db)
         self.reports = ReportRepository(db)
+        self.audit = AuditService(db)
 
     def list_users(
         self,
@@ -62,13 +64,18 @@ class AdminService:
 
     def change_role(self, actor: User, user_id: int, role: UserRole) -> User:
         user = self._get_other_user(actor, user_id, "No puedes cambiar tu propio rol")
+        previous = user.role
         user.role = role
-        return self.users.save(user)
+        user = self.users.save(user)
+        self.audit.record("user_role_change", actor, "user", user.id, {"from": str(previous), "to": str(role)})
+        return user
 
     def set_status(self, actor: User, user_id: int, is_active: bool) -> User:
         user = self._get_other_user(actor, user_id, "No puedes desactivar tu propia cuenta")
         user.is_active = is_active
-        return self.users.save(user)
+        user = self.users.save(user)
+        self.audit.record("user_status_change", actor, "user", user.id, {"is_active": is_active})
+        return user
 
     def delete_user(self, actor: User, user_id: int) -> None:
         user = self._get_other_user(actor, user_id, "No puedes eliminar tu propia cuenta desde el panel de administración")
@@ -115,7 +122,9 @@ class AdminService:
             report.resolved_by_id, report.resolved_at = None, None
         else:
             report.resolved_by_id, report.resolved_at = actor.id, datetime.now(timezone.utc)
-        return self.reports.save(report)
+        report = self.reports.save(report)
+        self.audit.record("report_resolve", actor, "report", report.id, {"status": str(status)})
+        return report
 
     def _get_other_user(self, actor: User, user_id: int, self_error: str) -> User:
         # Evita que un admin se quite el acceso a sí mismo y deje el sistema sin administradores

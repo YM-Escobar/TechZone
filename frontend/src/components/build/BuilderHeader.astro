@@ -9,6 +9,9 @@ import { DEFAULT_BUILD_NAME } from '../../lib/builder/constants';
     <input id="builder-name" maxlength="120" minlength="2" value={DEFAULT_BUILD_NAME} aria-label="Nombre del ensamble">
     <p><span class="live-dot"></span> CONFIGURADOR DE PC <span aria-hidden="true">·</span> TECHZONE</p>
   </div>
+  <button type="button" id="autobuild-open" class="builder-autobuild" aria-haspopup="dialog" aria-controls="autobuild-drawer">
+    <span aria-hidden="true">✦</span> Armar por mí
+  </button>
 </header>
 
 <style>
@@ -83,6 +86,31 @@ import { DEFAULT_BUILD_NAME } from '../../lib/builder/constants';
     font-size: 8px;
   }
 
+  .builder-autobuild {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0 18px;
+    border: 1px solid color-mix(in srgb, var(--color-rose-500) 70%, transparent);
+    border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--color-violet-600), var(--color-rose-600));
+    color: white;
+    font: 700 12px var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 0 22px color-mix(in srgb, var(--color-rose-500) 30%, transparent);
+    transition: transform 150ms ease, box-shadow 150ms ease;
+  }
+
+  .builder-autobuild:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--color-rose-500) 45%, transparent);
+  }
+
   .live-dot {
     width: 6px;
     height: 6px;
@@ -96,9 +124,18 @@ import { DEFAULT_BUILD_NAME } from '../../lib/builder/constants';
       padding-inline: 12px;
     }
 
+    .builder-header {
+      flex-wrap: wrap;
+    }
+
     .builder-heading input {
       width: calc(100vw - 80px);
       font-size: 20px;
+    }
+
+    .builder-autobuild {
+      width: 100%;
+      justify-content: center;
     }
   }
 </style>

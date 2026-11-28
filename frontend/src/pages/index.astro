@@ -1,360 +1,356 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CATEGORIES } from '../lib/format';
+import Logo from '../components/Logo.astro';
+
+const categories = [
+  { value: 'cpu', label: 'Procesadores' },
+  { value: 'gpu', label: 'Tarjetas de video' },
+  { value: 'placa_madre', label: 'Placas madre' },
+  { value: 'ram', label: 'Memoria RAM' },
+  { value: 'almacenamiento', label: 'Almacenamiento' },
+  { value: 'fuente', label: 'Fuentes de poder' },
+  { value: 'refrigeracion', label: 'Refrigeración' },
+];
+const steps = [
+  { n: '01', title: 'Cuéntanos para qué lo quieres', text: 'Gaming, estudio, edición, IA… y cuánto quieres gastar en dólares.', icon: 'M4 6h16M4 12h10M4 18h7' },
+  { n: '02', title: 'Arma o deja que lo armemos', text: 'Elige pieza por pieza en el Builder o usa «Armar por mí».', icon: 'M5 12h14M12 5v14' },
+  { n: '03', title: 'Revisa la compatibilidad', text: '18 reglas revisan socket, memoria, PCIe, almacenamiento, potencia y refrigeración.', icon: 'm5 12.5 4.5 4.5L19 7.5' },
+];
+const faqs = [
+  ['¿TechZone vende productos?', 'No. Es un proyecto académico del SENA: te orientamos y el botón «Ver en tienda» te lleva a una tienda externa. Los precios son de referencia en USD.'],
+  ['¿Necesito saber de hardware?', 'No. Dinos tu uso y tu presupuesto y el recomendador arma un PC con piezas que encajan entre sí. Puedes cambiar lo que quieras después.'],
+  ['¿Qué revisa el diagnóstico de compatibilidad?', 'Socket y modelo de CPU, tipo y capacidad de memoria, ranuras PCIe, almacenamiento M.2/SATA, potencia y conectores de la fuente y la refrigeración. El gabinete no se evalúa.'],
+  ['¿Cuánto cuesta el PC más barato que recomiendan?', 'Depende del uso y del catálogo actual: para gaming u oficina arranca cerca de USD 550. El recomendador te muestra el mínimo antes de enviar.'],
+  ['¿Las asesorías tienen costo?', 'No. Un asesor del equipo te responde con una build recomendada que puedes abrir en el Builder.'],
+  ['¿Qué hacen con mis datos?', 'Solo lo necesario para tu cuenta y tus builds. No los vendemos. Puedes eliminar tu cuenta cuando quieras desde Mi perfil.'],
+];
 ---
 
-<Base>
-  <div class="relative overflow-hidden bg-ink-950 text-ink-100">
+<Base title="Arma tu PC con piezas que encajan" description="TechZone te ayuda a armar un PC compatible aunque no sepas de hardware: PC Builder con diagnóstico, recomendador por uso y presupuesto, asesorías y comunidad.">
+  <div class="landing relative overflow-hidden bg-ink-950">
+    <div class="pointer-events-none absolute inset-0 grid-bg" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -top-40 left-1/4 h-[520px] w-[520px] rounded-full bg-violet-600/15 blur-[140px]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute right-0 top-24 h-[420px] w-[420px] rounded-full bg-rose-500/10 blur-[130px]" aria-hidden="true"></div>
 
-    <!-- Malla sutil tipo Grid Cyberpunk de fondo -->
-    <div
-      class="pointer-events-none absolute inset-0 opacity-[0.04]"
-      style="background-image: linear-gradient(to right, #8b5cf6 1px, transparent 1px), linear-gradient(to bottom, #8b5cf6 1px, transparent 1px); background-size: 36px 36px;"
-    ></div>
-
-    <!-- Luces volumétricas neon (Electric Violet + Neon Rose) -->
-    <div class="pointer-events-none absolute -top-40 left-1/4 h-[550px] w-[550px] rounded-full bg-violet-600/15 blur-[150px]"></div>
-    <div class="pointer-events-none absolute top-20 -right-20 h-[480px] w-[480px] rounded-full bg-rose-500/15 blur-[140px]"></div>
-    <div class="pointer-events-none absolute top-[55%] -left-32 h-[420px] w-[420px] rounded-full bg-violet-700/10 blur-[130px]"></div>
-
+    <!-- 1. Hero -->
     <section class="relative border-b border-ink-800/80">
-      <div class="mx-auto grid min-h-[620px] max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-24">
-        <div class="relative z-10 flex flex-col items-start">
-          <div class="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-950/40 px-3.5 py-1 backdrop-blur-md">
-            <span class="relative flex h-2 w-2">
-              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75"></span>
-              <span class="relative inline-flex h-2 w-2 rounded-full bg-rose-500"></span>
-            </span>
-            <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-rose-300">
-              Tu próxima build empieza aquí
-            </span>
-          </div>
-
-          <h1 class="mt-6 max-w-2xl text-5xl font-extrabold uppercase leading-[0.94] tracking-[-0.055em] text-white text-balance sm:text-6xl lg:text-5xl">
+      <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr]">
+        <div class="reveal">
+          <p class="label text-rose-300">TechZone // Proyecto SENA</p>
+          <h1 class="mt-5 text-[2.6rem] font-extrabold uppercase leading-[0.95] tracking-[-0.04em] text-balance sm:text-6xl">
             No sigas el meta.
-            <span class="mt-1 block bg-gradient-to-r from-violet-400 via-rose-400 to-rose-500 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(255,45,149,0.25)]">
-              Construye el tuyo.
-            </span>
+            <span class="mt-1 block bg-gradient-to-r from-violet-400 via-rose-400 to-rose-500 bg-clip-text text-transparent">Construye el tuyo.</span>
           </h1>
-
-          <p class="mt-6 max-w-lg text-lg leading-relaxed text-ink-200 sm:text-xl">
-            El hardware correcto convierte cada idea en tu próxima gran jugada. Encuentra las piezas para crear un setup tan único como tú.
+          <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-200">
+            Arma tu PC con piezas <strong class="text-white">que encajan entre sí</strong>, aunque no sepas de hardware. Elige pieza por pieza o deja que lo armemos según tu uso y tu presupuesto.
           </p>
-
-          <div class="mt-9 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <a href="/productos" class="group inline-flex min-h-12 items-center justify-center gap-3 rounded-sm bg-gradient-to-r from-violet-600 to-rose-600 px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-white shadow-[0_0_28px_rgba(255,45,149,0.2)] transition-all duration-300 hover:from-violet-500 hover:to-rose-500 hover:shadow-[0_0_34px_rgba(255,45,149,0.4)]">
-              Encuentra tus piezas
-              <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-            </a>
-            <a href="/registro" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-ink-700 bg-ink-950/50 px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-ink-200 transition-colors hover:border-violet-400/60 hover:text-white">
-              Únete a la comunidad
-            </a>
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a href="/builder" class="btn-primary min-h-12 px-6 text-base">Armar mi PC <span aria-hidden="true">→</span></a>
+            <a href="/recomendador" class="btn-ghost min-h-12 px-6 text-base">Que me recomienden</a>
           </div>
+          <dl id="stats" class="mt-10 grid max-w-lg grid-cols-3 border-y border-ink-800" aria-live="polite">
+            <div class="py-4 pr-3"><dt class="label">Componentes</dt><dd class="mt-1 font-mono text-2xl font-semibold" data-stat="productos">—</dd></div>
+            <div class="border-l border-ink-800 py-4 pl-4 pr-3"><dt class="label">Reglas</dt><dd class="mt-1 font-mono text-2xl font-semibold" data-stat="reglas">—</dd></div>
+            <div class="border-l border-ink-800 py-4 pl-4"><dt class="label">Categorías</dt><dd class="mt-1 font-mono text-2xl font-semibold" data-stat="categorias">—</dd></div>
+          </dl>
         </div>
 
-        <div
-          id="hero-carousel"
-          class="relative mx-auto w-full max-w-[440px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-400"
-          role="region"
-          aria-roledescription="carrusel"
-          aria-label="Componentes para tu PC gamer"
-          tabindex="0"
-        >
-          <div class="absolute inset-[12%] rounded-full bg-gradient-to-br from-violet-600/25 via-transparent to-rose-500/25 blur-3xl" aria-hidden="true"></div>
-          <div class="relative aspect-square overflow-hidden border border-ink-800/80 bg-ink-950/40">
-            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(139,92,246,0.14),transparent_68%)]" aria-hidden="true"></div>
-            <div class="absolute inset-5 border border-dashed border-violet-500/15 sm:inset-8" aria-hidden="true"></div>
-            <div class="absolute left-8 top-8 font-mono text-[9px] uppercase tracking-[0.2em] text-violet-300/70 sm:left-12 sm:top-12">TechZone // Hardware</div>
-            <div class="absolute right-8 top-8 font-mono text-[9px] text-ink-500 sm:right-12 sm:top-12">SYS.01</div>
-            <div data-carousel-slide data-slide-title="Procesador" data-slide-code="CPU // CORE" class="absolute inset-0 flex flex-col items-center justify-center opacity-100 transition-opacity duration-700" role="group" aria-roledescription="diapositiva" aria-label="1 de 5">
-              <svg viewBox="0 0 256 256" class="w-[54%] text-violet-300 drop-shadow-[0_0_28px_rgba(139,92,246,0.45)]" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M92 24v24m36-24v24m36-24v24M92 208v24m36-24v24m36-24v24M24 92h24m-24 36h24m-24 36h24m136-72h24m-24 36h24m-24 36h24"/>
-                <rect x="60" y="60" width="136" height="136" rx="14" class="fill-ink-900"/>
-                <rect x="82" y="82" width="92" height="92" rx="8" class="stroke-rose-400"/>
-                <path d="M102 108h52v40h-52z" class="fill-violet-500/20 stroke-violet-300"/>
-                <path d="M112 120h32m-32 14h20" class="stroke-rose-300"/>
-              </svg>
-              <span class="mt-5 font-mono text-xs uppercase tracking-[0.28em] text-ink-300">Procesador</span>
-            </div>
-            <div data-carousel-slide data-slide-title="Tarjeta gráfica" data-slide-code="GPU // VISUAL ENGINE" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center opacity-0 transition-opacity duration-700" role="group" aria-roledescription="diapositiva" aria-label="2 de 5" aria-hidden="true">
-              <svg viewBox="0 0 256 256" class="w-[62%] text-rose-300 drop-shadow-[0_0_28px_rgba(255,45,149,0.4)]" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M34 82h188v92H34z" class="fill-ink-900"/>
-                <path d="M48 174v18m18-18v18m18-18v18m18-18v18m18-18v18m18-18v18m18-18v18"/>
-                <circle cx="102" cy="128" r="31" class="stroke-violet-300"/>
-                <circle cx="102" cy="128" r="8" class="fill-violet-500/30 stroke-violet-300"/>
-                <path d="m102 97 8 22-8 9-8-9zm31 31-22 8-9-8 9-8zm-31 31-8-22 8-9 8 9zm-31-31 22-8 9 8-9 8z" class="fill-violet-400/20 stroke-violet-300"/>
-                <circle cx="174" cy="128" r="25" class="stroke-rose-300"/>
-                <circle cx="174" cy="128" r="6" class="fill-rose-400/30"/>
-                <path d="M222 102h10m-10 52h10" class="stroke-rose-300"/>
-              </svg>
-              <span class="mt-5 font-mono text-xs uppercase tracking-[0.28em] text-ink-300">Tarjeta gráfica</span>
-            </div>
-            <div data-carousel-slide data-slide-title="Placa madre" data-slide-code="MB // SYSTEM BOARD" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center opacity-0 transition-opacity duration-700" role="group" aria-roledescription="diapositiva" aria-label="3 de 5" aria-hidden="true">
-              <svg viewBox="0 0 256 256" class="w-[56%] text-violet-300 drop-shadow-[0_0_28px_rgba(139,92,246,0.4)]" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M56 34h144v188H56z" class="fill-ink-900"/>
-                <rect x="76" y="56" width="62" height="62" rx="5" class="stroke-rose-400"/>
-                <path d="M91 71h32v32H91z" class="fill-rose-500/20 stroke-rose-300"/>
-                <path d="M151 57h12v82h-12zm20 0h12v82h-12zM76 138h62v12H76zm0 22h62v12H76zm0 22h62v12H76z"/>
-                <circle cx="166" cy="177" r="22" class="stroke-violet-300"/>
-                <circle cx="166" cy="177" r="7" class="fill-violet-400/30"/>
-                <path d="M56 50H40m16 18H40m160-18h16m-16 18h16" class="stroke-rose-300"/>
-              </svg>
-              <span class="mt-5 font-mono text-xs uppercase tracking-[0.28em] text-ink-300">Placa madre</span>
-            </div>
-            <div data-carousel-slide data-slide-title="Memoria RAM" data-slide-code="RAM // HIGH SPEED" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center opacity-0 transition-opacity duration-700" role="group" aria-roledescription="diapositiva" aria-label="4 de 5" aria-hidden="true">
-              <svg viewBox="0 0 256 256" class="w-[68%] text-rose-300 drop-shadow-[0_0_28px_rgba(255,45,149,0.4)]" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M34 82h188v92H34z" class="fill-ink-900"/>
-                <path d="M52 96h33v48H52zm47 0h33v48H99zm47 0h33v48h-33zm47 0h17v48h-17z" class="fill-violet-500/15 stroke-violet-300"/>
-                <path d="M42 174v16m18-16v16m18-16v16m18-16v16m18-16v16m18-16v16m18-16v16m18-16v16m18-16v16m18-16v16"/>
-                <path d="M60 106h17m-17 11h17m29-11h17m-17 11h17m30-11h17m-17 11h17" class="stroke-rose-300"/>
-                <path d="M83 70h90" class="stroke-rose-400"/>
-              </svg>
-              <span class="mt-5 font-mono text-xs uppercase tracking-[0.28em] text-ink-300">Memoria RAM</span>
-            </div>
-            <div data-carousel-slide data-slide-title="Almacenamiento SSD" data-slide-code="SSD // NVMe DRIVE" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center opacity-0 transition-opacity duration-700" role="group" aria-roledescription="diapositiva" aria-label="5 de 5" aria-hidden="true">
-              <svg viewBox="0 0 256 256" class="w-[58%] text-violet-300 drop-shadow-[0_0_28px_rgba(139,92,246,0.45)]" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M72 30h112v176H72z" class="fill-ink-900"/>
-                <path d="M94 50h68v37H94zm0 53h68v37H94zm0 53h68v30H94z" class="fill-violet-500/15 stroke-violet-300"/>
-                <path d="M104 61h48m-48 53h48m-48 53h48" class="stroke-rose-300"/>
-                <path d="M112 206v16m16-16v16m16-16v16" class="stroke-rose-400"/>
-                <circle cx="128" cy="43" r="4" class="fill-rose-300"/>
-                <path d="M60 76h12m112 0h12M60 158h12m112 0h12" class="stroke-rose-300"/>
-              </svg>
-              <span class="mt-5 font-mono text-xs uppercase tracking-[0.28em] text-ink-300">Almacenamiento SSD</span>
-            </div>
-            <div class="absolute bottom-8 left-8 right-8 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.16em] text-ink-500 sm:bottom-12 sm:left-12 sm:right-12">
-              <span data-carousel-code aria-hidden="true">CPU // CORE</span>
-              <span>COMPONENT 01—05</span>
-            </div>
+        <div class="reveal relative mx-auto w-full max-w-[520px]" aria-hidden="true">
+          <div class="absolute inset-[12%] rounded-full bg-violet-600/25 blur-[90px]"></div>
+          <svg viewBox="0 0 520 520" class="relative w-full" fill="none">
+            <defs>
+              <linearGradient id="hero-edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa" /><stop offset="1" stop-color="#ff2d95" /></linearGradient>
+              <linearGradient id="hero-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1038" stop-opacity=".7" /><stop offset="1" stop-color="#0a0a0a" stop-opacity=".4" /></linearGradient>
+            </defs>
+            <!-- piso -->
+            <path d="M60 400 260 500 460 400 260 300Z" stroke="#30303b" />
+            <path d="M110 400 260 475 410 400M160 400 260 450 360 400" stroke="#202027" />
+            <!-- gabinete isométrico -->
+            <path d="M160 110 330 50 440 105 440 395 270 455 160 400Z" fill="url(#hero-glass)" />
+            <path class="hero-draw" d="M160 110 330 50 440 105 270 165Z M160 110 160 400 270 455 270 165 M270 455 440 395 440 105" stroke="url(#hero-edge)" stroke-width="2.5" stroke-linejoin="round" />
+            <!-- placa -->
+            <path d="M300 95 420 132 420 330 300 293Z" fill="#171717" stroke="#6d28d9" />
+            <!-- cpu + disipador -->
+            <path d="M335 150 375 162 375 202 335 190Z" fill="#30303b" stroke="#c4b5fd" />
+            <path d="M330 145 380 160 380 168 330 153Z" fill="#ff2d95" opacity=".85" />
+            <!-- ram -->
+            <path d="M388 165 398 168 398 236 388 233ZM402 170 412 173 412 241 402 238Z" fill="#8b5cf6" />
+            <!-- gpu -->
+            <path d="M190 225 330 270 330 300 190 255Z" fill="#202027" stroke="#a78bfa" />
+            <circle cx="230" cy="252" r="12" stroke="#c4b5fd" /><circle cx="285" cy="270" r="12" stroke="#c4b5fd" />
+            <path d="M195 233 325 275" stroke="#ff2d95" stroke-width="2" />
+            <!-- fuente -->
+            <path d="M190 350 300 386 300 430 190 394Z" fill="#202027" stroke="#777783" />
+            <path d="M200 372 290 401" stroke="#a78bfa" />
+            <!-- logo en el frente -->
+            <g transform="translate(186 128) scale(.2)">
+              <rect x="15" y="15" width="210" height="210" rx="38" stroke="#9b83ff" stroke-width="6" />
+              <path d="M82 88H158M120 88V158" stroke="#f5f5f7" stroke-width="14" stroke-linecap="round" />
+              <path d="M91 122H149L91 157H149" stroke="#ff426f" stroke-width="12" />
+            </g>
+            <!-- etiquetas tipo HUD -->
+            <g font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1.5">
+              <path d="M380 165 470 120" stroke="#ff2d95" /><text x="440" y="112" fill="#ff8ac1">CPU // OK</text>
+              <path d="M250 262 110 225" stroke="#8b5cf6" /><text x="40" y="218" fill="#c4b5fd">GPU // PCIE 4.0</text>
+              <path d="M300 410 400 455" stroke="#6fd39b" /><text x="372" y="472" fill="#6fd39b">100 % COMPATIBLE</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Cómo funciona -->
+    <section class="relative border-b border-ink-800/80" aria-labelledby="como-funciona">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <p class="label text-violet-300">Cómo funciona</p>
+        <h2 id="como-funciona" class="mt-2 text-3xl font-bold tracking-tight">Tres pasos y listo</h2>
+        <ol class="mt-8 grid gap-px overflow-hidden rounded-md border border-ink-800 bg-ink-800 md:grid-cols-3">
+          {steps.map((step) => (
+            <li class="reveal bg-ink-950 p-6">
+              <span class="grid size-12 place-items-center rounded-full border border-violet-500/50 text-violet-300">
+                <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d={step.icon} /></svg>
+              </span>
+              <p class="mt-5 font-mono text-xs text-rose-300">{step.n}</p>
+              <h3 class="mt-1 text-lg font-semibold">{step.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-ink-400">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. Demostración del Builder -->
+    <section class="relative border-b border-ink-800/80" aria-labelledby="demo-title">
+      <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
+        <div class="reveal">
+          <p class="label text-violet-300">El valor del diagnóstico</p>
+          <h2 id="demo-title" class="mt-2 text-3xl font-bold tracking-tight">Un error común, detectado antes de comprar</h2>
+          <p class="mt-3 max-w-lg leading-relaxed text-ink-400">Un procesador AMD de socket AM4 no entra en una placa Intel LGA1700. Parece obvio, pero es uno de los errores más caros al comprar por separado. Prueba a corregirlo:</p>
+        </div>
+        <div id="demo" class="reveal panel p-5 sm:p-6" data-state="bad">
+          <div class="flex items-center justify-between">
+            <p class="label">Mi ensamble // demo</p>
+            <p id="demo-status" class="border border-danger/50 px-2 py-0.5 font-mono text-xs text-danger" role="status">INCOMPATIBLE</p>
           </div>
-          <div class="relative z-10 mt-2 flex items-center justify-between border-t border-ink-800/80 pt-3">
-            <p data-carousel-status class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-400" aria-live="polite" aria-atomic="true">
-              01 / PROCESADOR
-            </p>
-            <div class="flex items-center gap-2">
-              <div class="mr-2 flex items-center gap-1 sm:gap-1.5" role="group" aria-label="Seleccionar componente">
-                <button type="button" data-carousel-indicator="0" class="flex size-5 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400 sm:size-6" aria-label="Mostrar componente 1" aria-current="true">
-                  <span class="size-2 rounded-full bg-violet-300 transition-all"></span>
-                </button>
-                <button type="button" data-carousel-indicator="1" class="flex size-5 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400 sm:size-6" aria-label="Mostrar componente 2" aria-current="false">
-                  <span class="size-2 rounded-full bg-ink-700 transition-all"></span>
-                </button>
-                <button type="button" data-carousel-indicator="2" class="flex size-5 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400 sm:size-6" aria-label="Mostrar componente 3" aria-current="false">
-                  <span class="size-2 rounded-full bg-ink-700 transition-all"></span>
-                </button>
-                <button type="button" data-carousel-indicator="3" class="flex size-5 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400 sm:size-6" aria-label="Mostrar componente 4" aria-current="false">
-                  <span class="size-2 rounded-full bg-ink-700 transition-all"></span>
-                </button>
-                <button type="button" data-carousel-indicator="4" class="flex size-5 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400 sm:size-6" aria-label="Mostrar componente 5" aria-current="false">
-                  <span class="size-2 rounded-full bg-ink-700 transition-all"></span>
-                </button>
-              </div>
-              <button type="button" data-carousel-prev class="inline-flex size-8 items-center justify-center rounded-sm border border-ink-700 text-ink-200 transition-colors hover:border-violet-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400 sm:size-9" aria-label="Componente anterior">
-                <span aria-hidden="true">←</span>
-              </button>
-              <button type="button" data-carousel-next class="inline-flex size-8 items-center justify-center rounded-sm border border-ink-700 text-ink-200 transition-colors hover:border-rose-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-400 sm:size-9" aria-label="Componente siguiente">
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
+          <ul class="mt-4 divide-y divide-ink-800 text-sm">
+            <li class="flex items-center justify-between py-3"><span><span class="mr-2 font-mono text-xs text-violet-300">CPU</span>AMD Ryzen 5 5600</span><span class="font-mono text-xs text-ink-400">AM4</span></li>
+            <li class="flex items-center justify-between py-3"><span><span class="mr-2 font-mono text-xs text-violet-300">MB</span><span id="demo-board">MSI MAG Z790 TOMAHAWK WIFI</span></span><span id="demo-socket" class="font-mono text-xs text-danger">LGA1700</span></li>
+          </ul>
+          <p id="demo-message" class="mt-4 border-l-2 border-danger bg-ink-850 p-3 text-sm leading-relaxed text-ink-200">El socket AM4 del procesador no coincide con el socket LGA1700 de la placa. No se pueden instalar juntos.</p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button type="button" id="demo-fix" class="btn-primary">Cambiar a una placa AM4</button>
+            <a id="demo-builder" href="/builder" class="btn-ghost">Probarlo en el Builder</a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-14">
-      <div class="mb-4 flex items-end justify-between gap-4">
+    <!-- 4. Categorías -->
+    <section class="relative border-b border-ink-800/80" aria-labelledby="cat-title">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div><p class="label text-violet-300">Catálogo</p><h2 id="cat-title" class="mt-2 text-3xl font-bold tracking-tight">Explora por categoría</h2></div>
+          <a href="/productos" class="text-sm text-violet-300 hover:text-violet-200">Ver todo el catálogo →</a>
+        </div>
+        <ul class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+          {categories.map((c) => (
+            <li class="reveal">
+              <a href={`/productos?category=${c.value}`} class="group block overflow-hidden rounded-md border border-ink-800 bg-ink-900 transition hover:-translate-y-1 hover:border-violet-500/60">
+                <img src={`/img/productos/_categorias/${c.value}.svg`} alt="" width="400" height="400" loading="lazy" class="aspect-square w-full" />
+                <span class="block border-t border-ink-800 px-3 py-2.5 text-sm font-medium group-hover:text-violet-200">{c.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. Recomendador -->
+    <section class="relative border-b border-ink-800/80" aria-labelledby="rec-title">
+      <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
+        <div class="reveal">
+          <p class="label text-rose-300">Recomendador</p>
+          <h2 id="rec-title" class="mt-2 text-3xl font-bold tracking-tight">Dinos tu uso y tu presupuesto</h2>
+          <p class="mt-3 max-w-lg leading-relaxed text-ink-400">Te mostramos hasta tres ensambles 100 % compatibles que no superan tu presupuesto, con el porqué de cada uno.</p>
+        </div>
+        <form id="mini-rec" action="/recomendador" class="reveal panel grid gap-4 p-5 sm:grid-cols-[1fr_160px_auto] sm:items-end sm:p-6">
+          <label class="field-label mb-0">Uso
+            <select name="perfil" class="field mt-1.5">
+              <option value="gaming">Gaming</option><option value="estudio">Estudio / hogar</option><option value="oficina">Oficina</option>
+              <option value="edicion_video">Edición de video</option><option value="diseno_3d">Diseño 3D / render</option>
+              <option value="programacion">Programación</option><option value="streaming">Streaming</option><option value="ia">IA / ciencia de datos</option>
+            </select>
+          </label>
+          <label class="field-label mb-0">Presupuesto (USD)<input name="presupuesto" type="number" min="300" step="50" value="1200" class="field mt-1.5" /></label>
+          <button type="submit" class="btn-primary min-h-11">Ver opciones</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 6. Comunidad y asesorías -->
+    <section class="relative border-b border-ink-800/80" aria-labelledby="com-title">
+      <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
         <div>
-          <p class="label text-violet-300">Tu setup, tus reglas</p>
-          <h2 class="mt-1 text-lg font-bold uppercase tracking-wide text-white">Elige tus componente</h2>
+          <div class="flex items-end justify-between gap-3">
+            <div><p class="label text-violet-300">Comunidad</p><h2 id="com-title" class="mt-2 text-3xl font-bold tracking-tight">Lo último en el foro</h2></div>
+            <a href="/foro" class="text-sm text-violet-300 hover:text-violet-200">Ir al foro →</a>
+          </div>
+          <div id="latest-posts" class="mt-6 grid gap-3"><div class="h-20 animate-pulse rounded-md border border-ink-800 bg-ink-900"></div><div class="h-20 animate-pulse rounded-md border border-ink-800 bg-ink-900"></div></div>
         </div>
-        <a href="/productos" class="font-mono text-[10px] uppercase tracking-wider text-ink-400 transition-colors hover:text-rose-300">Ver catálogo <span aria-hidden="true">↗</span></a>
-      </div>
-      <nav aria-label="Categorías de componentes" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {CATEGORIES.map((c) => (
-          <a href={`/productos?category=${c.value}`} class="group relative flex min-h-24 flex-col justify-between overflow-hidden rounded-sm border border-ink-800 bg-ink-900/80 p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-500/60 hover:bg-ink-850/90 hover:shadow-[0_0_24px_rgba(139,92,246,0.12)] sm:min-h-28 sm:p-4">
-            <span class="pointer-events-none absolute -right-8 -top-8 size-20 rounded-full bg-violet-500/0 blur-2xl transition-colors duration-300 group-hover:bg-violet-500/20" aria-hidden="true"></span>
-            <span class="relative flex items-center justify-between gap-2">
-              <span class="truncate text-xs font-medium text-ink-300 transition-colors group-hover:text-white sm:text-sm">{c.label}</span>
-              <span class="rounded-sm border border-violet-500/25 bg-violet-950/50 px-1.5 py-0.5 font-mono text-[9px] text-violet-300 transition-all group-hover:border-rose-400/40 group-hover:bg-rose-950/40 group-hover:text-rose-300">{c.code}</span>
-            </span>
-            <span class="relative flex items-end justify-between">
-              <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-ink-600 transition-colors group-hover:text-ink-400">Explorar →</span>
-              <span class="font-mono text-lg font-medium tabular-nums text-rose-300 drop-shadow-[0_0_8px_rgba(255,45,149,0.35)]" data-count={c.value}>—</span>
-            </span>
-          </a>
-        ))}
-      </nav>
-    </section>
-
-    <!-- SECCIÓN CATÁLOGO / COMPONENTES DESTACADOS -->
-    <section class="relative isolate mx-auto mt-3 max-w-7xl px-4 pt-14 sm:px-6">
-      <div class="pointer-events-none absolute -left-20 top-24 -z-10 size-72 rounded-full bg-violet-600/10 blur-[120px]" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute -right-16 bottom-0 -z-10 size-64 rounded-full bg-rose-500/10 blur-[110px]" aria-hidden="true"></div>
-      <div class="mb-6 flex items-end justify-between gap-4">
-        <div>
-          <span class="label text-rose-400">Inventario Central</span>
-          <h2 class="mt-1 text-2xl font-bold uppercase tracking-tight text-white sm:text-3xl">
-            Algunos componentes
-          </h2>
-        </div>
-        <a href="/productos" class="inline-flex items-center gap-1.5 font-mono text-xs text-violet-400 hover:text-rose-400 transition-colors">
-          Ver todo <span>→</span>
-        </a>
-      </div>
-
-      <!-- ID featured preservado: Aquí se inyectan las tarjetas desde format.ts -->
-      <div id="featured" class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-        {Array.from({ length: 8 }).map(() => (
-          <div class="panel aspect-[3/4] animate-pulse border-ink-800/80 bg-ink-900/60" />
-        ))}
+        <aside class="reveal panel flex flex-col justify-between gap-6 p-6">
+          <div>
+            <p class="label text-rose-300">Asesorías gratuitas</p>
+            <h3 class="mt-2 text-2xl font-bold">¿Prefieres que una persona te ayude?</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-400">Cuéntanos qué necesitas y un asesor te responde con una build recomendada.</p>
+          </div>
+          <a href="/asesorias" class="btn-primary">Pedir una asesoría</a>
+        </aside>
       </div>
     </section>
 
-    <!-- PILARES DE VALOR TÉCNICO -->
-    <section class="mx-auto mt-20 max-w-7xl px-4 pb-20 sm:px-6">
-      <div class="grid gap-4 md:grid-cols-3">
-        <div class="group relative overflow-hidden rounded-sm border border-ink-800 bg-ink-900/80 p-6 transition-all duration-300 hover:border-violet-500/50 hover:bg-ink-850/60">
-          <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/80 to-rose-400/70 opacity-60 transition-opacity group-hover:opacity-100" aria-hidden="true"></div>
-          <div class="absolute -right-10 -top-16 size-36 rounded-full bg-violet-500/0 blur-3xl transition-colors group-hover:bg-violet-500/15" aria-hidden="true"></div>
-          <div class="relative flex items-center justify-between">
-            <span class="rounded-sm border border-violet-500/40 bg-violet-950/80 px-2 py-0.5 font-mono text-xs font-bold text-violet-200 drop-shadow-[0_0_8px_rgba(139,92,246,0.45)]">01</span>
-            <span class="font-mono text-[10px] text-ink-500">SPEC // CHECK</span>
-          </div>
-          <h3 class="relative mt-4 font-sans text-base font-bold text-white">Fichas técnicas completas</h3>
-          <p class="relative mt-2 text-xs leading-relaxed text-ink-400">Socket, consumo, frecuencias y medidas en cada producto, para que sepas si es compatible antes de pedirlo.</p>
-          <p class="relative mt-5 border-t border-ink-800 pt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-ink-600">VALIDACIÓN // 01.001 <span class="float-right text-violet-400">●</span></p>
+    <!-- 7. Preguntas frecuentes -->
+    <section id="preguntas" class="relative border-b border-ink-800/80" aria-labelledby="faq-title">
+      <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+        <p class="label text-violet-300">Preguntas frecuentes</p>
+        <h2 id="faq-title" class="mt-2 text-3xl font-bold tracking-tight">Lo que más nos preguntan</h2>
+        <div class="mt-6 divide-y divide-ink-800 border-y border-ink-800">
+          {faqs.map(([q, a]) => (
+            <details class="group py-1">
+              <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium">
+                {q}<span class="font-mono text-rose-400 transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p class="pb-4 text-sm leading-relaxed text-ink-300">{a}</p>
+            </details>
+          ))}
         </div>
-
-        <div class="group relative overflow-hidden rounded-sm border border-ink-800 bg-ink-900/80 p-6 transition-all duration-300 hover:border-rose-500/50 hover:bg-ink-850/60">
-          <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/80 to-rose-400/70 opacity-60 transition-opacity group-hover:opacity-100" aria-hidden="true"></div>
-          <div class="absolute -right-10 -top-16 size-36 rounded-full bg-rose-500/0 blur-3xl transition-colors group-hover:bg-rose-500/15" aria-hidden="true"></div>
-          <div class="relative flex items-center justify-between">
-            <span class="rounded-sm border border-rose-500/40 bg-rose-950/80 px-2 py-0.5 font-mono text-xs font-bold text-rose-200 drop-shadow-[0_0_8px_rgba(255,45,149,0.45)]">02</span>
-            <span class="font-mono text-[10px] text-ink-500">COMMUNITY // RIGS</span>
-          </div>
-          <h3 class="relative mt-4 font-sans text-base font-bold text-white">Builds de la comunidad</h3>
-          <p class="relative mt-2 text-xs leading-relaxed text-ink-400">Mira cómo otros armaron sus equipos, clona una build y ajústala a tu presupuesto.</p>
-          <p class="relative mt-5 border-t border-ink-800 pt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-ink-600">COMMUNITY // 02.014 <span class="float-right text-rose-400">●</span></p>
-        </div>
-
-        <div class="group relative overflow-hidden rounded-sm border border-ink-800 bg-ink-900/80 p-6 transition-all duration-300 hover:border-violet-500/50 hover:bg-ink-850/60">
-          <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/80 to-rose-400/70 opacity-60 transition-opacity group-hover:opacity-100" aria-hidden="true"></div>
-          <div class="absolute -right-10 -top-16 size-36 rounded-full bg-violet-500/0 blur-3xl transition-colors group-hover:bg-violet-500/15" aria-hidden="true"></div>
-          <div class="relative flex items-center justify-between">
-            <span class="rounded-sm border border-violet-500/40 bg-violet-950/80 px-2 py-0.5 font-mono text-xs font-bold text-violet-200 drop-shadow-[0_0_8px_rgba(139,92,246,0.45)]">03</span>
-            <span class="font-mono text-[10px] text-ink-500">DIRECT // ADVICE</span>
-          </div>
-          <h3 class="relative mt-4 font-sans text-base font-bold text-white">Asesoría personalizada</h3>
-          <p class="relative mt-2 text-xs leading-relaxed text-ink-400">Cuéntanos qué usos le darás y un asesor te recomienda las piezas.</p>
-          <p class="relative mt-5 border-t border-ink-800 pt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-ink-600">DIRECT // 03.024 <span class="float-right text-violet-400">●</span></p>
-        </div>
+        <button type="button" data-open-chat class="btn-ghost mt-6">¿Otra duda? Abre el asistente</button>
       </div>
     </section>
 
+    <!-- 8. CTA final -->
+    <section class="relative">
+      <div class="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-20 text-center sm:px-6">
+        <Logo variant="apilado" size={96} href={null} label="TechZone" />
+        <h2 class="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Tu PC, con piezas que encajan desde el primer intento</h2>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <a href="/builder" class="btn-primary min-h-12 px-6">Armar mi PC</a>
+          <a href="/registro" class="btn-ghost min-h-12 px-6">Crear cuenta gratis</a>
+        </div>
+      </div>
+    </section>
   </div>
 </Base>
 
+<style>
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--color-violet-500) 9%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-violet-500) 9%, transparent) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 600ms ease-out, transform 600ms ease-out;
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-draw {
+    stroke-dasharray: 1600;
+    stroke-dashoffset: 1600;
+    animation: hero-draw 1.6s ease-out 0.2s forwards;
+  }
+
+  @keyframes hero-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+
+    .hero-draw {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
 <script>
-  import { api, type Page, type Product } from '../lib/api';
-  import { escapeHtml, productCard } from '../lib/format';
+  import { api, type Page } from '../lib/api';
+  import { escapeHtml } from '../lib/format';
+  import { postRow, type Post } from '../lib/forum';
 
-  const featured = document.getElementById('featured')!;
+  // Animaciones de entrada (sin JS o con reduced-motion se ve todo de inmediato)
+  const items = document.querySelectorAll<HTMLElement>('.reveal');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    items.forEach((el) => el.classList.add('is-visible'));
+  } else {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    items.forEach((el) => observer.observe(el));
+  }
 
-  api<Page<Product>>('/products', { query: { limit: 8 } })
-    .then((page) => {
-      featured.innerHTML = page.items.length
-        ? page.items.map(productCard).join('')
-        : `<div class="relative col-span-full overflow-hidden rounded-sm border border-dashed border-violet-500/30 bg-ink-900/70 p-8 text-center transition-colors hover:border-rose-500/50 sm:p-12">
-             <span class="pointer-events-none absolute -right-12 -top-16 size-48 rounded-full bg-violet-500/10 blur-3xl" aria-hidden="true"></span>
-             <span class="pointer-events-none absolute -bottom-16 -left-12 size-48 rounded-full bg-rose-500/10 blur-3xl" aria-hidden="true"></span>
-             <span class="absolute left-0 top-0 h-4 w-4 border-l border-t border-violet-400/60" aria-hidden="true"></span>
-             <span class="absolute right-0 top-0 h-4 w-4 border-r border-t border-rose-400/60" aria-hidden="true"></span>
-             <span class="absolute bottom-0 left-0 h-4 w-4 border-b border-l border-rose-400/60" aria-hidden="true"></span>
-             <span class="absolute bottom-0 right-0 h-4 w-4 border-b border-r border-violet-400/60" aria-hidden="true"></span>
-             <div class="relative mx-auto flex max-w-xl flex-col items-center">
-               <span class="inline-flex items-center gap-2 rounded-sm border border-rose-500/25 bg-rose-950/40 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-rose-300">
-                 <span class="size-1.5 animate-pulse rounded-full bg-rose-400 shadow-[0_0_10px_rgba(255,45,149,0.8)]"></span>
-                 [ ESTADO: INVENTARIO EN ESPERA ]
-               </span>
-               <p class="mt-5 font-mono text-[10px] uppercase tracking-[0.18em] text-violet-300/80">Central de inventario // Canal 01</p>
-               <p class="mt-2 text-sm text-ink-300">Todavía no hay productos registrados en el catálogo.</p>
-               <p class="mt-2 font-mono text-[10px] text-ink-500">SISTEMA EN LÍNEA <span class="text-violet-400">·</span> ESPERANDO DATOS</p>
-             </div>
-           </div>`;
-    })
-    .catch((err) => {
-      featured.innerHTML = `<div class="col-span-full panel alert-error p-8 text-center text-xs font-mono">
-        [ERROR API]: ${escapeHtml(err.message)}
-      </div>`;
+  // Indicadores reales de la API
+  api<Record<string, number>>('/stats/public', { auth: false }).then((stats) => {
+    document.querySelectorAll<HTMLElement>('[data-stat]').forEach((el) => {
+      const value = stats[el.dataset.stat!];
+      if (typeof value === 'number') el.textContent = String(value);
     });
+  }).catch(() => {});
 
-  // Cantidad de productos por categoría (se preserva la lectura original)
-  document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
-    api<Page<Product>>('/products', { query: { category: el.dataset.count, limit: 1 } })
-      .then((page) => (el.textContent = String(page.total)))
-      .catch(() => (el.textContent = ''));
+  // Demo de incompatibilidad
+  const demo = document.getElementById('demo')!;
+  document.getElementById('demo-fix')!.addEventListener('click', (event) => {
+    const fixed = demo.dataset.state === 'bad';
+    demo.dataset.state = fixed ? 'ok' : 'bad';
+    document.getElementById('demo-board')!.textContent = fixed ? 'MSI MAG B550 TOMAHAWK' : 'MSI MAG Z790 TOMAHAWK WIFI';
+    const socket = document.getElementById('demo-socket')!;
+    socket.textContent = fixed ? 'AM4' : 'LGA1700';
+    socket.className = `font-mono text-xs ${fixed ? 'text-ok' : 'text-danger'}`;
+    const status = document.getElementById('demo-status')!;
+    status.textContent = fixed ? '100 % COMPATIBLE' : 'INCOMPATIBLE';
+    status.className = `border px-2 py-0.5 font-mono text-xs ${fixed ? 'border-ok/50 text-ok' : 'border-danger/50 text-danger'}`;
+    const message = document.getElementById('demo-message')!;
+    message.className = `mt-4 border-l-2 bg-ink-850 p-3 text-sm leading-relaxed text-ink-200 ${fixed ? 'border-ok' : 'border-danger'}`;
+    message.textContent = fixed
+      ? 'Mismo socket AM4 y memoria DDR4: el procesador y la placa son compatibles.'
+      : 'El socket AM4 del procesador no coincide con el socket LGA1700 de la placa. No se pueden instalar juntos.';
+    (event.currentTarget as HTMLButtonElement).textContent = fixed ? 'Volver al error' : 'Cambiar a una placa AM4';
   });
 
-  const carousel = document.getElementById('hero-carousel');
-  if (carousel) {
-    const slides = Array.from(carousel.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
-    const indicators = Array.from(carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-indicator]'));
-    const status = carousel.querySelector<HTMLElement>('[data-carousel-status]');
-    const code = carousel.querySelector<HTMLElement>('[data-carousel-code]');
-    let activeSlide = 0;
-    let timer: ReturnType<typeof setInterval> | undefined;
+  // El enlace de la demo abre el Builder con las piezas reales del catálogo (los ids cambian por base)
+  Promise.all([
+    api<Page<{ id: number; name: string }>>('/products', { query: { search: 'Ryzen 5 5600', category: 'cpu', limit: 5 }, auth: false }),
+    api<Page<{ id: number; name: string }>>('/products', { query: { search: 'Z790 TOMAHAWK', category: 'placa_madre', limit: 5 }, auth: false }),
+  ]).then(([cpus, boards]) => {
+    const cpu = cpus.items.find((p) => p.name === 'AMD Ryzen 5 5600');
+    const board = boards.items[0];
+    if (cpu && board) (document.getElementById('demo-builder') as HTMLAnchorElement).href = `/builder?items=${cpu.id},${board.id}`;
+  }).catch(() => {});
 
-    const showSlide = (index: number) => {
-      activeSlide = (index + slides.length) % slides.length;
-      slides.forEach((slide, i) => {
-        const active = i === activeSlide;
-        slide.classList.toggle('opacity-100', active);
-        slide.classList.toggle('opacity-0', !active);
-        slide.classList.toggle('pointer-events-none', !active);
-        slide.setAttribute('aria-hidden', String(!active));
-      });
-      indicators.forEach((indicator, i) => {
-        const active = i === activeSlide;
-        const dot = indicator.querySelector('span');
-        dot?.classList.toggle('bg-violet-300', active);
-        dot?.classList.toggle('bg-ink-700', !active);
-        indicator.setAttribute('aria-current', String(active));
-      });
-
-      if (status) {
-        const title = slides[activeSlide]?.dataset.slideTitle ?? '';
-        status.textContent = `${String(activeSlide + 1).padStart(2, '0')} / ${title}`;
-      }
-      if (code) code.textContent = slides[activeSlide]?.dataset.slideCode ?? '';
-    };
-
-    const updateAutoplay = () => {
-      if (timer) clearInterval(timer);
-      timer = undefined;
-
-      if (!document.hidden) {
-        timer = setInterval(() => showSlide(activeSlide + 1), 3800);
-      }
-    };
-
-    const selectSlide = (index: number) => {
-      showSlide(index);
-      updateAutoplay();
-    };
-
-    carousel.querySelector('[data-carousel-prev]')?.addEventListener('click', () => selectSlide(activeSlide - 1));
-    carousel.querySelector('[data-carousel-next]')?.addEventListener('click', () => selectSlide(activeSlide + 1));
-    indicators.forEach((indicator, i) => indicator.addEventListener('click', () => selectSlide(i)));
-    carousel.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        selectSlide(activeSlide - 1);
-      } else if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        selectSlide(activeSlide + 1);
-      }
-    });
-    document.addEventListener('visibilitychange', updateAutoplay);
-    updateAutoplay();
-  }
+  // Últimos temas del foro
+  api<Page<Post>>('/posts', { query: { limit: 3 }, auth: false }).then((page) => {
+    const box = document.getElementById('latest-posts')!;
+    box.innerHTML = page.items.length
+      ? page.items.map(postRow).join('')
+      : `<p class="rounded-md border border-dashed border-ink-700 p-6 text-sm text-ink-400">Aún no hay temas. <a href="/foro/nuevo" class="text-violet-300">${escapeHtml('Sé el primero en publicar')}</a>.</p>`;
+  }).catch(() => {
+    document.getElementById('latest-posts')!.innerHTML = '<p class="text-sm text-ink-400">No se pudo cargar el foro ahora.</p>';
+  });
 </script>

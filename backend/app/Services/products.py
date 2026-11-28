@@ -9,6 +9,7 @@ from app.Repository.product_repository import ProductRepository
 from app.Schema.common_schema import PageResult, update_data
 from app.Schema.product_schema import ProductCreate, ProductUpdate
 from app.Services import storage
+from app.Services.audit import AuditService
 from app.Services.product_eligibility.eligibility import (
     is_product_builder_eligible,
 )
@@ -17,6 +18,7 @@ from app.Services.product_eligibility.eligibility import (
 class ProductService:
     def __init__(self, db: Session):
         self.products = ProductRepository(db)
+        self.audit = AuditService(db)
 
     def list(
         self,
@@ -62,7 +64,7 @@ class ProductService:
 
         return product
 
-    def create(self, data: ProductCreate) -> Product:
+    def create(self, data: ProductCreate, actor: User | None = None) -> Product:
 
         product_data = data.model_dump()
 
@@ -71,9 +73,12 @@ class ProductService:
             product_data["specs"],
         )
 
-        return self.products.add(Product(**product_data))
+        product = self.products.add(Product(**product_data))
+        if actor is not None:
+            self.audit.record("product_create", actor, "product", product.id, {"name": product.name})
+        return product
 
-    def update(self, product_id: int, data: ProductUpdate) -> Product:
+    def update(self, product_id: int, data: ProductUpdate, actor: User | None = None) -> Product:
 
         product = self._get_any(product_id)
 
@@ -90,7 +95,10 @@ class ProductService:
             product.specs,
         )
 
-        return self.products.save(product)
+        product = self.products.save(product)
+        if actor is not None:
+            self.audit.record("product_update", actor, "product", product.id, {"fields": sorted(changes)})
+        return product
 
     def set_image(self, product_id: int, content: bytes) -> Product:
 
@@ -104,7 +112,7 @@ class ProductService:
 
         return self.products.save(product)
 
-    def delete(self, product_id: int) -> None:
+    def delete(self, product_id: int, actor: User | None = None) -> None:
 
         product = self._get_any(product_id)
 
@@ -116,9 +124,12 @@ class ProductService:
 
         image_url = product.image_url
 
+        name = product.name
         self.products.delete(product)
 
         storage.delete_image(image_url)
+        if actor is not None:
+            self.audit.record("product_delete", actor, "product", product_id, {"name": name})
 
     def _get_any(self, product_id: int) -> Product:
 

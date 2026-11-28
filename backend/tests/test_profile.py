@@ -23,11 +23,11 @@ def test_username_must_be_unique(client, make_user):
 
 def test_change_password(client, make_user):
     user, headers = make_user()
-    wrong = client.put("/api/users/me/password", json={"current_password": "mala", "new_password": "nueva12345"}, headers=headers)
+    wrong = client.put("/api/users/me/password", json={"current_password": "mala", "new_password": "Nueva12345!"}, headers=headers)
     assert wrong.status_code == 400
-    ok = client.put("/api/users/me/password", json={"current_password": PASSWORD, "new_password": "nueva12345"}, headers=headers)
+    ok = client.put("/api/users/me/password", json={"current_password": PASSWORD, "new_password": "Nueva12345!"}, headers=headers)
     assert ok.status_code == 200
-    auth_headers(client, user["username"], "nueva12345")
+    auth_headers(client, user["username"], "Nueva12345!")
 
 
 def test_avatar_upload_and_delete(client, make_user):

@@ -28,10 +28,11 @@ import Base from '../layouts/Base.astro';
             <div class="h-4 w-56 max-w-full animate-pulse bg-ink-800"></div>
           </div>
         </div>
-        <div class="grid gap-px border-t border-ink-800 bg-ink-800 sm:grid-cols-3">
+        <div class="grid gap-px border-t border-ink-800 bg-ink-800 sm:grid-cols-2 lg:grid-cols-4">
           <div class="bg-ink-900 px-5 py-4"><p class="label">Correo</p><p id="profile-email" class="mt-1 truncate text-sm text-ink-200">—</p></div>
           <div class="bg-ink-900 px-5 py-4"><p class="label">Miembro desde</p><p id="profile-created" class="mt-1 text-sm text-ink-200">—</p></div>
           <div class="bg-ink-900 px-5 py-4"><p class="label">Tipo de cuenta</p><p id="profile-role" class="mt-1 text-sm text-ink-200">—</p></div>
+          <div class="bg-ink-900 px-5 py-4"><p class="label">Inicio de sesión</p><p id="profile-provider" class="mt-1 text-sm text-ink-200">—</p></div>
         </div>
       </section>
 
@@ -89,25 +90,58 @@ import Base from '../layouts/Base.astro';
               </div>
             </div>
           </section>
+          <section class="panel p-5 sm:p-6">
+            <div class="mb-5 border-b border-ink-800 pb-4">
+              <p class="label">Preferencias // RF-007</p>
+              <h2 class="mt-1 text-lg font-semibold">Preferencias</h2>
+              <p class="mt-1 text-sm text-ink-400">Las usamos para precargar el recomendador y «Armar por mí».</p>
+            </div>
+            <form id="prefs-form" class="space-y-4">
+              <div data-alert hidden></div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="pref-use" class="field-label">Uso principal</label>
+                  <select id="pref-use" name="preferred_use" class="field"><option value="">Sin definir</option></select>
+                </div>
+                <div>
+                  <label for="pref-budget" class="field-label">Presupuesto (USD)</label>
+                  <input id="pref-budget" name="budget_usd" type="number" min="0" max="100000" step="10" class="field" placeholder="1200" />
+                </div>
+              </div>
+              <div>
+                <label for="hw-search" class="field-label">Hardware que ya tienes</label>
+                <div class="relative">
+                  <input id="hw-search" class="field" autocomplete="off" placeholder="Busca en el catálogo o escribe y presiona Enter" aria-describedby="hw-help" aria-controls="hw-results" />
+                  <ul id="hw-results" class="panel absolute inset-x-0 top-full z-20 mt-1 hidden max-h-60 overflow-y-auto py-1" role="listbox"></ul>
+                </div>
+                <p id="hw-help" class="mt-1 text-xs text-ink-400">Máximo 20 piezas.</p>
+                <ul id="hw-list" class="mt-3 flex flex-wrap gap-2" aria-label="Piezas que ya tienes"></ul>
+              </div>
+              <div class="flex flex-wrap justify-end gap-2 border-t border-ink-800 pt-4">
+                <a id="prefs-recommend" href="/recomendador" class="btn-ghost">Abrir el recomendador</a>
+                <button type="submit" class="btn-primary">Guardar preferencias</button>
+              </div>
+            </form>
+          </section>
         </div>
 
         <aside class="space-y-6">
           <section class="panel p-5 sm:p-6">
             <div class="mb-5 border-b border-ink-800 pb-4">
               <p class="label text-rose-300">Seguridad // Cuenta</p>
-              <h2 class="mt-1 text-lg font-semibold">Cambiar contraseña</h2>
-              <p class="mt-1 text-sm text-ink-400">Usa una contraseña segura y única.</p>
+              <h2 id="password-title" class="mt-1 text-lg font-semibold">Cambiar contraseña</h2>
+              <p id="password-intro" class="mt-1 text-sm text-ink-400">Usa una contraseña segura y única.</p>
             </div>
             <form id="password-form" class="space-y-4">
               <div data-alert hidden></div>
-              <div>
+              <div id="current-password-field">
                 <label for="current_password" class="field-label">Contraseña actual</label>
                 <input id="current_password" name="current_password" type="password" class="field" autocomplete="current-password" required />
               </div>
               <div>
                 <label for="new_password" class="field-label">Contraseña nueva</label>
                 <input id="new_password" name="new_password" type="password" class="field" autocomplete="new-password" required minlength="8" />
-                <p class="mt-1.5 text-[11px] text-ink-500">Debe tener al menos 8 caracteres.</p>
+                <ul id="new-password-rules" class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs" aria-live="polite"></ul>
               </div>
               <button type="submit" class="btn-ghost w-full">Actualizar contraseña</button>
             </form>
@@ -142,6 +176,10 @@ import Base from '../layouts/Base.astro';
   import { requireUser, setUser } from '../lib/session';
   import { date, escapeHtml } from '../lib/format';
   import { onSubmit, showAlert, str } from '../lib/forms';
+  import { assertStrongPassword, attachPasswordHelp } from '../lib/password';
+  import { confirmDialog } from '../lib/dialog';
+  import { getProfiles } from '../lib/recommendations';
+  import type { Page, Product } from '../lib/api';
 
   const ROLE_LABELS: Record<string, string> = { usuario: 'Usuario', asesor: 'Asesor', admin: 'Administrador' };
 
@@ -189,6 +227,119 @@ import Base from '../layouts/Base.astro';
     get('profile-role').innerHTML = user.role === 'admin'
       ? `${escapeHtml(ROLE_LABELS[user.role])} <a href="/admin" class="ml-2 font-mono text-[10px] uppercase tracking-wider text-violet-300 hover:text-rose-300">Abrir panel →</a>`
       : escapeHtml(ROLE_LABELS[user.role] ?? user.role);
+    get('profile-provider').textContent = user.has_password === false
+      ? 'Solo Google'
+      : user.google_linked ? 'Correo y contraseña · Google' : 'Correo y contraseña';
+  }
+
+  type Hardware = { product_id?: number | null; name: string; category: string };
+
+  function setupPreferences(user: User) {
+    const form = get('prefs-form') as HTMLFormElement;
+    const useSelect = get('pref-use') as HTMLSelectElement;
+    const budget = get('pref-budget') as HTMLInputElement;
+    const search = get('hw-search') as HTMLInputElement;
+    const results = get('hw-results');
+    const listBox = get('hw-list');
+    let hardware: Hardware[] = [...(user.current_hardware ?? [])];
+    let timer = 0;
+
+    getProfiles().then((profiles) => {
+      profiles.forEach((p) => useSelect.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(p.key)}">${escapeHtml(p.nombre)}</option>`));
+      useSelect.value = user.preferred_use ?? '';
+      updateLink();
+    }).catch(() => {});
+    budget.value = user.budget_usd ? String(user.budget_usd) : '';
+
+    const updateLink = () => {
+      const link = get('prefs-recommend') as HTMLAnchorElement;
+      const params = new URLSearchParams();
+      if (useSelect.value) params.set('perfil', useSelect.value);
+      if (budget.value) params.set('presupuesto', budget.value);
+      link.href = `/recomendador${params.size ? `?${params}` : ''}`;
+    };
+    useSelect.addEventListener('change', updateLink);
+    budget.addEventListener('input', updateLink);
+
+    const renderList = () => {
+      listBox.innerHTML = hardware.map((item, i) => `
+        <li class="flex items-center gap-2 border border-ink-700 bg-ink-850 py-1 pl-3 pr-1 text-xs">
+          <span class="font-mono text-[11px] text-violet-300">${escapeHtml(item.category.toUpperCase())}</span> ${escapeHtml(item.name)}
+          <button type="button" data-remove="${i}" class="grid size-7 place-items-center text-ink-400 hover:text-danger" aria-label="Quitar ${escapeHtml(item.name)}">×</button>
+        </li>`).join('') || '<li class="text-xs text-ink-400">Nada agregado todavía.</li>';
+    };
+    const add = (item: Hardware) => {
+      if (hardware.length >= 20 || hardware.some((h) => h.name === item.name)) return;
+      hardware.push(item);
+      renderList();
+      search.value = '';
+      results.classList.add('hidden');
+    };
+    listBox.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('[data-remove]');
+      if (!button) return;
+      hardware.splice(Number(button.dataset.remove), 1);
+      renderList();
+    });
+    search.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      const term = search.value.trim();
+      if (term.length < 2) {
+        results.classList.add('hidden');
+        return;
+      }
+      timer = window.setTimeout(async () => {
+        const page = await api<Page<Product>>('/products', { query: { search: term, limit: 8 }, auth: false }).catch(() => null);
+        results.innerHTML = (page?.items ?? []).map((p) => `
+          <li><button type="button" role="option" data-pick="${p.id}" class="w-full px-3 py-2 text-left text-sm hover:bg-ink-850">${escapeHtml(p.name)} <span class="text-xs text-ink-400">${escapeHtml(p.category)}</span></button></li>`).join('')
+          || '<li class="px-3 py-2 text-xs text-ink-400">Sin resultados: presiona Enter para agregarlo como texto.</li>';
+        results.classList.remove('hidden');
+        results.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => {
+          const p = page!.items.find((x) => x.id === Number(b.dataset.pick))!;
+          add({ product_id: p.id, name: p.name, category: p.category });
+        }));
+      }, 250);
+    });
+    search.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const name = search.value.trim();
+        if (name.length >= 2) add({ product_id: null, name, category: 'otro' });
+      } else if (event.key === 'Escape') {
+        results.classList.add('hidden');
+      }
+    });
+    renderList();
+
+    onSubmit(form, async () => {
+      const updated = await api<User>('/users/me', {
+        method: 'PATCH',
+        json: {
+          preferred_use: useSelect.value || null,
+          budget_usd: budget.value ? Number(budget.value) : null,
+          current_hardware: hardware,
+        },
+      });
+      render(updated);
+      hardware = [...(updated.current_hardware ?? [])];
+      renderList();
+      return 'Preferencias guardadas.';
+    });
+  }
+
+  /** Cuentas creadas con Google: «Crear contraseña» sin pedir la actual. */
+  function setupPasswordMode(user: User) {
+    const createMode = user.has_password === false;
+    get('password-title').textContent = createMode ? 'Crear contraseña' : 'Cambiar contraseña';
+    get('password-intro').textContent = createMode
+      ? 'Tu cuenta se creó con Google. Crea una contraseña para ingresar también con tu correo.'
+      : 'Usa una contraseña segura y única.';
+    const current = get('current-password-field');
+    current.hidden = createMode;
+    (get('current_password') as HTMLInputElement).required = !createMode;
+    (get('password-form').querySelector('button[type=submit]') as HTMLButtonElement).textContent =
+      createMode ? 'Crear contraseña' : 'Actualizar contraseña';
+    return createMode;
   }
 
   async function main() {
@@ -232,12 +383,26 @@ import Base from '../layouts/Base.astro';
     });
 
     const passwordForm = get('password-form') as HTMLFormElement;
+    attachPasswordHelp(get('new_password') as HTMLInputElement, get('new-password-rules'));
+    setupPreferences(user);
+    let createMode = setupPasswordMode(user);
     onSubmit(passwordForm, async (data) => {
-      const res = await api<{ detail: string }>('/users/me/password', {
-        method: 'PUT',
-        json: { current_password: data.get('current_password'), new_password: data.get('new_password') },
-      });
+      assertStrongPassword(String(data.get('new_password') ?? ''));
+      const res = createMode
+        ? await api<{ detail: string }>('/users/me/password', {
+          method: 'POST',
+          json: { new_password: data.get('new_password') },
+        })
+        : await api<{ detail: string }>('/users/me/password', {
+          method: 'PUT',
+          json: { current_password: data.get('current_password'), new_password: data.get('new_password') },
+        });
       passwordForm.reset();
+      if (createMode) {
+        const fresh = await api<User>('/users/me');
+        render(fresh);
+        createMode = setupPasswordMode(fresh);
+      }
       return res.detail;
     });
 
@@ -263,8 +428,14 @@ import Base from '../layouts/Base.astro';
     });
 
     get('delete-account').addEventListener('click', async () => {
-      const answer = prompt(`Para confirmar, escribe tu nombre de usuario (${user.username}):`);
-      if (answer?.trim() !== user.username) return;
+      const ok = await confirmDialog({
+        title: 'Eliminar mi cuenta',
+        body: 'Se borrarán tu perfil, tus builds, publicaciones, comentarios y asesorías. Esta acción no se puede deshacer.',
+        confirmLabel: 'Eliminar definitivamente',
+        tone: 'danger',
+        requireText: user.username,
+      });
+      if (!ok) return;
       try {
         await api('/users/me', { method: 'DELETE' });
         tokens.clear();

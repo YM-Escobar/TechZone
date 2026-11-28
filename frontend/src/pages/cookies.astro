@@ -1,0 +1,78 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { SUPPORT_EMAIL } from '../lib/legal';
+
+const sections = [
+  { id: 'que-son', title: 'Qué usamos' },
+  { id: 'propias', title: 'Almacenamiento propio' },
+  { id: 'google', title: 'Google y reCAPTCHA' },
+  { id: 'control', title: 'Cómo controlarlo' },
+  { id: 'contacto', title: 'Contacto' },
+];
+---
+
+<LegalLayout
+  title="Cookies y almacenamiento local"
+  kicker="Cookies"
+  description="Qué guardamos en tu navegador, para qué sirve y cómo puedes borrarlo."
+  sections={sections}
+>
+  <section id="que-son">
+    <h2>1. Qué usamos</h2>
+    <p>
+      TechZone <strong>no usa cookies de publicidad ni de analítica</strong>. Para funcionar guarda algunos datos en el
+      almacenamiento local de tu navegador (<code>localStorage</code> y <code>sessionStorage</code>). Los servicios de Google
+      que se cargan en los formularios de cuenta pueden poner sus propias cookies.
+    </p>
+  </section>
+
+  <section id="propias">
+    <h2>2. Almacenamiento propio</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Clave</th><th>Para qué</th><th>Duración</th></tr></thead>
+        <tbody>
+          <tr><td><code>tz_access</code>, <code>tz_refresh</code></td><td>Mantener tu sesión iniciada</td><td>Hasta que cierres sesión (el acceso caduca a los 30 min y se renueva hasta 7 días)</td></tr>
+          <tr><td><code>tz_cookies_ok</code></td><td>Recordar que ya viste este aviso</td><td>Permanente</td></tr>
+          <tr><td><code>tz_chat_*</code> (sessionStorage)</td><td>Historial del asistente de preguntas</td><td>Hasta cerrar la pestaña</td></tr>
+          <tr><td><code>tz_builder_*</code></td><td>Recordar tu ensamble en curso del PC Builder</td><td>Hasta que lo vacíes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Estos datos se quedan en tu dispositivo y son necesarios para que el sitio funcione.</p>
+  </section>
+
+  <section id="google">
+    <h2>3. Google y reCAPTCHA</h2>
+    <ul>
+      <li>
+        <strong>Inicio de sesión con Google:</strong> en las páginas de ingreso y registro se carga Google Identity Services. Google
+        puede usar cookies para saber si ya tienes una sesión abierta en su cuenta.
+      </li>
+      <li>
+        <strong>reCAPTCHA:</strong> los formularios de ingreso, registro y recuperación de contraseña usan Google reCAPTCHA para
+        comprobar que no eres un robot. Este servicio puede analizar datos de tu navegador y usar cookies, según la
+        <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">Política de privacidad</a> y las
+        <a href="https://policies.google.com/terms" rel="noopener" target="_blank">Condiciones</a> de Google.
+      </li>
+    </ul>
+    <p>Estos servicios solo se cargan en esas páginas.</p>
+  </section>
+
+  <section id="control">
+    <h2>4. Cómo controlarlo</h2>
+    <p>
+      Puedes borrar el almacenamiento local y las cookies desde la configuración de tu navegador; al hacerlo se cerrará tu
+      sesión. Si bloqueas las cookies de Google, no podrás usar el inicio con Google y es posible que reCAPTCHA te pida
+      verificaciones adicionales.
+    </p>
+  </section>
+
+  <section id="contacto">
+    <h2>5. Contacto</h2>
+    <p>
+      Dudas sobre este aviso: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Más detalles en la
+      <a href="/privacidad">Política de tratamiento de datos</a>.
+    </p>
+  </section>
+</LegalLayout>

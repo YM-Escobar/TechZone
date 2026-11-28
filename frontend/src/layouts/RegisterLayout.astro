@@ -1,6 +1,7 @@
 
 ---
 import '../styles/global.css';
+import BrandHead from '../components/BrandHead.astro';
 
 interface Props {
   title: string;
@@ -14,7 +15,8 @@ const { title } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0a090c" />
+    <meta name="description" content="Crea tu cuenta gratuita en TechZone para guardar ensambles compatibles, marcar favoritos y pedir asesorías." />
+    <BrandHead title={`${title} — TechZone`} description="Crea tu cuenta gratuita en TechZone para guardar ensambles compatibles, marcar favoritos y pedir asesorías." />
     <title>{title} — TechZone</title>
   </head>
 
@@ -37,6 +39,10 @@ const { title } = Astro.props;
       </div>
 
     </main>
+    <script>
+      import { mountCookieNotice } from "../lib/legal";
+      mountCookieNotice();
+    </script>
   </body>
 </html>
 

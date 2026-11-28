@@ -3,8 +3,10 @@ class AppError(Exception):
 
     status_code = 400
 
-    def __init__(self, detail: str):
+    def __init__(self, detail: str, extra: dict | None = None):
         self.detail = detail
+        # Campos adicionales opcionales en el cuerpo de la respuesta (p. ej. presupuesto mínimo)
+        self.extra = extra or {}
         super().__init__(detail)
 
 
@@ -26,3 +28,7 @@ class NotFoundError(AppError):
 
 class ConflictError(AppError):
     status_code = 409
+
+
+class TooManyRequestsError(AppError):
+    status_code = 429

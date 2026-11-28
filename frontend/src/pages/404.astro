@@ -3,6 +3,17 @@ import Base from '../layouts/Base.astro';
 ---
 
 <Base title="Página no encontrada">
+  <script is:inline>
+    // Rutas «bonitas» de un sitio estático: /asesorias/12, /build/7 y /foro/3 se resuelven con
+    // páginas que leen el id de la URL (así funcionan en dev, Docker y cualquier hosting estático).
+    (function () {
+      var routes = [[/^\/asesorias\/(\d+)\/?$/, '/asesorias/detalle?id='], [/^\/build\/(\d+)\/?$/, '/build?id='], [/^\/foro\/(\d+)\/?$/, '/foro/hilo?id=']];
+      for (var i = 0; i < routes.length; i++) {
+        var m = location.pathname.match(routes[i][0]);
+        if (m) { location.replace(routes[i][1] + m[1] + location.hash); return; }
+      }
+    })();
+  </script>
   <div class="mx-auto max-w-7xl px-4 py-24 sm:px-6">
     <p class="font-mono text-sm text-violet-400">404</p>
     <h1 class="mt-3 text-3xl font-semibold tracking-tight">Esta página no existe.</h1>

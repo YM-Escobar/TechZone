@@ -42,6 +42,14 @@ class ProductRepository(BaseRepository[Product]):
             stmt = stmt.where(Product.is_builder_eligible.is_(is_builder_eligible))
         return self.paginate(stmt, skip, limit)
 
+    def list_for_builder(self) -> list[Product]:
+        """Productos activos, elegibles y con stock: el universo del recomendador."""
+        return list(self.db.scalars(
+            select(Product)
+            .where(Product.is_active.is_(True), Product.is_builder_eligible.is_(True), Product.stock > 0)
+            .order_by(Product.id)
+        ))
+
     def get_many(self, product_ids: list[int]) -> list[Product]:
         if not product_ids:
             return []

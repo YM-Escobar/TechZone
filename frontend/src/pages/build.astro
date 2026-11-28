@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<!-- Página pública de solo lectura: /build/{id} (redirige aquí desde 404) o /build?id= -->
+<Base title="Build" description="Ensamble compartido en TechZone.">
+  <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <div id="build-view"><div class="h-72 animate-pulse rounded-md border border-ink-800 bg-ink-900"></div></div>
+  </div>
+</Base>
+
+<script>
+  import { api, ApiError, tokens, type Build } from '../lib/api';
+  import { date, escapeHtml, price } from '../lib/format';
+  import { buildCompatibility, buildItemsList, compatibilityBadge } from '../lib/builds-ui';
+  import { enableFavorites, heartButton, paintFavorites } from '../lib/favorites';
+  import { emptyState, errorState, toast } from '../lib/ui';
+
+  const view = document.getElementById('build-view')!;
+  const id = Number(new URLSearchParams(location.search).get('id'));
+
+  async function load() {
+    if (!id) {
+      view.innerHTML = emptyState('Build no encontrada', 'El enlace no es válido.', { href: '/foro', label: 'Ir al foro' });
+      return;
+    }
+    try {
+      const build = await api<Build>(`/builds/${id}`);
+      document.title = `${build.name} — TechZone`;
+      view.innerHTML = `
+        <p class="label text-violet-300">Build #${build.id} // ${build.is_public ? 'Pública' : 'Privada'}</p>
+        <div class="mt-2 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 class="text-3xl font-bold tracking-tight">${escapeHtml(build.name)}</h1>
+            <p class="mt-1 text-sm text-ink-400">Por <strong class="text-ink-200">@${escapeHtml(build.owner.username)}</strong> · actualizada el ${date(build.updated_at)}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <p class="font-mono text-3xl font-semibold">${price(build.total_price)}</p>
+            ${heartButton('build', build.id, build.name)}
+          </div>
+        </div>
+        ${build.description ? `<p class="mt-4 text-sm leading-relaxed text-ink-200">${escapeHtml(build.description)}</p>` : ''}
+        <div class="panel mt-6 p-5">
+          <div class="mb-2 flex items-center justify-between"><h2 class="label">Piezas</h2><span id="compat"></span></div>
+          ${buildItemsList(build)}
+        </div>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button id="clone" class="btn-primary">Clonar a mis builds</button>
+          <a href="/builder?build=${build.id}" class="btn-ghost">Ver en el Builder</a>
+        </div>`;
+      buildCompatibility(build).then((r) => {
+        const slot = document.getElementById('compat');
+        if (slot) slot.innerHTML = compatibilityBadge(r);
+      });
+      enableFavorites();
+      void paintFavorites(view);
+      document.getElementById('clone')!.addEventListener('click', async () => {
+        if (!tokens.access) {
+          location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
+          return;
+        }
+        try {
+          const copy = await api<Build>(`/builds/${id}/clone`, { method: 'POST' });
+          toast(`Copiada a tus builds (#${copy.id})`);
+        } catch (error) {
+          toast((error as Error).message, 'error');
+        }
+      });
+    } catch (error) {
+      view.innerHTML = error instanceof ApiError && error.status === 404
+        ? emptyState('Esta build no existe o es privada', 'Puede que su autor la haya hecho privada o eliminado.', { href: '/foro', label: 'Ver builds de la comunidad' })
+        : errorState((error as Error).message);
+    }
+  }
+  void load();
+</script>

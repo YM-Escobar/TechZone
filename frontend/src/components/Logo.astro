@@ -1,14 +1,53 @@
 ---
+/*
+  Logo maestro de TechZone (provisto por el equipo). Todo el sitio usa este componente.
+  - variant: 'horizontal' (isotipo + wordmark, por defecto) | 'isotipo' | 'apilado'
+  - href: destino del enlace; null para no envolverlo en <a> (p. ej. dentro de otro enlace)
+  - size: alto del isotipo en px
+  Archivos sueltos (favicon, correos, OG): /brand/*.svg y /brand/logo-email.png
+*/
 interface Props {
   class?: string;
+  variant?: 'horizontal' | 'isotipo' | 'apilado';
+  href?: string | null;
+  size?: number;
+  label?: string;
 }
-const { class: className = '' } = Astro.props;
+const {
+  class: className = '',
+  variant = 'horizontal',
+  href = '/',
+  size,
+  label = 'TechZone, inicio',
+} = Astro.props;
+const iso = size ?? (variant === 'apilado' ? 120 : variant === 'isotipo' ? 32 : 26);
+const Tag = href ? 'a' : 'span';
 ---
 
-<a href="/" class:list={['inline-flex items-center gap-2 font-mono text-[15px] font-medium tracking-[0.18em] text-ink-100', className]} aria-label="TechZone, inicio">
-  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-    <rect x="0.5" y="0.5" width="17" height="17" fill="none" stroke="currentColor" class="text-ink-500" />
-    <rect x="5" y="5" width="8" height="8" class="fill-violet-500" />
+<Tag
+  href={href ?? undefined}
+  class:list={[
+    'tz-logo inline-flex items-center text-ink-100',
+    variant === 'apilado' ? 'flex-col-reverse gap-4' : 'gap-2.5',
+    className,
+  ]}
+  aria-label={label}
+  role={href ? undefined : 'img'}
+>
+  <svg viewBox="0 0 240 240" width={iso} height={iso} fill="none" aria-hidden="true" class="shrink-0">
+    <rect x="15" y="15" width="210" height="210" rx="38" stroke="var(--color-brand-frame)" stroke-width="3" />
+    <rect x="58" y="58" width="124" height="124" rx="22" stroke="var(--color-brand-frame-inner)" stroke-width="4" />
+    <path d="M82 88H158M120 88V158" stroke="var(--color-brand-t)" stroke-width="10" stroke-linecap="round" />
+    <path d="M91 122H149L91 157H149" stroke="var(--color-brand-z)" stroke-width="9" stroke-linecap="square" />
+    <circle cx="153" cy="78" r="5" fill="var(--color-brand-z)" />
   </svg>
-  TECHZONE
-</a>
+  {variant !== 'isotipo' && (
+    <span
+      aria-hidden="true"
+      class:list={[
+        'font-sans font-bold leading-none tracking-[0.35em]',
+        variant === 'apilado' ? 'text-2xl' : 'text-[15px]',
+      ]}
+    >TECHZONE</span>
+  )}
+</Tag>

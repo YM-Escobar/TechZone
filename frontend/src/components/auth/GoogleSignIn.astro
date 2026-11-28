@@ -1,0 +1,16 @@
+---
+/* Bloque «o continuar con Google» para login y registro. Lo activa mountGoogleButton (lib/google.ts). */
+interface Props {
+  accent?: 'violet' | 'rose';
+}
+const { accent = 'violet' } = Astro.props;
+---
+
+<div data-google-section class="mt-6">
+  <div class="mb-4 flex items-center gap-3" aria-hidden="true">
+    <div class="h-px flex-1 bg-ink-700"></div>
+    <span class:list={['font-mono text-[10px] uppercase', accent === 'rose' ? 'text-rose-300' : 'text-violet-300']}>o</span>
+    <div class="h-px flex-1 bg-ink-700"></div>
+  </div>
+  <div data-google-button class="flex min-h-11 justify-center" aria-label="Continuar con Google"></div>
+</div>

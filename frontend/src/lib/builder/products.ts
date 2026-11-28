@@ -1,5 +1,5 @@
-import { api, mediaUrl, type Page, type Product } from '../api';
-import { category, escapeHtml, price } from '../format';
+import { api, type Page, type Product } from '../api';
+import { category, escapeHtml, price, productImage } from '../format';
 import { SINGLE_UNIT_CATEGORIES } from './constants';
 import type { BuilderCategory } from './types';
 
@@ -19,10 +19,7 @@ export async function getBuilderProducts(
 }
 
 export function renderProductCard(product: Product, selected: boolean): string {
-  const image = mediaUrl(product.image_url);
-  const imageMarkup = image
-    ? `<img class="h-full max-h-31.5 w-full object-contain p-2" src="${escapeHtml(image)}" alt="" loading="lazy">`
-    : `<span class="font-mono text-sm font-bold text-ink-400">${escapeHtml(category(product.category).code)}</span>`;
+  const imageMarkup = productImage(product, 'text-sm', 'p-1');
 
   const unavailable = product.stock <= 0;
   const selectedStyles = selected
@@ -46,12 +43,12 @@ export function renderProductCard(product: Product, selected: boolean): string {
         focus-visible:outline-2 focus-visible:outline-rose-400
         disabled:cursor-not-allowed disabled:opacity-50 ${selectedStyles}"
       data-add-product="${product.id}"
-      aria-label="${escapeHtml(actionLabel)}"
       aria-pressed="${selected}"
       ${unavailable ? 'disabled' : ''}>
       <span class="grid min-h-31.5 place-items-center overflow-hidden
         rounded-sm bg-ink-850">${imageMarkup}</span>
-      <span class="relative flex min-w-0 flex-col items-start gap-1.5 ${selected ? '' : 'pb-6'}">
+      <span class="sr-only">${escapeHtml(actionLabel)}. </span>
+      <span class="relative flex min-w-0 flex-col items-start gap-1.5 ${selected ? '' : 'pb-6'}" aria-hidden="true">
         ${selected
           ? `<span class="rounded-sm bg-rose-500 px-1.5 py-0.5 font-mono
               text-[7px] font-semibold tracking-wide text-white

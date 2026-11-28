@@ -1,6 +1,6 @@
 import { tokens } from '../api';
 import { evaluateBuilder } from './compatibility';
-import type { BuildItemInput, SelectedProduct } from './types';
+import type { BuildItemInput, CompatibilityResult, SelectedProduct } from './types';
 import {
   renderCompatibility,
   setCompatibilityState,
@@ -10,6 +10,7 @@ import {
 export function createCompatibilityUpdater(
   selected: Map<number, SelectedProduct>,
   view: BuilderViewElements,
+  onResult: (result: CompatibilityResult | null) => void = () => {},
 ): () => void {
   let sequence = 0;
   let timer = 0;
@@ -30,6 +31,7 @@ export function createCompatibilityUpdater(
         view,
         'Agrega componentes para evaluar la compatibilidad.',
       );
+      onResult(null);
       return;
     }
 
@@ -56,7 +58,10 @@ export function createCompatibilityUpdater(
 
     try {
       const result = await evaluateBuilder(items);
-      if (request === sequence) renderCompatibility(view, result);
+      if (request === sequence) {
+        renderCompatibility(view, result);
+        onResult(result);
+      }
     } catch (error) {
       if (request !== sequence) return;
       view.compatibilityResults.replaceChildren();

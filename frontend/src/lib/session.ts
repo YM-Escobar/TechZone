@@ -28,9 +28,15 @@ export function setUser(user: User) {
   publish(user);
 }
 
-export async function login(identifier: string, password: string): Promise<User | null> {
+export async function login(identifier: string, password: string, recaptchaToken?: string | null): Promise<User | null> {
   const form = new URLSearchParams({ username: identifier, password });
-  tokens.save(await api<Tokens>('/auth/login', { method: 'POST', form, auth: false }));
+  if (recaptchaToken) form.set('recaptcha_token', recaptchaToken);
+  return loginWithTokens(await api<Tokens>('/auth/login', { method: 'POST', form, auth: false }));
+}
+
+/** Guarda un par de tokens ya emitidos (p. ej. por /auth/google) y carga el usuario. */
+export async function loginWithTokens(pair: Tokens): Promise<User | null> {
+  tokens.save(pair);
   current = null;
   const user = await currentUser();
   publish(user);

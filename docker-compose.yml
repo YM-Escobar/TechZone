@@ -1,5 +1,10 @@
 # Uso: docker compose up --build
-# Requiere backend/.env (ver backend/.env.example)
+# Requiere backend/.env (ver backend/.env.example) y frontend/.env (ver frontend/.env.example)
+# La API aplica las migraciones al arrancar (RUN_MIGRATIONS_ON_STARTUP=true por defecto).
+# Datos de ejemplo (opcional, idempotente), con los contenedores arriba:
+#   docker compose exec backend python -m app.db.seed_products
+#   docker compose exec backend python -m app.db.seed_images
+#   docker compose exec backend python -m app.db.seed_faq
 
 services:
   backend:
@@ -9,6 +14,10 @@ services:
       - "8000:8000"
     volumes:
       - uploads:/app/uploads
+      # Solo lectura: seed_images valida aquí las imágenes estáticas del catálogo
+      - ./frontend/public/img:/app/frontend-img:ro
+    environment:
+      SEED_IMAGES_DIR: /app/frontend-img/productos
     restart: unless-stopped
 
   frontend:

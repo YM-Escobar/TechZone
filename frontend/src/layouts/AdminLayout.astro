@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
+import BrandHead from '../components/BrandHead.astro';
 
 interface Props {
   title: string;
@@ -12,7 +13,11 @@ const path = Astro.url.pathname;
 const links = [
   { href: '/admin', label: 'Resumen', code: 'OVW' },
   { href: '/admin/usuarios', label: 'Usuarios', code: 'USR' },
+  { href: '/admin/productos', label: 'Productos', code: 'PRD' },
   { href: '/admin/reportes', label: 'Reportes', code: 'MOD' },
+  { href: '/admin/auditoria', label: 'Auditoría', code: 'LOG' },
+  { href: '/admin/faq', label: 'Preguntas frecuentes', code: 'FAQ' },
+  { href: '/asesor', label: 'Bandeja de asesorías', code: 'ASE' },
 ];
 ---
 
@@ -22,17 +27,14 @@ const links = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0a0a0a" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <BrandHead title={`${title} — TechZone Admin`} description={description} />
     <title>{title} — TechZone Admin</title>
   </head>
   <body class="min-h-dvh bg-ink-950 text-ink-100">
     <div class="pointer-events-none fixed inset-x-0 top-0 z-0 h-48 bg-gradient-to-b from-violet-500/[0.05] to-transparent" aria-hidden="true"></div>
     <div class="relative mx-auto flex min-h-dvh max-w-[1800px]">
       <aside class="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-ink-800 bg-ink-950/90 px-5 py-6 lg:flex">
-        <a href="/admin" aria-label="TechZone Admin, ir al resumen">
-          <Logo />
-        </a>
+        <Logo href="/admin" label="TechZone Admin, ir al resumen" />
         <div class="mt-10">
           <p class="label mb-3 px-3">Administración</p>
           <nav class="space-y-1" aria-label="Navegación de administración">
@@ -69,7 +71,7 @@ const links = [
         <header class="sticky top-0 z-20 border-b border-ink-800 bg-ink-950/90 backdrop-blur-xl">
           <div class="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6 lg:px-8">
             <div class="flex flex-1 items-center gap-3 lg:hidden">
-              <a href="/admin" aria-label="TechZone Admin"><Logo /></a>
+              <Logo href="/admin" label="TechZone Admin, ir al resumen" />
             </div>
             <nav class="order-3 flex w-full items-center gap-1 overflow-x-auto sm:order-none sm:w-auto lg:hidden" aria-label="Administración">
               {links.map((link) => (

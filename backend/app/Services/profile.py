@@ -3,21 +3,23 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import BadRequestError, ConflictError, NotFoundError
 from app.core.security import hash_password, verify_password
 from app.Models.auth import TokenPurpose
-from app.Models.user import User
+from app.Models.user import AuthProvider, User
 from app.Repository.auth_repository import AuthTokenRepository
 from app.Repository.user_repository import UserRepository
 from app.Schema.common_schema import update_data
 from app.Schema.user_schema import PasswordChange, UserUpdate
 from app.Services import storage
+from app.Services.audit import AuditService
 from app.Services.auth import ensure_user_unique
 
-PROFILE_NULLABLE = {"full_name", "bio", "avatar_url"}
+PROFILE_NULLABLE = {"full_name", "bio", "avatar_url", "budget_usd", "preferred_use", "current_hardware"}
 
 
 class ProfileService:
     def __init__(self, db: Session):
         self.users = UserRepository(db)
         self.tokens = AuthTokenRepository(db)
+        self.audit = AuditService(db)
 
     def update(self, user: User, data: UserUpdate) -> User:
         changes = update_data(data, PROFILE_NULLABLE)
@@ -49,6 +51,15 @@ class ProfileService:
         self.users.save(user)
         # Cierra las sesiones abiertas en otros dispositivos
         self.tokens.invalidate_for_user(user.id, TokenPurpose.REFRESH)
+        self.audit.record("password_change", user, "user", user.id)
+
+    def create_password(self, user: User, new_password: str) -> None:
+        if user.has_password:
+            raise ConflictError("Tu cuenta ya tiene contraseña; usa «Cambiar contraseña»")
+        user.hashed_password = hash_password(new_password)
+        user.auth_provider = AuthProvider.PASSWORD
+        self.users.save(user)
+        self.audit.record("password_set", user, "user", user.id)
 
     def delete_account(self, user: User) -> None:
         if user.is_admin and self.users.count_active_admins() <= 1:

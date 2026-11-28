@@ -1,0 +1,139 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { SUPPORT_EMAIL } from '../lib/legal';
+
+const sections = [
+  { id: 'quienes-somos', title: 'Quiénes somos' },
+  { id: 'aceptacion', title: 'Aceptación' },
+  { id: 'servicio', title: 'Qué ofrece TechZone' },
+  { id: 'precios', title: 'Precios y tiendas externas' },
+  { id: 'cuenta', title: 'Tu cuenta' },
+  { id: 'compatibilidad', title: 'Alcance del diagnóstico' },
+  { id: 'comunidad', title: 'Comunidad y contenido' },
+  { id: 'asesorias', title: 'Asesorías' },
+  { id: 'chatbot', title: 'Asistente de preguntas' },
+  { id: 'responsabilidad', title: 'Responsabilidad' },
+  { id: 'cambios', title: 'Cambios y contacto' },
+];
+---
+
+<LegalLayout
+  title="Términos y condiciones de uso"
+  kicker="Términos"
+  description="Reglas para usar TechZone: qué ofrecemos, qué no hacemos y qué esperamos de quienes participan en la comunidad."
+  sections={sections}
+>
+  <section id="quienes-somos">
+    <h2>1. Quiénes somos</h2>
+    <p>
+      TechZone es un <strong>proyecto académico</strong> desarrollado por aprendices del programa Análisis y Desarrollo de
+      Software (ADSO) del Servicio Nacional de Aprendizaje (SENA), ficha 3223874. Su objetivo es ayudar a personas sin
+      conocimientos técnicos a elegir piezas compatibles para armar un computador.
+    </p>
+    <p>
+      TechZone <strong>no es una tienda</strong>: no vende productos, no cobra por el servicio y no procesa pagos.
+    </p>
+  </section>
+
+  <section id="aceptacion">
+    <h2>2. Aceptación</h2>
+    <p>
+      Al crear una cuenta, ya sea con correo y contraseña o con Google, aceptas estos términos y la
+      <a href="/privacidad">Política de tratamiento de datos personales</a>. Puedes navegar por el catálogo y usar el PC Builder sin
+      cuenta. Las funciones que guardan información (builds, favoritos, foro y asesorías) la requieren.
+    </p>
+  </section>
+
+  <section id="servicio">
+    <h2>3. Qué ofrece TechZone</h2>
+    <ul>
+      <li>Un catálogo de componentes de referencia con sus especificaciones técnicas.</li>
+      <li>Un PC Builder que revisa la compatibilidad de las piezas que eliges.</li>
+      <li>Un recomendador que arma un ensamble según el uso y el presupuesto que indiques.</li>
+      <li>Asesorías gratuitas con asesores del equipo, un foro de la comunidad y un asistente de preguntas frecuentes.</li>
+    </ul>
+  </section>
+
+  <section id="precios">
+    <h2>4. Precios y tiendas externas</h2>
+    <p>
+      Los precios se muestran en <strong>dólares estadounidenses (USD)</strong> y son <strong>solo de referencia</strong>. Pueden
+      no coincidir con el precio real, los impuestos o la disponibilidad en Colombia. El stock es ilustrativo.
+    </p>
+    <p>
+      El botón «Ver en tienda» lleva a sitios de terceros que TechZone no controla. Cualquier compra se hace directamente con
+      esa tienda y bajo sus condiciones.
+    </p>
+  </section>
+
+  <section id="cuenta">
+    <h2>5. Tu cuenta</h2>
+    <ul>
+      <li>Debes dar datos verdaderos y mantener tu contraseña en secreto.</li>
+      <li>La contraseña debe tener al menos 8 caracteres, con mayúscula, minúscula, número y símbolo.</li>
+      <li>Tras 5 intentos fallidos de inicio de sesión, la cuenta se bloquea temporalmente durante 15 minutos.</li>
+      <li>Puedes eliminar tu cuenta cuando quieras desde <a href="/perfil">Mi perfil</a>.</li>
+      <li>Podemos desactivar cuentas que incumplan estos términos.</li>
+    </ul>
+  </section>
+
+  <section id="compatibilidad">
+    <h2>6. Alcance del diagnóstico de compatibilidad</h2>
+    <p>
+      El PC Builder y el recomendador revisan reglas técnicas como el socket, el tipo de memoria, las ranuras PCIe, el
+      almacenamiento, la potencia de la fuente y la refrigeración, con los datos del catálogo. <strong>El gabinete no se
+      evalúa</strong> y algunas situaciones, como versiones de BIOS, medidas físicas o defectos de fábrica, quedan fuera del
+      análisis.
+    </p>
+    <p>
+      El diagnóstico es una orientación. Antes de comprar, confirma las especificaciones en la página del fabricante.
+    </p>
+  </section>
+
+  <section id="comunidad">
+    <h2>7. Comunidad y contenido</h2>
+    <p>Eres responsable de lo que publicas en el foro y en los comentarios. No está permitido:</p>
+    <ul>
+      <li>Insultar, acosar o discriminar a otras personas.</li>
+      <li>Publicar datos personales de terceros, spam, enlaces maliciosos o contenido ilegal.</li>
+      <li>Hacerse pasar por otra persona o por el equipo de TechZone.</li>
+    </ul>
+    <p>
+      Cualquier persona puede reportar un contenido. El equipo de administración lo revisa y puede ocultarlo o eliminarlo.
+    </p>
+  </section>
+
+  <section id="asesorias">
+    <h2>8. Asesorías</h2>
+    <p>
+      Las asesorías son gratuitas y las responde el equipo de asesores cuando puede, sin un tiempo de respuesta garantizado.
+      Puedes cancelar una solicitud mientras esté pendiente.
+    </p>
+  </section>
+
+  <section id="chatbot">
+    <h2>9. Asistente de preguntas</h2>
+    <p>
+      El asistente responde con una base de preguntas frecuentes escrita por el equipo. <strong>No usa inteligencia
+      artificial</strong> ni envía tus mensajes a servicios externos. Las preguntas que no sabe responder se guardan sin tu
+      usuario ni tu IP para mejorar las respuestas.
+    </p>
+  </section>
+
+  <section id="responsabilidad">
+    <h2>10. Responsabilidad</h2>
+    <p>
+      TechZone se ofrece «tal cual», con fines formativos. No respondemos por compras, daños de equipos ni decisiones
+      tomadas solo con base en la información del sitio. El servicio puede tener interrupciones; puedes consultar su estado en
+      <a href="/estado-servicio">Estado del servicio</a>.
+    </p>
+  </section>
+
+  <section id="cambios">
+    <h2>11. Cambios y contacto</h2>
+    <p>
+      Si cambiamos estos términos publicaremos la nueva versión en esta página con su fecha. Para cualquier duda escríbenos a
+      <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+    </p>
+  </section>
+</LegalLayout>

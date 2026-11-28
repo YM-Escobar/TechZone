@@ -51,3 +51,12 @@ class ProductOut(ORMModel):
     is_builder_eligible: bool
     created_at: datetime
     updated_at: datetime
+
+
+class EligibilityRequest(BaseModel):
+    category: ProductCategory
+    specs: dict[str, Any] = Field(default_factory=dict)
+
+
+class EligibilityPreview(BaseModel):
+    eligible: bool

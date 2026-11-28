@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<!-- DEF-010: el correo enlaza a /asesorias/{id}; 404.astro redirige aquí con ?id= -->
+<Base title="Asesoría" description="Detalle de tu solicitud de asesoría.">
+  <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <nav class="label" aria-label="Ruta"><a href="/asesorias" class="hover:text-ink-100">Asesorías</a> / <span id="crumb">…</span></nav>
+    <div id="advisory" class="mt-6"><div class="h-80 animate-pulse rounded-md border border-ink-800 bg-ink-900"></div></div>
+  </div>
+</Base>
+
+<script>
+  import { api, ApiError } from '../../lib/api';
+  import { requireUser } from '../../lib/session';
+  import { escapeHtml, price } from '../../lib/format';
+  import { confirmDialog } from '../../lib/dialog';
+  import { timeline, type Advisory } from '../../lib/advisories';
+  import { buildCard } from '../../lib/builds-ui';
+  import { badge, emptyState, errorState, PURPOSE_LABELS, toast } from '../../lib/ui';
+
+  const root = document.getElementById('advisory')!;
+  const id = Number(new URLSearchParams(location.search).get('id'));
+
+  function render(a: Advisory, viewerId: number) {
+    document.title = `${a.title} — Asesoría TechZone`;
+    document.getElementById('crumb')!.textContent = `#${a.id}`;
+    const mine = a.user.id === viewerId;
+    root.innerHTML = `
+      <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <div>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="label">${escapeHtml(PURPOSE_LABELS[a.purpose] ?? a.purpose)} · ${price(a.budget)}</p>
+              <h1 class="mt-1 text-3xl font-bold tracking-tight">${escapeHtml(a.title)}</h1>
+            </div>
+            ${badge(a.status)}
+          </div>
+          ${a.preferences ? `<p class="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink-200">${escapeHtml(a.preferences)}</p>` : ''}
+          ${a.attached_build ? `<h2 class="label mb-2 mt-8">Build adjunta</h2>${buildCard(a.attached_build)}` : ''}
+          <section class="mt-8">
+            <h2 class="label mb-2">Respuesta del asesor</h2>
+            ${a.status === 'completada'
+              ? `<div class="panel p-5">
+                  <p class="text-xs text-ink-400">@${escapeHtml(a.advisor?.username ?? 'asesor')} respondió:</p>
+                  <p class="mt-2 whitespace-pre-line text-sm leading-relaxed">${escapeHtml(a.advisor_notes ?? '')}</p>
+                </div>
+                ${a.recommended_build ? `<h3 class="label mb-2 mt-6 text-rose-300">Build recomendada</h3>${buildCard(a.recommended_build, '<button type="button" id="clone-rec" class="btn-primary min-h-0 px-3 py-1.5 text-xs">Guardar copia</button>')}` : ''}`
+              : `<p class="rounded-md border border-dashed border-ink-700 p-5 text-sm text-ink-400">${a.status === 'cancelada' ? 'La solicitud fue cancelada.' : 'Aún no hay respuesta. Te avisaremos por correo.'}</p>`}
+          </section>
+        </div>
+        <aside class="space-y-6">
+          <div class="panel p-5">${timeline(a)}</div>
+          ${mine && a.status === 'pendiente' ? '<button type="button" id="cancel" class="btn-danger w-full">Cancelar solicitud</button>' : ''}
+        </aside>
+      </div>`;
+
+    document.getElementById('cancel')?.addEventListener('click', async () => {
+      const ok = await confirmDialog({ title: 'Cancelar la solicitud', body: 'Los asesores dejarán de verla. Puedes pedir otra cuando quieras.', confirmLabel: 'Cancelar solicitud', cancelLabel: 'Volver', tone: 'danger' });
+      if (!ok) return;
+      try {
+        render(await api<Advisory>(`/advisories/${a.id}/cancel`, { method: 'POST' }), viewerId);
+        toast('Solicitud cancelada');
+      } catch (error) {
+        toast((error as Error).message, 'error');
+      }
+    });
+    document.getElementById('clone-rec')?.addEventListener('click', async () => {
+      try {
+        const copy = await api<{ id: number }>(`/builds/${a.recommended_build!.id}/clone`, { method: 'POST' });
+        toast(`Guardada en tus builds (#${copy.id})`);
+      } catch (error) {
+        toast((error as Error).message, 'error');
+      }
+    });
+  }
+
+  requireUser().then(async (user) => {
+    if (!id) {
+      root.innerHTML = emptyState('Asesoría no encontrada', 'El enlace no es válido.', { href: '/asesorias', label: 'Ver mis asesorías' });
+      return;
+    }
+    try {
+      render(await api<Advisory>(`/advisories/${id}`), user.id);
+    } catch (error) {
+      root.innerHTML = error instanceof ApiError && error.status === 404
+        ? emptyState('Asesoría no encontrada', 'No existe o no tienes acceso a ella.', { href: '/asesorias', label: 'Ver mis asesorías' })
+        : errorState((error as Error).message);
+    }
+  });
+</script>

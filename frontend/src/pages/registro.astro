@@ -1,6 +1,7 @@
 
 ---
 import RegisterLayout from '../layouts/RegisterLayout.astro';
+import GoogleSignIn from '../components/auth/GoogleSignIn.astro';
 ---
 
 <RegisterLayout title="Crear cuenta">
@@ -88,10 +89,19 @@ import RegisterLayout from '../layouts/RegisterLayout.astro';
           required
           minlength="8"
         />
-        <p class="mt-1 text-xs text-ink-500">
-          Mínimo 8 caracteres.
-        </p>
+        <ul id="password-rules" class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs" aria-live="polite"></ul>
       </div>
+
+      <div class="flex items-start gap-3 rounded-sm border border-violet-500/30 bg-ink-950/80 p-3">
+        <input id="accepted_terms" name="accepted_terms" type="checkbox" required class="mt-0.5 size-5 shrink-0 accent-rose-500" />
+        <label for="accepted_terms" class="text-xs leading-relaxed text-ink-200">
+          Acepto los <a href="/terminos" target="_blank" rel="noopener" class="font-semibold text-rose-400 underline-offset-2 hover:underline">Términos</a>
+          y la <a href="/privacidad" target="_blank" rel="noopener" class="font-semibold text-rose-400 underline-offset-2 hover:underline">Política de tratamiento de datos</a>
+          <span class="sr-only">(se abren en una pestaña nueva)</span>
+        </label>
+      </div>
+
+      <div data-recaptcha class="flex min-h-[78px] justify-center"></div>
 
       <button
         type="submit"
@@ -100,6 +110,8 @@ import RegisterLayout from '../layouts/RegisterLayout.astro';
         CREAR CUENTA
       </button>
     </form>
+
+    <GoogleSignIn accent="rose" />
 
     <div class="mt-7 border-t border-ink-800 pt-6 text-center">
       <p class="text-sm text-ink-400">
@@ -119,17 +131,51 @@ import RegisterLayout from '../layouts/RegisterLayout.astro';
 <script>
   import { api } from '../lib/api';
   import { login, nextUrl } from '../lib/session';
-  import { onSubmit, str } from '../lib/forms';
+  import { onSubmit, showAlert, str } from '../lib/forms';
+  import { mountRecaptcha, RECAPTCHA_SITE_KEY } from '../lib/recaptcha';
+  import { mountGoogleButton } from '../lib/google';
+  import { assertStrongPassword, attachPasswordHelp } from '../lib/password';
 
-  onSubmit(document.getElementById('register-form') as HTMLFormElement, async (data) => {
+  attachPasswordHelp(
+    document.getElementById('password') as HTMLInputElement,
+    document.getElementById('password-rules') as HTMLElement,
+  );
+
+  const registerForm = document.getElementById('register-form') as HTMLFormElement;
+  const captcha = mountRecaptcha(registerForm.querySelector('[data-recaptcha]'));
+  mountGoogleButton(
+    document.querySelector('[data-google-section]'),
+    document.querySelector('[data-google-button]'),
+    () => location.replace(nextUrl('/perfil')),
+    (message) => showAlert(registerForm.querySelector('[data-alert]'), message),
+  );
+
+  onSubmit(registerForm, async (data) => {
     const password = String(data.get('password') ?? '');
+    assertStrongPassword(password);
+    if (!data.get('accepted_terms')) {
+      throw new Error('Debes aceptar los Términos y la Política de tratamiento de datos.');
+    }
     const user = {
       email: str(data, 'email'),
       username: str(data, 'username'),
       full_name: str(data, 'full_name') || null,
       password,
+      accepted_terms: true,
+      recaptcha_token: captcha.token(),
     };
-    await api('/auth/register', { method: 'POST', json: user, auth: false });
+    try {
+      await api('/auth/register', { method: 'POST', json: user, auth: false });
+    } catch (error) {
+      captcha.reset();
+      throw error;
+    }
+    // Con reCAPTCHA activo el token ya se usó en el registro (es de un solo uso): se pasa al login
+    if (RECAPTCHA_SITE_KEY) {
+      const params = new URLSearchParams({ registrado: '1', usuario: user.email, next: nextUrl('/perfil') });
+      location.href = `/login?${params}`;
+      return;
+    }
     await login(user.email, password);
     location.href = nextUrl('/perfil');
   });

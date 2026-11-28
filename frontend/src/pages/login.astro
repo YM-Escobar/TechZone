@@ -1,6 +1,8 @@
 
 ---
 import LoginLayout from '../layouts/LoginLayout.astro';
+import Logo from '../components/Logo.astro';
+import GoogleSignIn from '../components/auth/GoogleSignIn.astro';
 ---
 
 <LoginLayout title="Ingresar">
@@ -14,12 +16,7 @@ import LoginLayout from '../layouts/LoginLayout.astro';
       </p>
 
       <div class="mx-auto my-5 flex size-20 items-center justify-center rounded-xl border border-violet-400/40 bg-violet-500/10">
-        <svg viewBox="0 0 80 80" class="size-14" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M15 12H65L70 17V63L65 68H15L10 63V17L15 12Z" stroke="#AD7BFF" stroke-width="2"/>
-          <path d="M22 27H58M40 27V55" stroke="#C9A8FF" stroke-width="5"/>
-          <path d="M30 42H54L29 56H52" stroke="#FF426F" stroke-width="3"/>
-          <circle cx="61" cy="20" r="3" fill="#FF426F"/>
-        </svg>
+        <Logo variant="isotipo" href={null} size={56} label="TechZone" />
       </div>
 
       <h1 class="text-2xl font-bold text-white sm:text-3xl">
@@ -83,6 +80,8 @@ import LoginLayout from '../layouts/LoginLayout.astro';
         </div>
       </div>
 
+      <div data-recaptcha class="flex min-h-[78px] justify-center"></div>
+
       <!-- Botón con degradado violeta y rosa -->
       <button
         type="submit"
@@ -91,6 +90,8 @@ import LoginLayout from '../layouts/LoginLayout.astro';
         INGRESAR A TECHZONE
       </button>
     </form>
+
+    <GoogleSignIn />
 
     <div class="mt-7 border-t border-ink-800 pt-6 text-center">
       <p class="text-sm text-ink-400">
@@ -101,7 +102,12 @@ import LoginLayout from '../layouts/LoginLayout.astro';
       </p>
     </div>
 
-    <p class="mt-6 text-center font-mono text-[9px] uppercase tracking-[0.2em] text-ink-600">
+    <p class="mt-5 text-center text-[11px] leading-relaxed text-ink-500">
+      Al ingresar aceptas los <a href="/terminos" class="text-ink-300 underline-offset-2 hover:underline">Términos</a>
+      y la <a href="/privacidad" class="text-ink-300 underline-offset-2 hover:underline">Política de datos</a>.
+    </p>
+
+    <p class="mt-4 text-center font-mono text-[9px] uppercase tracking-[0.2em] text-ink-600">
       SYSTEM ACCESS // TECHZONE
     </p>
   </div>
@@ -109,9 +115,18 @@ import LoginLayout from '../layouts/LoginLayout.astro';
 
 <script>
   import { currentUser, login, nextUrl } from '../lib/session';
-  import { onSubmit, str } from '../lib/forms';
+  import { onSubmit, showAlert, str } from '../lib/forms';
+  import { mountRecaptcha } from '../lib/recaptcha';
+  import { mountGoogleButton } from '../lib/google';
 
   currentUser().then((user) => user && location.replace(nextUrl()));
+
+  // Viene de crear la cuenta: se precarga el correo y se avisa
+  const fromRegister = new URLSearchParams(location.search);
+  if (fromRegister.get('registrado')) {
+    (document.getElementById('identifier') as HTMLInputElement).value = fromRegister.get('usuario') ?? '';
+    showAlert(document.querySelector<HTMLElement>('#login-form [data-alert]'), '¡Tu cuenta fue creada! Te enviamos un correo para verificarla. Ingresa para continuar.', 'ok');
+  }
 
   const passwordInput = document.getElementById('password') as HTMLInputElement;
   const togglePassword = document.getElementById('toggle-password') as HTMLButtonElement;
@@ -122,7 +137,16 @@ import LoginLayout from '../layouts/LoginLayout.astro';
     togglePassword.textContent = ocultar ? 'Ocultar' : 'Mostrar';
   });
 
-  onSubmit(document.getElementById('login-form') as HTMLFormElement, async (data) => {
+  const loginForm = document.getElementById('login-form') as HTMLFormElement;
+  const captcha = mountRecaptcha(loginForm.querySelector('[data-recaptcha]'));
+  mountGoogleButton(
+    document.querySelector('[data-google-section]'),
+    document.querySelector('[data-google-button]'),
+    () => location.replace(nextUrl()),
+    (message) => showAlert(loginForm.querySelector('[data-alert]'), message),
+  );
+
+  onSubmit(loginForm, async (data) => {
     const identifier = str(data, 'identifier');
     const password = String(data.get('password') ?? '');
 
@@ -130,7 +154,13 @@ import LoginLayout from '../layouts/LoginLayout.astro';
       throw new Error('Completa tu usuario y contraseña.');
     }
 
-    await login(identifier, password);
+    const token = captcha.token();
+    try {
+      await login(identifier, password, token);
+    } catch (error) {
+      captcha.reset();
+      throw error;
+    }
     location.href = nextUrl();
   });
 </script>

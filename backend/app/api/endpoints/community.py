@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, status
 
@@ -8,6 +8,7 @@ from app.Schema.community_schema import (
     CommentCreate,
     CommentOut,
     CommentUpdate,
+    LikeState,
     PostCreate,
     PostOut,
     PostUpdate,
@@ -29,8 +30,14 @@ Service = Annotated[CommunityService, Depends(get_service)]
 # Publicaciones
 
 @router.get("/posts", response_model=Page[PostOut])
-def list_posts(service: Service, page: PaginationDep, search: str | None = None, author_id: int | None = None):
-    return service.list_posts(page.skip, page.limit, search=search, author_id=author_id)
+def list_posts(
+    service: Service,
+    page: PaginationDep,
+    search: str | None = None,
+    author_id: int | None = None,
+    order: Literal["recientes", "populares"] = "recientes",
+):
+    return service.list_posts(page.skip, page.limit, search=search, author_id=author_id, order=order)
 
 
 @router.get("/posts/{post_id}", response_model=PostOut)
@@ -56,6 +63,12 @@ def delete_post(post_id: int, user: CurrentUser, service: Service):
 @router.post("/posts/{post_id}/like", response_model=PostOut)
 def like_post(post_id: int, user: CurrentUser, service: Service):
     return service.like_post(post_id, user)
+
+
+@router.get("/posts/{post_id}/like", response_model=LikeState)
+def read_like(post_id: int, user: CurrentUser, service: Service):
+    """Si el usuario actual ya le dio «me gusta» a la publicación."""
+    return LikeState(liked=service.has_liked(post_id, user))
 
 
 @router.delete("/posts/{post_id}/like", response_model=PostOut)

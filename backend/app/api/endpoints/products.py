@@ -6,7 +6,14 @@ from fastapi import APIRouter, Depends, UploadFile, status
 from app.api.deps import AdminUser, DbSession, OptionalUser, PaginationDep, read_upload
 from app.Models.product import ProductCategory
 from app.Schema.common_schema import Page
-from app.Schema.product_schema import ProductCreate, ProductOut, ProductUpdate
+from app.Schema.product_schema import (
+    EligibilityPreview,
+    EligibilityRequest,
+    ProductCreate,
+    ProductOut,
+    ProductUpdate,
+)
+from app.Services.product_eligibility.eligibility import is_product_builder_eligible
 from app.Services.products import ProductService
 
 router = APIRouter(prefix="/products", tags=["productos"])
@@ -39,19 +46,25 @@ def list_products(
     )
 
 
+@router.post("/eligibility", response_model=EligibilityPreview)
+def preview_eligibility(data: EligibilityRequest, _: AdminUser):
+    """Vista previa: si un producto con esa categoría y specs podría usarse en el Builder."""
+    return EligibilityPreview(eligible=is_product_builder_eligible(data.category, data.specs))
+
+
 @router.get("/{product_id}", response_model=ProductOut)
 def read_product(product_id: int, viewer: OptionalUser, service: Service):
     return service.get(product_id, viewer)
 
 
 @router.post("", response_model=ProductOut, status_code=status.HTTP_201_CREATED)
-def create_product(data: ProductCreate, _: AdminUser, service: Service):
-    return service.create(data)
+def create_product(data: ProductCreate, admin: AdminUser, service: Service):
+    return service.create(data, actor=admin)
 
 
 @router.patch("/{product_id}", response_model=ProductOut)
-def update_product(product_id: int, data: ProductUpdate, _: AdminUser, service: Service):
-    return service.update(product_id, data)
+def update_product(product_id: int, data: ProductUpdate, admin: AdminUser, service: Service):
+    return service.update(product_id, data, actor=admin)
 
 
 @router.put("/{product_id}/image", response_model=ProductOut)
@@ -60,5 +73,5 @@ def upload_product_image(product_id: int, file: UploadFile, _: AdminUser, servic
 
 
 @router.delete("/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_product(product_id: int, _: AdminUser, service: Service):
-    service.delete(product_id)
+def delete_product(product_id: int, admin: AdminUser, service: Service):
+    service.delete(product_id, actor=admin)

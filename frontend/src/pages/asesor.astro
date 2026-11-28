@@ -1,0 +1,194 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Bandeja del asesor" description="Solicitudes de asesoría para asesores y administradores.">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <p class="label text-violet-300">Asesores // UI-13</p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight">Bandeja de asesorías</h1>
+    <div id="inbox-guard" class="mt-6"></div>
+
+    <div id="inbox" class="mt-6 grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]" hidden>
+      <aside>
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
+          {[['', 'Todas'], ['pendiente', 'Pendientes'], ['en_progreso', 'En progreso'], ['completada', 'Completadas'], ['cancelada', 'Canceladas'], ['mias', 'Mis asignadas']].map(([value, label]) => (
+            <button type="button" class="filter-chip" data-filter={value} aria-pressed={value === 'pendiente' ? 'true' : 'false'}>{label}</button>
+          ))}
+        </div>
+        <div id="inbox-list" class="mt-4 grid gap-3"></div>
+        <nav id="inbox-pager" class="mt-4 flex items-center justify-center gap-3" aria-label="Paginación"></nav>
+      </aside>
+      <section id="inbox-detail" aria-live="polite">
+        <p class="rounded-md border border-dashed border-ink-700 p-8 text-center text-sm text-ink-400">Elige una solicitud para ver el detalle.</p>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .filter-chip {
+    min-height: 36px;
+    padding: 4px 12px;
+    border: 1px solid var(--color-ink-700);
+    color: var(--color-ink-200);
+    font: 500 12px var(--font-mono);
+    text-transform: uppercase;
+  }
+
+  .filter-chip[aria-pressed='true'] {
+    border-color: var(--color-rose-500);
+    color: var(--color-ink-100);
+  }
+</style>
+
+<script>
+  import { api, type Build, type Page, type User } from '../lib/api';
+  import { requireUser } from '../lib/session';
+  import { escapeHtml, price } from '../lib/format';
+  import { advisoryRow, timeline, type Advisory } from '../lib/advisories';
+  import { buildCard } from '../lib/builds-ui';
+  import { badge, emptyState, errorState, noPermission, pager, PURPOSE_LABELS, skeletonList, toast } from '../lib/ui';
+
+  const list = document.getElementById('inbox-list')!;
+  const detail = document.getElementById('inbox-detail')!;
+  const pagerNav = document.getElementById('inbox-pager')!;
+  const LIMIT = 15;
+  let filter = 'pendiente';
+  let skip = 0;
+  let me: User;
+
+  async function load() {
+    list.innerHTML = skeletonList(4);
+    try {
+      const query: Record<string, string | number | boolean | undefined> = { skip, limit: LIMIT };
+      if (filter === 'mias') query.advisor_id = me.id;
+      else if (filter) query.status = filter;
+      const page = await api<Page<Advisory>>('/advisories', { query });
+      list.innerHTML = page.items.length
+        ? page.items.map((a) => advisoryRow(a, `#${a.id}`, true)).join('')
+        : emptyState('Bandeja vacía', 'No hay solicitudes con este filtro.', undefined, 'chat');
+      pagerNav.innerHTML = pager(page.total, skip, LIMIT);
+    } catch (error) {
+      list.innerHTML = errorState((error as Error).message);
+    }
+  }
+
+  async function show(id: number) {
+    detail.innerHTML = skeletonList(1, 'h-96');
+    try {
+      const a = await api<Advisory>(`/advisories/${id}`);
+      const builds = await api<Page<Build>>('/builds/me', { query: { limit: 100 } });
+      const open = a.status === 'pendiente' || a.status === 'en_progreso';
+      const mine = a.advisor?.id === me.id;
+      const canRespond = open && (!a.advisor || mine || me.role === 'admin');
+      detail.innerHTML = `
+        <article class="panel p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="label">#${a.id} · @${escapeHtml(a.user.username)} · ${escapeHtml(PURPOSE_LABELS[a.purpose] ?? a.purpose)} · ${price(a.budget)}</p>
+              <h2 class="mt-1 text-2xl font-bold">${escapeHtml(a.title)}</h2>
+            </div>
+            ${badge(a.status)}
+          </div>
+          ${a.preferences ? `<p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-200">${escapeHtml(a.preferences)}</p>` : ''}
+          <div class="mt-5 grid gap-6 md:grid-cols-[minmax(0,1fr)_220px]">
+            <div>${a.attached_build ? `<h3 class="label mb-2">Build adjunta por el usuario</h3>${buildCard(a.attached_build, '<button type="button" id="clone-attached" class="btn-ghost min-h-0 px-3 py-1.5 text-xs">Clonar para recomendar</button>')}` : '<p class="text-sm text-ink-400">Sin build adjunta.</p>'}</div>
+            <div>${timeline(a)}</div>
+          </div>
+          <div class="mt-6 flex flex-wrap gap-2 border-t border-ink-800 pt-5">
+            ${open && !a.advisor ? '<button type="button" id="assign" class="btn-primary">Asignarme</button>' : ''}
+            ${me.role === 'admin' ? `
+              <label class="sr-only" for="status-select">Cambiar estado</label>
+              <select id="status-select" class="field w-auto">
+                ${['pendiente', 'en_progreso', 'completada', 'cancelada'].map((s) => `<option value="${s}" ${s === a.status ? 'selected' : ''}>${s.replace('_', ' ')}</option>`).join('')}
+              </select>
+              <button type="button" id="status-save" class="btn-ghost">Cambiar estado</button>` : ''}
+          </div>
+          ${canRespond ? `
+            <form id="respond" class="mt-6 space-y-4 border-t border-ink-800 pt-5">
+              <h3 class="font-semibold">Responder</h3>
+              <div data-alert hidden></div>
+              <label class="field-label" for="notes">Recomendación para el usuario</label>
+              <textarea id="notes" name="notes" rows="6" required maxlength="10000" class="field resize-y"></textarea>
+              <label class="field-label" for="build">Build recomendada (tuya)</label>
+              <div class="flex flex-wrap gap-2">
+                <select id="build" name="build" class="field flex-1">
+                  <option value="">Sin build</option>
+                  ${builds.items.map((b) => `<option value="${b.id}">${escapeHtml(b.name)} · ${price(b.total_price)} (#${b.id})</option>`).join('')}
+                </select>
+                <a href="/builder" target="_blank" rel="noopener" class="btn-ghost">Crear en el Builder ↗</a>
+              </div>
+              <button type="submit" class="btn-primary">Enviar respuesta y completar</button>
+              <p class="text-xs text-ink-400">El usuario recibe un correo con el enlace a la asesoría.</p>
+            </form>` : ''}
+          ${a.status === 'completada' ? `<div class="mt-6 border-t border-ink-800 pt-5"><h3 class="label">Respuesta enviada</h3><p class="mt-2 whitespace-pre-line text-sm">${escapeHtml(a.advisor_notes ?? '')}</p>${a.recommended_build ? `<div class="mt-3">${buildCard(a.recommended_build)}</div>` : ''}</div>` : ''}
+        </article>`;
+      wire(a);
+    } catch (error) {
+      detail.innerHTML = errorState((error as Error).message);
+    }
+  }
+
+  function wire(a: Advisory) {
+    const run = async (fn: () => Promise<unknown>, message: string) => {
+      try {
+        await fn();
+        toast(message);
+        await load();
+        await show(a.id);
+      } catch (error) {
+        toast((error as Error).message, 'error');
+      }
+    };
+    document.getElementById('assign')?.addEventListener('click', () => run(() => api(`/advisories/${a.id}/assign`, { method: 'POST' }), 'Asignada a ti'));
+    document.getElementById('status-save')?.addEventListener('click', () => {
+      const status = (document.getElementById('status-select') as HTMLSelectElement).value;
+      void run(() => api(`/advisories/${a.id}/status`, { method: 'PATCH', json: { status } }), 'Estado actualizado');
+    });
+    document.getElementById('clone-attached')?.addEventListener('click', () =>
+      run(() => api(`/builds/${a.attached_build!.id}/clone`, { method: 'POST' }), 'Build clonada: ya puedes elegirla como recomendación'));
+    const form = document.getElementById('respond') as HTMLFormElement | null;
+    form?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      void run(() => api(`/advisories/${a.id}/respond`, {
+        method: 'POST',
+        json: { advisor_notes: String(data.get('notes') ?? '').trim(), recommended_build_id: Number(data.get('build')) || null },
+      }), 'Respuesta enviada al usuario');
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('[data-filter]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      filter = chip.dataset.filter ?? '';
+      skip = 0;
+      void load();
+    });
+  });
+  pagerNav.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-page]');
+    if (!button || button.disabled) return;
+    skip = (Number(button.dataset.page) - 1) * LIMIT;
+    void load();
+  });
+  list.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (!link) return;
+    event.preventDefault();
+    history.replaceState(null, '', link.getAttribute('href'));
+    void show(Number(link.getAttribute('href')!.slice(1)));
+  });
+
+  requireUser().then(async (user) => {
+    me = user;
+    if (user.role !== 'asesor' && user.role !== 'admin') {
+      document.getElementById('inbox-guard')!.innerHTML = noPermission('La bandeja es solo para asesores y administradores.');
+      return;
+    }
+    document.getElementById('inbox')!.hidden = false;
+    await load();
+    const fromHash = Number(location.hash.slice(1));
+    if (fromHash) void show(fromHash);
+  });
+</script>

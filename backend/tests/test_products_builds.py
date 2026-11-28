@@ -44,13 +44,15 @@ def test_product_builder_eligibility_filter(client, admin, make_product):
     eligible = make_product(category="gpu", specs=eligible_specs)
     ineligible = make_product(category="gpu", specs={})
 
-    response = client.get("/api/products?is_builder_eligible=true")
+    # Se filtra por nombre para no depender del orden ni de otros productos de la base de pruebas
+    response = client.get("/api/products", params={"is_builder_eligible": "true", "search": eligible["name"]})
     assert response.status_code == 200
     assert eligible["id"] in [product["id"] for product in response.json()["items"]]
+    assert all(product["is_builder_eligible"] for product in response.json()["items"])
+    response = client.get("/api/products", params={"is_builder_eligible": "true", "search": ineligible["name"]})
     assert ineligible["id"] not in [product["id"] for product in response.json()["items"]]
-    assert response.json()["items"][0]["is_builder_eligible"] is True
 
-    response = client.get("/api/products?is_builder_eligible=false")
+    response = client.get("/api/products", params={"is_builder_eligible": "false", "search": ineligible["name"]})
     assert response.status_code == 200
     assert ineligible["id"] in [product["id"] for product in response.json()["items"]]
 
@@ -75,10 +77,10 @@ def test_product_image_upload(client, admin, make_product):
     assert response.json()["image_url"].startswith("/uploads/products/")
 
 
-def test_build_crud_and_totals(client, make_user, make_product):
+def test_build_crud_and_totals(client, make_user, make_eligible_product):
     _, headers = make_user()
-    cpu = make_product(category="cpu", price="449.99")
-    gpu = make_product(category="gpu", price=599)
+    cpu = make_eligible_product("cpu", price="449.99")
+    gpu = make_eligible_product("gpu", price=599)
 
     build = client.post("/api/builds", json={
         "name": "Mi PC gamer",
@@ -99,10 +101,10 @@ def test_build_crud_and_totals(client, make_user, make_product):
     assert client.delete(f"/api/builds/{build_id}", headers=headers).status_code == 204
 
 
-def test_build_visibility_and_permissions(client, make_user, make_product):
+def test_build_visibility_and_permissions(client, make_user, make_eligible_product):
     _, owner = make_user()
     _, other = make_user()
-    gpu = make_product()
+    gpu = make_eligible_product()
     build = client.post("/api/builds", json={"name": "Privada", "items": [{"product_id": gpu["id"]}]}, headers=owner).json()
 
     assert client.get(f"/api/builds/{build['id']}").status_code == 404
@@ -111,20 +113,20 @@ def test_build_visibility_and_permissions(client, make_user, make_product):
     assert client.delete(f"/api/builds/{build['id']}", headers=other).status_code == 403
 
 
-def test_build_rejects_inactive_products_and_protects_used_products(client, admin, make_user, make_product):
+def test_build_rejects_inactive_products_and_protects_used_products(client, admin, make_user, make_eligible_product):
     _, headers = make_user()
-    inactive = make_product(is_active=False)
+    inactive = make_eligible_product(is_active=False)
     assert client.post("/api/builds", json={"name": "Mala", "items": [{"product_id": inactive["id"]}]}, headers=headers).status_code == 400
 
-    used = make_product()
+    used = make_eligible_product()
     client.post("/api/builds", json={"name": "Usa producto", "items": [{"product_id": used["id"]}]}, headers=headers)
     assert client.delete(f"/api/products/{used['id']}", headers=admin).status_code == 409
 
 
-def test_clone_public_build(client, make_user, make_product):
+def test_clone_public_build(client, make_user, make_eligible_product):
     _, owner = make_user()
     _, other = make_user()
-    gpu = make_product(price=500)
+    gpu = make_eligible_product(price=500)
     build = client.post("/api/builds", json={"name": "Pública", "is_public": True, "items": [{"product_id": gpu["id"]}]}, headers=owner).json()
 
     clone = client.post(f"/api/builds/{build['id']}/clone", headers=other)

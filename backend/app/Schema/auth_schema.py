@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 
 from app.Schema.user_schema import Password
 
@@ -15,6 +15,14 @@ class RefreshRequest(BaseModel):
 
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr
+    recaptcha_token: str | None = None
+
+
+class GoogleLoginRequest(BaseModel):
+    # ID token (JWT) que entrega Google Identity Services
+    credential: str = Field(min_length=10)
+    # Solo se exige al crear una cuenta nueva (respuesta 428 si falta)
+    accepted_terms: bool = False
 
 
 class ResetPasswordRequest(BaseModel):

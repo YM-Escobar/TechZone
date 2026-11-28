@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Nuevo tema" description="Publica un tema en el foro de TechZone.">
+  <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <nav class="label" aria-label="Ruta"><a href="/foro" class="hover:text-ink-100">Foro</a> / Nuevo tema</nav>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight">Nuevo tema</h1>
+    <form id="post-form" class="panel mt-6 space-y-4 p-5 sm:p-6">
+      <div data-alert hidden></div>
+      <div>
+        <label class="field-label" for="title">Título</label>
+        <input id="title" name="title" class="field" required minlength="3" maxlength="200" />
+      </div>
+      <div>
+        <label class="field-label" for="content">Mensaje</label>
+        <textarea id="content" name="content" rows="8" required maxlength="10000" class="field resize-y"></textarea>
+      </div>
+      <div>
+        <label class="field-label" for="build">Adjuntar una build pública <span class="text-ink-400">(opcional)</span></label>
+        <select id="build" name="build" class="field"><option value="">Ninguna</option></select>
+        <p class="mt-1 text-xs text-ink-400">Solo aparecen tus builds públicas. Puedes hacerlas públicas en <a href="/mis-configuraciones" class="text-violet-300">Mis configuraciones</a>.</p>
+      </div>
+      <p class="text-xs text-ink-400">Al publicar aceptas las <a href="/terminos#comunidad" class="text-violet-300">normas de la comunidad</a>.</p>
+      <button type="submit" class="btn-primary">Publicar</button>
+    </form>
+  </div>
+</Base>
+
+<script>
+  import { api, type Build, type Page } from '../../lib/api';
+  import { requireUser } from '../../lib/session';
+  import { escapeHtml } from '../../lib/format';
+  import { onSubmit, str } from '../../lib/forms';
+
+  requireUser().then(async () => {
+    const builds = await api<Page<Build>>('/builds/me', { query: { limit: 100 } }).catch(() => null);
+    const select = document.getElementById('build') as HTMLSelectElement;
+    for (const build of builds?.items.filter((b) => b.is_public) ?? []) {
+      select.insertAdjacentHTML('beforeend', `<option value="${build.id}">${escapeHtml(build.name)} (#${build.id})</option>`);
+    }
+    onSubmit(document.getElementById('post-form') as HTMLFormElement, async (data) => {
+      const post = await api<{ id: number }>('/posts', {
+        method: 'POST',
+        json: { title: str(data, 'title'), content: str(data, 'content'), build_id: Number(data.get('build')) || null },
+      });
+      location.href = `/foro/${post.id}`;
+    });
+  });
+</script>

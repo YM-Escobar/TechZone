@@ -20,9 +20,9 @@ def test_post_search(client, make_user):
     assert client.get("/api/posts?search=texto-busqueda-xyz").json()["total"] == 1
 
 
-def test_only_public_builds_can_be_shared(client, make_user, make_product):
+def test_only_public_builds_can_be_shared(client, make_user, make_eligible_product):
     _, headers = make_user()
-    gpu = make_product()
+    gpu = make_eligible_product()
     private = client.post("/api/builds", json={"name": "Privada", "items": [{"product_id": gpu["id"]}]}, headers=headers).json()
     data = {"title": "Miren mi build", "content": "...", "build_id": private["id"]}
     assert client.post("/api/posts", json=data, headers=headers).status_code == 400

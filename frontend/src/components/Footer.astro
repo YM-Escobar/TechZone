@@ -59,12 +59,10 @@ const hardwareCategories = CATEGORIES.slice(0, 6);
         Herramientas & builds
       </h2>
       <ul class="space-y-3 text-xs">
-        {['Configurador PC', 'Builds de la comunidad'].map((item) => (
-          <li class="flex items-start justify-between gap-2 text-ink-500" aria-disabled="true" title="Disponible próximamente">
-            <span>{item}</span>
-            <span class="shrink-0 font-mono text-[8px] uppercase tracking-wider text-violet-400/70">Próx.</span>
-          </li>
-        ))}
+        <li><a href="/builder" class="text-ink-400 transition-colors hover:text-white">Armar PC</a></li>
+        <li><a href="/recomendador" class="text-ink-400 transition-colors hover:text-white">Recomendador</a></li>
+        <li><a href="/foro" class="text-ink-400 transition-colors hover:text-white">Builds de la comunidad</a></li>
+        <li><a href="/asesorias" class="text-ink-400 transition-colors hover:text-white">Pedir una asesoría</a></li>
       </ul>
     </nav>
 
@@ -79,12 +77,8 @@ const hardwareCategories = CATEGORIES.slice(0, 6);
             Estado del servicio <span class="font-mono text-[9px] text-violet-400">↗</span>
           </a>
         </li>
-        {['Guías de armado', 'FAQ técnico'].map((item) => (
-          <li class="flex items-start justify-between gap-2 text-ink-500" aria-disabled="true" title="Documentación disponible próximamente">
-            <span>{item}</span>
-            <span class="shrink-0 font-mono text-[8px] uppercase tracking-wider text-violet-400/70">Próx.</span>
-          </li>
-        ))}
+        <li><a href="/#preguntas" class="text-ink-400 transition-colors hover:text-white">Preguntas frecuentes</a></li>
+        <li><button type="button" data-open-chat class="text-left text-ink-400 transition-colors hover:text-white">Asistente TechZone</button></li>
       </ul>
     </nav>
 
@@ -97,10 +91,7 @@ const hardwareCategories = CATEGORIES.slice(0, 6);
         <li><a href="/login" class="text-ink-400 transition-colors hover:text-white">Iniciar sesión</a></li>
         <li><a href="/registro" class="text-ink-400 transition-colors hover:text-white">Registro</a></li>
         <li><a href="/perfil" class="text-ink-400 transition-colors hover:text-white">Perfil de usuario</a></li>
-        <li class="flex items-start justify-between gap-2 text-ink-500" aria-disabled="true" title="Disponible próximamente">
-          <span>Mis builds guardadas</span>
-          <span class="shrink-0 font-mono text-[8px] uppercase tracking-wider text-rose-400/70">Próx.</span>
-        </li>
+        <li><a href="/mis-configuraciones" class="text-ink-400 transition-colors hover:text-white">Mis builds guardadas</a></li>
       </ul>
     </nav>
   </div>
@@ -108,12 +99,14 @@ const hardwareCategories = CATEGORIES.slice(0, 6);
   <div class="relative border-t border-ink-800/80">
     <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
       <p class="text-xs text-ink-500">© {year} TechZone. Todos los derechos reservados.</p>
-      <p class="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-600">Engineered with <span class="text-violet-400">Astro</span> + <span class="text-rose-400">FastAPI</span></p>
+      <p class="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-500">Proyecto académico SENA // Engineered with <span class="text-violet-400">Astro</span> + <span class="text-rose-400">FastAPI</span></p>
       <nav aria-label="Documentos legales" class="flex flex-wrap gap-x-4 gap-y-2 font-mono text-[9px] uppercase tracking-wider text-ink-600">
-        {['Términos de servicio', 'Privacidad', 'Cookies'].map((item) => (
-          <span aria-disabled="true" title="Documento pendiente de publicación" class="cursor-not-allowed transition-colors">
-            {item}
-          </span>
+        {[
+          { href: '/terminos', label: 'Términos de servicio' },
+          { href: '/privacidad', label: 'Privacidad' },
+          { href: '/cookies', label: 'Cookies' },
+        ].map((item) => (
+          <a href={item.href} class="text-ink-400 transition-colors hover:text-white">{item.label}</a>
         ))}
       </nav>
     </div>

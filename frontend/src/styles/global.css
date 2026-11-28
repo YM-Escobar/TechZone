@@ -25,7 +25,8 @@
   --color-ink-850: #171717;
   --color-ink-800: #202027;
   --color-ink-700: #30303b;
-  --color-ink-500: #777783;
+  /* ink-500 aclarado (era #777783) para cumplir 4,5:1 en texto pequeño sobre ink-950 */
+  --color-ink-500: #82828e;
   --color-ink-400: #a1a1aa;
   --color-ink-200: #d4d4dc;
   --color-ink-100: #f5f5f7;
@@ -45,6 +46,13 @@
   --color-rose-600: #e91e7b;
   --color-rose-700: #c91668;
   --color-rose-950: #3b1028;
+
+  /* Logo maestro (provisto por el equipo). Sus colores no están en la paleta
+     base; se respetan tal cual y solo se usan en el logo. */
+  --color-brand-frame: #9b83ff;
+  --color-brand-frame-inner: #b9a4ff;
+  --color-brand-t: #f5f5f7;
+  --color-brand-z: #ff426f;
 
   /* Estados semánticos */
   --color-ok: #6fd39b;
@@ -79,20 +87,43 @@
     outline: 2px solid var(--color-rose-500);
     outline-offset: 3px;
   }
+
+  .sr-only-focusable:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* ACC-004: sin animaciones ni transiciones largas para quien lo pide al sistema */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Etiquetas técnicas y encabezados pequeños */
 @utility label {
-  @apply font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-400;
+  @apply font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-400;
 }
 
 /* Botones */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  /* max-sm:min-h-11: objetivo táctil de 44 px en móvil (ACC-005) */
+  @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 max-sm:min-h-11;
 }
 
 @utility btn-primary {
-  @apply btn bg-violet-500 text-white hover:bg-violet-600;
+  /* violet-600 de fondo: contraste 5,7:1 con el texto blanco (ACC-001) */
+  @apply btn bg-violet-600 text-white hover:bg-violet-500;
 }
 
 @utility btn-ghost {
@@ -105,7 +136,8 @@
 
 /* Campos de formulario */
 @utility field {
-  @apply block w-full rounded-sm border border-ink-700 bg-ink-900 px-3 py-2.5 text-sm text-ink-100 placeholder:text-ink-500 transition-colors focus:border-rose-500 focus:outline-none;
+  /* borde ink-500: contraste 3,9:1 con el fondo (ACC-002) */
+  @apply block w-full rounded-sm border border-ink-500 bg-ink-900 px-3 py-2.5 text-sm text-ink-100 placeholder:text-ink-500 transition-colors focus:border-rose-500 focus:outline-none;
 }
 
 @utility field-label {
@@ -137,4 +169,52 @@
     var(--color-ink-850) 0 1px,
     transparent 1px 9px
   );
+}
+/* Tablas que se vuelven tarjetas en móvil: cada <td> lleva data-label con el nombre de la columna */
+@media (max-width: 640px) {
+  .responsive-table {
+    min-width: 0 !important;
+  }
+
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tbody,
+  .responsive-table tr,
+  .responsive-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .responsive-table tr {
+    border-bottom: 1px solid var(--color-ink-800);
+    padding: 12px 16px;
+  }
+
+  .responsive-table td {
+    padding: 4px 0 !important;
+    text-align: left !important;
+  }
+
+  .responsive-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--color-ink-400);
+    font: 500 11px var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+}
+
+.toast {
+  animation: toast-in 180ms ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }

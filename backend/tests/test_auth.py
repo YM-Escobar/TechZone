@@ -5,7 +5,7 @@ from tests.conftest import PASSWORD, auth_headers, token_from_email
 def register(client, username: str) -> dict:
     response = client.post(
         "/api/auth/register",
-        json={"email": f"{username}@Mail.com", "username": username, "password": PASSWORD},
+        json={"email": f"{username}@Mail.com", "username": username, "password": PASSWORD, "accepted_terms": True},
     )
     assert response.status_code == 201, response.text
     return response.json()
@@ -21,7 +21,7 @@ def test_register_and_login_with_email_or_username(client):
 
 def test_register_duplicate_and_invalid_data(client):
     register(client, "dani")
-    duplicated = client.post("/api/auth/register", json={"email": "dani@mail.com", "username": "otro", "password": PASSWORD})
+    duplicated = client.post("/api/auth/register", json={"email": "dani@mail.com", "username": "otro", "password": PASSWORD, "accepted_terms": True})
     assert duplicated.status_code == 409
     weak = client.post("/api/auth/register", json={"email": "x@mail.com", "username": "xx_ok", "password": "123"})
     assert weak.status_code == 422
@@ -99,9 +99,9 @@ def test_password_reset_flow(client, outbox):
     assert client.post("/api/auth/forgot-password", json={"email": "noexiste@mail.com"}).status_code == 202
 
     token = token_from_email(outbox, "juan@mail.com")
-    assert client.post("/api/auth/reset-password", json={"token": token, "new_password": "nueva12345"}).status_code == 200
-    assert client.post("/api/auth/reset-password", json={"token": token, "new_password": "otra12345"}).status_code == 400
+    assert client.post("/api/auth/reset-password", json={"token": token, "new_password": "Nueva12345!"}).status_code == 200
+    assert client.post("/api/auth/reset-password", json={"token": token, "new_password": "Otra12345!"}).status_code == 400
 
-    auth_headers(client, "juan", "nueva12345")
+    auth_headers(client, "juan", "Nueva12345!")
     # Cambiar la contraseña cierra las sesiones anteriores
     assert client.post("/api/auth/refresh", json={"refresh_token": session["refresh_token"]}).status_code == 401

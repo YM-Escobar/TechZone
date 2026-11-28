@@ -1,4 +1,5 @@
 import { category, escapeHtml, price } from '../format';
+import { heartButton, paintFavorites } from '../favorites';
 import {
   calculateComponentCount,
   calculateTotal,
@@ -73,10 +74,13 @@ export function renderSelected(
             <span class="font-mono text-[9px] tracking-wider text-violet-300">
               ${escapeHtml(category(product.category).code)}
             </span>
-            <button type="button" class="grid size-6 place-items-center
+            <span class="flex items-center gap-1">
+            ${heartButton('product', product.id, product.name, 'size-8! border-0')}
+            <button type="button" class="grid size-8 place-items-center
               rounded-sm text-lg text-ink-400 hover:bg-ink-800 hover:text-rose-400"
               data-remove-product="${product.id}"
               aria-label="Retirar ${escapeHtml(product.name)}">×</button>
+            </span>
           </div>
           <strong class="col-span-2 text-xs font-semibold leading-snug text-ink-100">
             ${escapeHtml(product.name)}
@@ -91,6 +95,7 @@ export function renderSelected(
           </span>
         </article>`;
     }).join('');
+    void paintFavorites(view.selectedList);
   }
 
   const total = calculateTotal(items);
@@ -113,17 +118,29 @@ export function setFeedback(
   view.saveFeedback.classList.toggle('text-ok', !isError);
 }
 
+// DEF-012: el color sigue el estado global del diagnóstico, no el porcentaje.
+const STATUS_TONES: Record<CompatibilityResult['status'] | 'pending', { text: string; bar: string }> = {
+  compatible: { text: 'text-ok', bar: 'bg-ok' },
+  warning: { text: 'text-warn', bar: 'bg-warn' },
+  incompatible: { text: 'text-danger', bar: 'bg-danger' },
+  review_required: { text: 'text-ink-200', bar: 'bg-ink-400' },
+  pending: { text: 'text-ink-400', bar: 'bg-ink-700' },
+};
+
 export function setCompatibilityState(
   view: BuilderViewElements,
   summary: string,
   percent: number | null = null,
+  status: CompatibilityResult['status'] | 'pending' = 'pending',
 ): void {
+  const tone = STATUS_TONES[percent === null ? 'pending' : status];
   view.compatibilityPercent.textContent =
     percent === null ? '--%' : `${percent}% compatible`;
   view.compatibilityPercent.className =
-    `whitespace-nowrap font-mono text-xs font-bold ${percent === null ? 'text-ink-400' : 'text-ok'}`;
+    `whitespace-nowrap font-mono text-xs font-bold ${tone.text}`;
+  view.compatibilityPercent.dataset.status = percent === null ? 'pending' : status;
   view.compatibilityMeterFill.className =
-    'block h-full rounded-full bg-ok transition-[width]';
+    `block h-full rounded-full ${tone.bar} transition-[width]`;
   view.compatibilityMeterFill.style.width = `${percent ?? 0}%`;
   view.compatibilityMeter.setAttribute('aria-valuenow', String(percent ?? 0));
   view.compatibilityMeter.setAttribute(
@@ -144,7 +161,7 @@ export function renderCompatibility(
       ((result.total_rules - result.incompatible_count) / result.total_rules) * 100,
     ))
     : null;
-  setCompatibilityState(view, result.summary, percent);
+  setCompatibilityState(view, result.summary, percent, result.status);
   const incompatibleCount = Math.max(0, Math.trunc(result.incompatible_count));
   const warningCount = Math.max(0, Math.trunc(result.warning_count));
   const counts = [
@@ -162,7 +179,9 @@ export function renderCompatibility(
 
   view.compatibilityCounts.innerHTML = counts.length
     ? counts.join('')
-    : '<span class="text-ok">Sin incidencias</span>';
+    : result.status === 'review_required'
+      ? '<span class="text-ink-200">Requiere revisión: faltan datos técnicos para verificar todo</span>'
+      : '<span class="text-ok">Sin incidencias</span>';
   view.compatibilityPurchaseWarning.hidden = incompatibleCount === 0;
 
   const visibleResults = result.results.filter(

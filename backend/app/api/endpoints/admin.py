@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
@@ -5,6 +6,7 @@ from fastapi import APIRouter, Depends, status
 from app.api.deps import AdminUser, DbSession, PaginationDep
 from app.Models.community import ReportStatus
 from app.Models.user import UserRole
+from app.Schema.audit_schema import AuditLogOut
 from app.Schema.common_schema import Page
 from app.Schema.community_schema import CommentOut, ReportOut, ReportStatusUpdate
 from app.Schema.user_schema import (
@@ -16,6 +18,7 @@ from app.Schema.user_schema import (
     UserOut,
 )
 from app.Services.admin import AdminService
+from app.Services.audit import AuditService
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -91,3 +94,35 @@ def list_reports(_: AdminUser, service: Service, page: PaginationDep, status: Re
 @router.patch("/reports/{report_id}", response_model=ReportOut)
 def update_report(report_id: int, data: ReportStatusUpdate, admin: AdminUser, service: Service):
     return service.update_report_status(admin, report_id, data.status)
+
+
+# Auditoría (RF-005 / RN-012)
+
+
+def get_audit_service(db: DbSession) -> AuditService:
+    return AuditService(db)
+
+
+Audit = Annotated[AuditService, Depends(get_audit_service)]
+
+
+@router.get("/audit", response_model=Page[AuditLogOut])
+def list_audit(
+    _: AdminUser,
+    audit: Audit,
+    page: PaginationDep,
+    actor_id: int | None = None,
+    action: str | None = None,
+    entity: str | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+):
+    return audit.list_logs(
+        page.skip, page.limit, actor_id=actor_id, action=action, entity=entity,
+        date_from=date_from, date_to=date_to,
+    )
+
+
+@router.get("/audit/actions", response_model=list[str])
+def list_audit_actions(_: AdminUser, audit: Audit):
+    return audit.actions()

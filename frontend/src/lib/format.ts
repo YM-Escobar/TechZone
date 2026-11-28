@@ -1,4 +1,5 @@
-import { mediaUrl, type Product } from './api';
+import { resolveImageUrl, type Product } from './api';
+import { heartButton } from './fav-markup';
 
 // Mismos valores que ProductCategory en el backend (app/Models/product.py)
 export const CATEGORIES = [
@@ -39,11 +40,18 @@ export function stockLabel(stock: number): { text: string; tone: string } {
   return { text: 'En stock', tone: 'text-ok' };
 }
 
-/** Imagen del producto, o un recuadro rayado con el código de la categoría. */
-export function productImage(p: Product, sizeClass = 'text-2xl'): string {
-  const src = mediaUrl(p.image_url);
+const ILLUSTRATED = new Set(['cpu', 'gpu', 'placa_madre', 'ram', 'almacenamiento', 'fuente', 'refrigeracion']);
+
+/** Ilustración propia de la categoría (respaldo cuando el producto no tiene imagen). */
+export function categoryIllustration(value: string): string | null {
+  return ILLUSTRATED.has(value) ? `/img/productos/_categorias/${value}.svg` : null;
+}
+
+/** Imagen del producto; si no tiene, la ilustración de su categoría (o el código sobre fondo rayado). */
+export function productImage(p: Product, sizeClass = 'text-2xl', padding = 'p-4'): string {
+  const src = resolveImageUrl(p.image_url) ?? categoryIllustration(p.category);
   if (src) {
-    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.name)}" loading="lazy" class="h-full w-full object-contain p-4" />`;
+    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.name)}" width="800" height="800" loading="lazy" decoding="async" class="h-full w-full object-contain ${padding}" />`;
   }
   return `<div class="hatch flex h-full w-full items-center justify-center">
     <span class="font-mono ${sizeClass} font-medium tracking-widest text-ink-700">${escapeHtml(category(p.category).code)}</span>
@@ -52,7 +60,10 @@ export function productImage(p: Product, sizeClass = 'text-2xl'): string {
 
 export function productCard(p: Product): string {
   const stock = stockLabel(p.stock);
-  return `<a href="/producto?id=${p.id}" class="group flex flex-col border-r border-b border-ink-800 bg-ink-950 transition-colors hover:bg-ink-900">
+  return `<div class="relative border-r border-b border-ink-800">
+  <div class="absolute right-3 top-3 z-10">${heartButton('product', p.id, p.name)}</div>
+  <a href="/producto?id=${p.id}" class="group relative flex h-full flex-col bg-ink-950 transition duration-200 hover:z-[1] hover:-translate-y-1 hover:bg-ink-900 hover:shadow-[0_18px_40px_-18px_rgba(139,92,246,0.55)]">
+    ${p.is_builder_eligible ? '<span class="absolute left-3 top-3 z-[1] border border-ok/40 bg-ink-950/90 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-ok">Builder ✓</span>' : ''}
     <div class="aspect-[4/3] border-b border-ink-800 bg-ink-900">${productImage(p)}</div>
     <div class="flex flex-1 flex-col gap-1 p-4">
       <p class="label">${escapeHtml(p.brand)} · ${escapeHtml(category(p.category).code)}</p>
@@ -62,5 +73,6 @@ export function productCard(p: Product): string {
         <span class="font-mono text-[11px] ${stock.tone}">${stock.text}</span>
       </div>
     </div>
-  </a>`;
+  </a>
+  </div>`;
 }

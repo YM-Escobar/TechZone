@@ -7,7 +7,8 @@ const ACCESS_KEY = 'tz_access';
 const REFRESH_KEY = 'tz_refresh';
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  /** body: cuerpo JSON de la respuesta de error (p. ej. presupuesto_minimo_usd del recomendador). */
+  constructor(public status: number, message: string, public body: unknown = null) {
     super(message);
   }
 }
@@ -38,6 +39,14 @@ export interface User {
   is_verified: boolean;
   created_at: string;
   updated_at: string;
+  terms_accepted_at?: string | null;
+  terms_version?: string | null;
+  auth_provider?: 'password' | 'google';
+  google_linked?: boolean;
+  has_password?: boolean;
+  budget_usd?: number | null;
+  preferred_use?: string | null;
+  current_hardware?: { product_id?: number | null; name: string; category: string }[] | null;
 }
 
 export interface AdminStats {
@@ -88,6 +97,7 @@ export interface Product {
   purchase_url: string | null;
   specs: Record<string, unknown>;
   is_active: boolean;
+  is_builder_eligible?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -117,11 +127,21 @@ export const tokens = {
   },
 };
 
-/** Convierte las rutas relativas del backend (/uploads/...) en URLs absolutas. */
-export function mediaUrl(path: string | null | undefined): string | null {
+/**
+ * Única función para resolver URLs de imágenes en todo el sitio:
+ * - /img/...      → estáticas del frontend (catálogo semilla), se sirven tal cual;
+ * - /uploads/...  → archivos subidos con almacenamiento local de la API, se antepone PUBLIC_API_URL;
+ * - https://...   → almacenamiento externo (S3/R2), se usan tal cual.
+ */
+export function resolveImageUrl(path: string | null | undefined): string | null {
   if (!path) return null;
+  if (/^https?:\/\//.test(path) || path.startsWith('/img/') || path.startsWith('/brand/')) return path;
+  if (path.startsWith('/uploads/')) return `${API_URL}${path}`;
   return path.startsWith('/') ? `${API_URL}${path}` : path;
 }
+
+/** @deprecated usar resolveImageUrl (se conserva por compatibilidad). */
+export const mediaUrl = resolveImageUrl;
 
 /** Saca un mensaje legible de una respuesta de error de FastAPI. */
 function errorMessage(body: unknown, status: number): string {
@@ -205,6 +225,25 @@ export async function api<T>(path: string, opts: RequestOptions = {}, retried = 
   if (res.status === 204) return undefined as T;
 
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, errorMessage(data, res.status));
+  if (!res.ok) throw new ApiError(res.status, errorMessage(data, res.status), data);
   return data as T;
+}
+
+export interface BuildSummaryUser {
+  id: number;
+  username: string;
+  full_name: string | null;
+  avatar_url: string | null;
+}
+
+export interface Build {
+  id: number;
+  name: string;
+  description: string | null;
+  is_public: boolean;
+  owner: BuildSummaryUser;
+  items: { id: number; quantity: number; product: Product; subtotal: number }[];
+  total_price: number;
+  created_at: string;
+  updated_at: string;
 }
