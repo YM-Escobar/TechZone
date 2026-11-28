@@ -560,7 +560,7 @@ const faqs = [
 
   // Últimas publicaciones del foro
   const postsBox = document.getElementById('latest-posts')!;
-  api<Page<Post>>('/forum/posts', { query: { limit: 2 }, auth: false }).then((page) => {
+  api<Page<Post>>('/posts', { query: { limit: 2 }, auth: false }).then((page) => {
     if (page.items.length) {
       postsBox.innerHTML = page.items.slice(0, 2).map((post) => postRow(post)).join('');
       return;
