@@ -510,7 +510,7 @@ const faqs = [
 
 <script>
   import { api, type Build, type Page } from '../lib/api';
-  import { buildCard } from '../lib/builds-ui';
+  import { buildCard, buildCompatibility, compatibilityBadge, enableFlipCards } from '../lib/builds-ui';
   import { escapeHtml } from '../lib/format';
   import { postRow, type Post } from '../lib/forum';
 
@@ -595,9 +595,15 @@ const faqs = [
   // Builds públicas destacadas
   const buildsBox = document.getElementById('featured-builds')!;
   const buildsStatus = document.getElementById('featured-builds-status')!;
+  enableFlipCards(buildsBox);
   api<Page<Build>>('/builds/public', { query: { limit: 3 }, auth: false }).then((page) => {
     if (page.items.length) {
-      buildsBox.innerHTML = page.items.slice(0, 3).map((build) => buildCard(build)).join('');
+      const featured = page.items.slice(0, 3);
+      buildsBox.innerHTML = featured.map((build) => buildCard(build, '', { flip: true })).join('');
+      featured.forEach((build) => buildCompatibility(build).then((result) => {
+        const slot = buildsBox.querySelector(`[data-compat-back="${build.id}"]`);
+        if (slot) slot.innerHTML = compatibilityBadge(result);
+      }));
       buildsStatus.textContent = `${Math.min(page.items.length, 3)} builds públicas cargadas.`;
       return;
     }
