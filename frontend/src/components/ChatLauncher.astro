@@ -20,6 +20,35 @@
     else chat.open();
   }
   fab?.addEventListener('click', () => void openChat());
+
+  // Elementos marcados con [data-chat-avoid] (p. ej. Guardar/Compartir del Builder) nunca quedan
+  // debajo de la pestaña: si se cruzan, la pestaña prueba otra altura del borde derecho.
+  const SLOTS = ['', 'is-low', 'is-high'];
+  function avoidOverlap() {
+    if (!fab) return;
+    const avoid = [...document.querySelectorAll<HTMLElement>('[data-chat-avoid]')]
+      .map((el) => el.getBoundingClientRect())
+      .filter((rect) => rect.width > 0 && rect.height > 0);
+    if (!avoid.length) return;
+    const overlaps = () => {
+      const tab = fab.getBoundingClientRect();
+      return avoid.some((r) => tab.left < r.right && tab.right > r.left && tab.top < r.bottom && tab.bottom > r.top);
+    };
+    for (const slot of SLOTS) {
+      fab.classList.remove(...SLOTS.filter(Boolean));
+      if (slot) fab.classList.add(slot);
+      if (!overlaps()) return;
+    }
+  }
+  let frame = 0;
+  const schedule = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(avoidOverlap);
+  };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  new MutationObserver(schedule).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
+  schedule();
   document.addEventListener('click', (event) => {
     if ((event.target as Element).closest('[data-open-chat]')) void openChat();
   });
@@ -59,8 +88,8 @@
     }
   }
 
-  /* En el Builder sube y se ancla al borde derecho, entre el panel de especificaciones
-     (con «GUARDAR / COMPARTIR») y el catálogo inferior, para no tapar nada */
+  /* En el Builder se ancla al borde derecho; el script la cambia de altura si se cruza
+     con los botones Guardar y Compartir */
   body:has(.builder-page) .tz-chat-fab {
     right: 0;
     bottom: auto;
@@ -68,6 +97,15 @@
     border-radius: 12px 0 0 12px;
     padding: 10px 8px;
     flex-direction: column;
+  }
+
+  body:has(.builder-page) .tz-chat-fab.is-high {
+    top: 18%;
+  }
+
+  body:has(.builder-page) .tz-chat-fab.is-low {
+    top: auto;
+    bottom: 12px;
   }
 
   body:has(.builder-page) .tz-chat-fab__label {

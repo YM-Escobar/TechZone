@@ -1,7 +1,8 @@
 import { tokens, type Product } from '../api';
 import { escapeHtml } from '../format';
 import { BUILDER_CATEGORIES, DEFAULT_BUILD_NAME, SINGLE_UNIT_CATEGORIES } from './constants';
-import { saveBuilder } from './builds';
+import { publicBuildUrl, saveBuilder, updateBuilder } from './builds';
+import { toast } from '../ui';
 import { getBuilderProducts, renderProductCard } from './products';
 import { createCompatibilityUpdater } from './ui-compatibility';
 import { renderCompatibility, renderSelected, setFeedback, showDiagnostics, type BuilderViewElements } from './ui-view';
@@ -199,46 +200,112 @@ export function initializeBuilder(root: HTMLElement): BuilderController | null {
     showDiagnostics(view, Boolean(view.diagnosticsView.hidden));
   });
 
-  saveButton.addEventListener('click', async () => {
+  // Build propia abierta o guardada en esta sesión: «Guardar» la actualiza en lugar de crear otra
+  let currentBuild: { id: number; isPublic: boolean } | null = null;
+  const saveHint = $('#builder-save-hint');
+  const setCurrentBuild = (build: { id: number; is_public: boolean } | null) => {
+    currentBuild = build ? { id: build.id, isPublic: build.is_public } : null;
+    saveButton.textContent = currentBuild ? 'GUARDAR CAMBIOS' : 'GUARDAR';
+    saveHint.textContent = currentBuild
+      ? `Actualiza la build #${currentBuild.id} (${currentBuild.isPublic ? 'pública' : 'privada'}) en Mis configuraciones.`
+      : 'Se guarda como una build nueva y privada en Mis configuraciones.';
+  };
+
+  /** Guarda la selección (crea o actualiza) y devuelve la build; null si falta algo. */
+  async function persist(): Promise<{ id: number; is_public: boolean; created: boolean } | null> {
     if (!tokens.access) {
       setFeedback(view, 'Inicia sesión para guardar tu ensamble.', true);
-      return;
+      return null;
     }
-
     const name = buildName.value.trim();
     if (name.length < 2) {
       setFeedback(view, 'El nombre debe tener al menos 2 caracteres.', true);
       buildName.focus();
-      return;
+      return null;
     }
     if (!selected.size) {
       setFeedback(view, 'Agrega al menos un componente antes de guardar.', true);
-      return;
+      return null;
     }
 
     const items: BuildItemInput[] = [...selected.values()].map(({ product, quantity }) => ({
       product_id: product.id,
       quantity,
     }));
-    saveButton.disabled = true;
     setFeedback(view, 'GUARDANDO…');
+    const created = !currentBuild;
+    const saved = currentBuild
+      ? await updateBuilder(currentBuild.id, { name, items })
+      : await saveBuilder({ name, description: null, is_public: false, items });
+    setCurrentBuild(saved);
+    setFeedback(view, '');
+    return { ...saved, created };
+  }
 
+  saveButton.addEventListener('click', async () => {
+    saveButton.disabled = true;
     try {
-      const saved = await saveBuilder({
-        name,
-        description: null,
-        is_public: false,
-        items,
-      });
-      setFeedback(view, `ENSAMBLE #${saved.id} GUARDADO`);
-    } catch (error) {
-      setFeedback(
-        view,
-        error instanceof Error ? error.message : 'No se pudo guardar el ensamble.',
-        true,
+      const saved = await persist();
+      if (!saved) return;
+      toast(
+        `Build #${saved.id} ${saved.created ? 'guardada' : 'actualizada'} en Mis configuraciones.`,
+        'ok',
+        { action: { label: 'Ver en Mis configuraciones', href: `/mis-configuraciones#build-${saved.id}` } },
       );
+    } catch (error) {
+      setFeedback(view, error instanceof Error ? error.message : 'No se pudo guardar el ensamble.', true);
     } finally {
       saveButton.disabled = false;
+    }
+  });
+
+  // Compartir: explica qué implica, guarda si hace falta, hace pública la build y copia el enlace
+  const shareButton = $<HTMLButtonElement>('#builder-share');
+  const shareDialog = $<HTMLDialogElement>('#builder-share-dialog');
+  const shareConfirm = $<HTMLButtonElement>('#builder-share-confirm');
+  const shareResult = $('#builder-share-result');
+  const shareStatus = $('#builder-share-status');
+  const shareLink = $<HTMLInputElement>('#builder-share-link');
+  const shareError = $('#builder-share-error');
+
+  shareButton.addEventListener('click', () => {
+    shareResult.hidden = true;
+    shareError.hidden = true;
+    shareConfirm.hidden = false;
+    shareConfirm.disabled = false;
+    $('#builder-share-cancel').textContent = 'Cancelar';
+    shareDialog.showModal();
+  });
+
+  shareConfirm.addEventListener('click', async () => {
+    shareConfirm.disabled = true;
+    shareError.hidden = true;
+    try {
+      const saved = await persist();
+      if (!saved) {
+        shareDialog.close();
+        return;
+      }
+      if (!saved.is_public) setCurrentBuild(await updateBuilder(saved.id, { is_public: true }));
+      const url = publicBuildUrl(saved.id);
+      shareLink.value = url;
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      } catch {
+        // Sin permiso de portapapeles el enlace queda visible para copiarlo a mano
+      }
+      shareStatus.textContent = copied ? 'ENLACE COPIADO' : 'COPIA EL ENLACE:';
+      shareResult.hidden = false;
+      shareConfirm.hidden = true;
+      $('#builder-share-cancel').textContent = 'Cerrar';
+      shareLink.focus();
+      shareLink.select();
+    } catch (error) {
+      shareError.textContent = error instanceof Error ? error.message : 'No se pudo compartir la build.';
+      shareError.hidden = false;
+      shareConfirm.disabled = false;
     }
   });
 
@@ -265,6 +332,9 @@ export function initializeBuilder(root: HTMLElement): BuilderController | null {
         replaced: [],
         bulk: true,
       });
+    },
+    setSavedBuild(build: { id: number; is_public: boolean }) {
+      setCurrentBuild(build);
     },
     showDiagnostic(result: CompatibilityResult) {
       diagnostic = result;

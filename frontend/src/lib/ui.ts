@@ -50,7 +50,14 @@ export function noPermission(text = 'No tienes permisos para ver esta sección.'
 let toastHost: HTMLElement | null = null;
 
 /** Toast consistente en todo el sitio (región aria-live). */
-export function toast(message: string, tone: 'ok' | 'error' | 'info' = 'ok'): void {
+export interface ToastOptions {
+  /** Enlace de acción dentro del aviso (p. ej. «Ver en Mis configuraciones»). */
+  action?: { label: string; href: string };
+  /** Milisegundos visible; con acción conviene más tiempo para alcanzar a leer y hacer clic. */
+  duration?: number;
+}
+
+export function toast(message: string, tone: 'ok' | 'error' | 'info' = 'ok', options: ToastOptions = {}): void {
   if (!toastHost) {
     toastHost = document.createElement('div');
     toastHost.className = 'fixed bottom-24 left-1/2 z-[120] flex w-[min(92vw,420px)] -translate-x-1/2 flex-col gap-2 sm:bottom-6';
@@ -64,8 +71,27 @@ export function toast(message: string, tone: 'ok' | 'error' | 'info' = 'ok'): vo
   const item = document.createElement('div');
   item.className = `toast border bg-ink-900/95 px-4 py-3 text-sm shadow-2xl shadow-black/50 backdrop-blur ${colors}`;
   item.textContent = message;
+  if (options.action) {
+    // Aviso con acción: se puede cerrar y el enlace queda al alcance del teclado
+    item.className += ' flex flex-wrap items-center gap-x-3 gap-y-2 pr-2';
+    item.replaceChildren();
+    const text = document.createElement('span');
+    text.className = 'min-w-0 flex-1';
+    text.textContent = message;
+    const link = document.createElement('a');
+    link.href = options.action.href;
+    link.className = 'font-semibold text-violet-300 underline-offset-2 hover:underline';
+    link.textContent = options.action.label;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'grid size-8 place-items-center rounded-sm text-ink-400 hover:bg-ink-800 hover:text-ink-100';
+    close.setAttribute('aria-label', 'Cerrar aviso');
+    close.textContent = '×';
+    close.addEventListener('click', () => item.remove());
+    item.append(text, link, close);
+  }
   toastHost.append(item);
-  window.setTimeout(() => item.remove(), 3800);
+  window.setTimeout(() => item.remove(), options.duration ?? (options.action ? 10000 : 3800));
 }
 
 /** Paginación simple: devuelve HTML con botones [data-page]. */

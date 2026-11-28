@@ -6,14 +6,19 @@ export const E2E_PASSWORD = process.env.E2E_PASSWORD ?? '';
 export const API_URL = process.env.E2E_API_URL ?? 'http://localhost:8000';
 export const hasCredentials = Boolean(E2E_USER && E2E_PASSWORD);
 
-/** Acepta el aviso de cookies para que no tape la interfaz. */
-export async function acceptCookies(page: Page): Promise<void> {
+/** Acepta el aviso de cookies y oculta la barra de `astro dev`, que no existe en producción. */
+export async function preparePage(page: Page): Promise<void> {
   await page.addInitScript(() => {
     try {
       localStorage.setItem('tz_cookies_ok', '1.0');
     } catch {
       // Sin almacenamiento el aviso solo queda visible
     }
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent = 'astro-dev-toolbar { display: none !important; }';
+      document.head.append(style);
+    });
   });
 }
 

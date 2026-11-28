@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { acceptCookies, fillLogin, hasCredentials, loginByApi } from './helpers';
+import { preparePage, fillLogin, hasCredentials, loginByApi } from './helpers';
 
 test.describe('El Builder exige sesión', () => {
   test.skip(!hasCredentials, 'Define E2E_USER y E2E_PASSWORD para correr estas pruebas');
 
   test.beforeEach(async ({ page }) => {
-    await acceptCookies(page);
+    await preparePage(page);
   });
 
   test('sin sesión manda al login con mensaje y vuelve al Builder con sus parámetros', async ({ page }) => {
