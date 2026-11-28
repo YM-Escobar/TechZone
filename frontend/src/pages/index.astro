@@ -12,9 +12,14 @@ const categories = [
   { value: 'refrigeracion', label: 'Refrigeración' },
 ];
 const steps = [
-  { n: '01', title: 'Cuéntanos para qué lo quieres', text: 'Gaming, estudio, edición, IA… y cuánto quieres gastar en dólares.', icon: 'M4 6h16M4 12h10M4 18h7' },
+  {
+    n: '01',
+    title: 'Cuéntanos para qué lo quieres',
+    text: 'Gaming, estudio, edición, IA… y cuánto quieres gastar en dólares.',
+    icon: 'M4 6h16M4 12h10M4 18h7',
+  },
   { n: '02', title: 'Arma o deja que lo armemos', text: 'Elige pieza por pieza en el Builder o usa «Armar por mí».', icon: 'M5 12h14M12 5v14' },
-  { n: '03', title: 'Revisa la compatibilidad', text: '18 reglas revisan socket, memoria, PCIe, almacenamiento, potencia y refrigeración.', icon: 'm5 12.5 4.5 4.5L19 7.5' },
+  { n: '03', title: 'Revisa la compatibilidad', text: 'Las reglas revisan socket, memoria, PCIe, almacenamiento, potencia y refrigeración.', icon: 'm5 12.5 4.5 4.5L19 7.5' },
 ];
 const faqs = [
   ['¿TechZone vende productos?', 'No. Es un proyecto académico del SENA: te orientamos y el botón «Ver en tienda» te lleva a una tienda externa. Los precios son de referencia en USD.'],
@@ -27,137 +32,291 @@ const faqs = [
 ---
 
 <Base title="Arma tu PC con piezas que encajan" description="TechZone te ayuda a armar un PC compatible aunque no sepas de hardware: PC Builder con diagnóstico, recomendador por uso y presupuesto, asesorías y comunidad.">
-  <div class="landing relative overflow-hidden bg-ink-950">
+  <div class="landing relative isolate overflow-hidden bg-[#09090e]">
+    <!-- Fondo suave con vida -->
     <div class="pointer-events-none absolute inset-0 grid-bg" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -top-40 left-1/4 h-[520px] w-[520px] rounded-full bg-violet-600/15 blur-[140px]" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute right-0 top-24 h-[420px] w-[420px] rounded-full bg-rose-500/10 blur-[130px]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_12%,rgba(139,92,246,0.11),transparent_62%)]" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-violet pointer-events-none absolute -top-36 left-1/4 h-[500px] w-[500px] rounded-full bg-violet-600/12 blur-[145px]" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-rose pointer-events-none absolute right-0 top-28 h-[420px] w-[420px] rounded-full bg-rose-500/[0.08] blur-[140px]" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-cyan pointer-events-none absolute bottom-40 left-1/3 h-[380px] w-[380px] rounded-full bg-cyan-500/[0.05] blur-[150px]" aria-hidden="true"></div>
 
     <!-- 1. Hero -->
-    <section class="relative border-b border-ink-800/80">
-      <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr]">
-        <div class="reveal">
-          <p class="label text-rose-300">TechZone // Proyecto SENA</p>
-          <h1 class="mt-5 text-[2.6rem] font-extrabold uppercase leading-[0.95] tracking-[-0.04em] text-balance sm:text-6xl">
-            No sigas el meta.
-            <span class="mt-1 block bg-gradient-to-r from-violet-400 via-rose-400 to-rose-500 bg-clip-text text-transparent">Construye el tuyo.</span>
-          </h1>
-          <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-200">
-            Arma tu PC con piezas <strong class="text-white">que encajan entre sí</strong>, aunque no sepas de hardware. Elige pieza por pieza o deja que lo armemos según tu uso y tu presupuesto.
+    <section class="relative overflow-hidden border-b border-ink-800/80 bg-gradient-to-b from-ink-900/75 via-ink-950/75 to-ink-950/85">
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_68%_40%,rgba(139,92,246,0.10),transparent_55%)]" aria-hidden="true"></div>
+      <div class="relative mx-auto flex max-w-7xl flex-col items-center px-4 py-16 text-center sm:px-6 sm:py-20 lg:py-24">
+        <div class="reveal relative z-10 flex flex-col items-center">
+          <p class="inline-flex items-center gap-2 rounded-full border border-rose-400/25 bg-rose-500/[0.08] px-3 py-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-rose-300">
+            <span class="size-1.5 rounded-full bg-rose-400 shadow-[0_0_12px_rgba(255,45,149,0.8)]" aria-hidden="true"></span>
+            TechZone <span class="text-ink-500">//</span> Proyecto SENA
           </p>
-          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href="/builder" class="btn-primary min-h-12 px-6 text-base">Armar mi PC <span aria-hidden="true">→</span></a>
-            <a href="/recomendador" class="btn-ghost min-h-12 px-6 text-base">Que me recomienden</a>
+          <h1 class="mt-6 max-w-5xl text-[2.65rem] font-extrabold uppercase leading-[0.94] tracking-[-0.055em] text-balance sm:text-6xl xl:text-[5.25rem]">
+            Tu próxima PC,
+            <span class="mt-2 block bg-gradient-to-r from-[#FF2D95] via-[#d0bcff] to-[#8B5CF6] bg-clip-text pb-2 text-transparent drop-shadow-[0_0_32px_rgba(255,45,149,0.2)]">sin piezas incompatibles.</span>
+          </h1>
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-ink-300 sm:mt-6 sm:text-lg">
+            Arma un equipo con piezas <strong class="font-semibold text-white">que sí funcionan juntas</strong>. Elige cada componente o dinos para qué lo necesitas y cuánto quieres invertir.
+          </p>
+          <div class="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <a href="#diagnostico" class="btn-primary min-h-12 px-6 text-base shadow-[0_8px_32px_rgba(124,58,237,0.25)]">Probar el diagnóstico <span aria-hidden="true">→</span></a>
+            <a href="/builder" class="btn-ghost min-h-12 border-ink-700 bg-ink-900/70 px-6 text-base">Armar mi PC</a>
           </div>
-          <dl id="stats" class="mt-10 grid max-w-lg grid-cols-3 border-y border-ink-800" aria-live="polite">
-            <div class="py-4 pr-3"><dt class="label">Componentes</dt><dd class="mt-1 font-mono text-2xl font-semibold" data-stat="productos">—</dd></div>
-            <div class="border-l border-ink-800 py-4 pl-4 pr-3"><dt class="label">Reglas</dt><dd class="mt-1 font-mono text-2xl font-semibold" data-stat="reglas">—</dd></div>
-            <div class="border-l border-ink-800 py-4 pl-4"><dt class="label">Categorías</dt><dd class="mt-1 font-mono text-2xl font-semibold" data-stat="categorias">—</dd></div>
+        </div>
+
+        <!-- Banco de pruebas estilo TechZone -->
+        <div class="reveal relative mt-12 w-full max-w-6xl text-left">
+          <dl id="stats" class="grid grid-cols-3 border-y border-violet-400/15 bg-ink-950/45" aria-live="polite">
+            <div class="px-3 py-4 sm:px-6"><dt class="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-400 sm:text-[10px]">Componentes</dt><dd class="mt-1 font-mono text-xl font-semibold text-violet-200 sm:text-2xl" data-stat="productos">154</dd></div>
+            <div class="border-l border-violet-400/15 px-3 py-4 sm:px-6"><dt class="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-400 sm:text-[10px]">Reglas</dt><dd class="mt-1 font-mono text-xl font-semibold text-rose-300 sm:text-2xl" data-stat="reglas">18</dd></div>
+            <div class="border-l border-violet-400/15 px-3 py-4 sm:px-6"><dt class="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-400 sm:text-[10px]">Categorías</dt><dd class="mt-1 font-mono text-xl font-semibold text-[#00dbe9] sm:text-2xl" data-stat="categorias">7</dd></div>
           </dl>
-        </div>
 
-        <div class="reveal relative mx-auto w-full max-w-[520px]" aria-hidden="true">
-          <div class="absolute inset-[12%] rounded-full bg-violet-600/25 blur-[90px]"></div>
-          <svg viewBox="0 0 520 520" class="relative w-full" fill="none">
-            <defs>
-              <linearGradient id="hero-edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa" /><stop offset="1" stop-color="#ff2d95" /></linearGradient>
-              <linearGradient id="hero-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1038" stop-opacity=".7" /><stop offset="1" stop-color="#0a0a0a" stop-opacity=".4" /></linearGradient>
-            </defs>
-            <!-- piso -->
-            <path d="M60 400 260 500 460 400 260 300Z" stroke="#30303b" />
-            <path d="M110 400 260 475 410 400M160 400 260 450 360 400" stroke="#202027" />
-            <!-- gabinete isométrico -->
-            <path d="M160 110 330 50 440 105 440 395 270 455 160 400Z" fill="url(#hero-glass)" />
-            <path class="hero-draw" d="M160 110 330 50 440 105 270 165Z M160 110 160 400 270 455 270 165 M270 455 440 395 440 105" stroke="url(#hero-edge)" stroke-width="2.5" stroke-linejoin="round" />
-            <!-- placa -->
-            <path d="M300 95 420 132 420 330 300 293Z" fill="#171717" stroke="#6d28d9" />
-            <!-- cpu + disipador -->
-            <path d="M335 150 375 162 375 202 335 190Z" fill="#30303b" stroke="#c4b5fd" />
-            <path d="M330 145 380 160 380 168 330 153Z" fill="#ff2d95" opacity=".85" />
-            <!-- ram -->
-            <path d="M388 165 398 168 398 236 388 233ZM402 170 412 173 412 241 402 238Z" fill="#8b5cf6" />
-            <!-- gpu -->
-            <path d="M190 225 330 270 330 300 190 255Z" fill="#202027" stroke="#a78bfa" />
-            <circle cx="230" cy="252" r="12" stroke="#c4b5fd" /><circle cx="285" cy="270" r="12" stroke="#c4b5fd" />
-            <path d="M195 233 325 275" stroke="#ff2d95" stroke-width="2" />
-            <!-- fuente -->
-            <path d="M190 350 300 386 300 430 190 394Z" fill="#202027" stroke="#777783" />
-            <path d="M200 372 290 401" stroke="#a78bfa" />
-            <!-- logo en el frente -->
-            <g transform="translate(186 128) scale(.2)">
-              <rect x="15" y="15" width="210" height="210" rx="38" stroke="#9b83ff" stroke-width="6" />
-              <path d="M82 88H158M120 88V158" stroke="#f5f5f7" stroke-width="14" stroke-linecap="round" />
-              <path d="M91 122H149L91 157H149" stroke="#ff426f" stroke-width="12" />
-            </g>
-            <!-- etiquetas tipo HUD -->
-            <g font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1.5">
-              <path d="M380 165 470 120" stroke="#ff2d95" /><text x="440" y="112" fill="#ff8ac1">CPU // OK</text>
-              <path d="M250 262 110 225" stroke="#8b5cf6" /><text x="40" y="218" fill="#c4b5fd">GPU // PCIE 4.0</text>
-              <path d="M300 410 400 455" stroke="#6fd39b" /><text x="372" y="472" fill="#6fd39b">100 % COMPATIBLE</text>
-            </g>
-          </svg>
+          <div class="mt-5 grid gap-3 md:grid-cols-3">
+            <article class="flex items-start gap-3 border border-white/[0.08] bg-ink-900/70 p-4">
+              <div class="grid size-10 shrink-0 place-items-center border border-cyan-400/25 bg-cyan-500/[0.08] text-[#00dbe9]">
+                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33H15a1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15H4.5a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 6 9.9a1.65 1.65 0 0 0-.33-1.82L5.6 8a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 5.6V5.5a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1.1 1.51A1.65 1.65 0 0 0 17 6.77l.06-.06A2 2 0 1 1 19.89 9l-.06.06A1.65 1.65 0 0 0 19.4 11H19.5a2 2 0 1 1 0 4h-.1Z"/></svg>
+              </div>
+              <div><h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-white">Cero cuello de botella</h2><p class="mt-1 text-xs text-ink-400">Balance GPU/CPU recomendado.</p></div>
+            </article>
+            <article class="flex items-start gap-3 border border-white/[0.08] bg-ink-900/70 p-4">
+              <div class="grid size-10 shrink-0 place-items-center border border-violet-400/25 bg-violet-500/[0.08] text-violet-300">
+                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
+              </div>
+              <div><h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-white">Clearance milimétrico</h2><p class="mt-1 text-xs text-ink-400">Gabinetes y refrigeración revisados.</p></div>
+            </article>
+            <article class="flex items-start gap-3 border border-white/[0.08] bg-ink-900/70 p-4">
+              <div class="grid size-10 shrink-0 place-items-center border border-rose-400/25 bg-rose-500/[0.08] text-rose-300">
+                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <div><h2 class="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-white">Compatibilidad validada</h2><p class="mt-1 text-xs text-ink-400">Diagnóstico antes de comprar.</p></div>
+            </article>
+          </div>
+
+          <div class="mt-5 overflow-hidden border border-violet-400/20 bg-ink-950 shadow-[0_28px_90px_rgba(0,0,0,0.55)]">
+            <div class="hero-bench relative min-h-[330px] overflow-hidden sm:min-h-[430px]">
+              <div class="absolute left-4 top-4 z-10 border border-white/[0.08] bg-ink-950/80 px-3.5 py-2.5 backdrop-blur sm:left-6 sm:top-6">
+                <p class="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-[#00dbe9]">Motor algorítmico v4.18 // Standby</p>
+                <p class="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-ink-300">Banco de pruebas térmicas TechZone #01</p>
+              </div>
+              <div class="absolute right-4 top-4 z-10 border border-white/[0.08] bg-ink-950/75 px-3 py-1.5 backdrop-blur sm:right-6 sm:top-6">
+                <p class="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-violet-300">TechZone // 01</p>
+              </div>
+
+              <svg viewBox="0 0 900 480" class="absolute inset-0 h-full w-full" fill="none" role="img" aria-label="Ilustración técnica de ensamble PC compatible">
+                <defs>
+                  <linearGradient id="bench-bg" x1="450" y1="0" x2="450" y2="480" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#14102d" /><stop offset=".58" stop-color="#09091a" /><stop offset="1" stop-color="#05050a" />
+                  </linearGradient>
+                  <linearGradient id="bench-edge" x1="300" y1="80" x2="650" y2="410" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#b8a8ff" /><stop offset=".46" stop-color="#7c3cff" /><stop offset="1" stop-color="#ff2d95" />
+                  </linearGradient>
+                  <filter id="bench-glow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                  <pattern id="bench-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                    <path d="M30 0H0V30" stroke="#8b5cf6" stroke-opacity=".09" stroke-width="1" />
+                  </pattern>
+                </defs>
+                <rect width="900" height="480" fill="url(#bench-bg)" />
+                <rect width="900" height="480" fill="url(#bench-grid)" />
+                <ellipse cx="450" cy="410" rx="250" ry="38" fill="#7c3cff" opacity=".11" filter="url(#bench-glow)" />
+                <ellipse cx="450" cy="392" rx="205" ry="28" stroke="#a78bfa" stroke-opacity=".18" />
+
+                <path d="M300 128 520 68 650 126 650 392 445 454 300 392Z" fill="#090911" fill-opacity=".82" stroke="url(#bench-edge)" stroke-width="3" />
+                <path d="M300 128 445 188 650 126M445 188V454" stroke="url(#bench-edge)" stroke-width="3" />
+                <path d="M320 143 520 88 630 137" stroke="#c4b5fd" stroke-opacity=".55" />
+                <path d="M320 143V378L445 436M630 137V378L445 436" stroke="#ff2d95" stroke-opacity=".55" stroke-width="2" />
+
+                <path d="M472 190 626 238V352L472 304Z" fill="#0d0d18" stroke="#6d28d9" stroke-width="2" />
+                <path d="M472 212 626 260M472 256 626 304" stroke="#7c3cff" stroke-opacity=".26" />
+                <path d="M493 206 607 242V328L493 292Z" fill="#15132a" />
+                <circle cx="550" cy="247" r="47" fill="#090911" stroke="#ff2d95" stroke-width="3" />
+                <circle cx="550" cy="247" r="34" stroke="#c4b5fd" stroke-width="2" stroke-dasharray="4 7" />
+                <circle cx="550" cy="247" r="14" fill="#7c3cff" opacity=".8" />
+
+                <path d="M330 216 445 260V344L330 300Z" fill="#13111f" stroke="#9b83ff" stroke-width="2" />
+                <path d="M345 242 430 274V290L345 258Z" fill="#25134a" stroke="#ff2d95" stroke-width="2" />
+                <circle cx="387" cy="266" r="9" fill="#ff2d95" filter="url(#bench-glow)" />
+
+                <path d="M325 354 445 394V438L325 398Z" fill="#11111a" stroke="#59546e" stroke-width="2" />
+                <path d="M344 368 425 395M344 380 425 407" stroke="#00dbe9" stroke-opacity=".45" />
+
+                <path d="M472 155 626 205" stroke="#ff2d95" stroke-width="2" />
+                <circle cx="472" cy="155" r="4" fill="#ff2d95" filter="url(#bench-glow)" />
+                <path d="M626 205 700 182" stroke="#ff2d95" />
+                <text x="708" y="184" fill="#ff8ac1" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="2">GPU // OK</text>
+
+                <path d="M300 300 224 270" stroke="#7c3cff" />
+                <circle cx="300" cy="300" r="4" fill="#a78bfa" />
+                <text x="104" y="266" fill="#c4b5fd" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="2">CPU // AM5</text>
+
+                <path d="M445 436 570 470" stroke="#00dbe9" />
+                <text x="580" y="469" fill="#00dbe9" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="2">VALIDACIÓN // OK</text>
+
+                <path d="M730 118h90M730 132h58M730 146h76" stroke="#a78bfa" stroke-opacity=".18" />
+                <path d="M80 118h90M112 132h58M94 146h76" stroke="#ff2d95" stroke-opacity=".15" />
+              </svg>
+            </div>
+
+            <div class="flex flex-col justify-between gap-4 border-t border-white/[0.08] bg-ink-950/95 px-4 py-4 sm:flex-row sm:items-center sm:px-6" aria-live="polite">
+              <div></div>
+
+              <div class="flex flex-wrap items-center gap-6 sm:gap-8">
+                <div>
+                  <p class="font-mono text-sm font-semibold text-[#00dbe9]" data-stat="productos">142,800+</p>
+                  <p class="font-mono text-[11px] text-ink-400">Matriz de Pines &amp; TDP</p>
+                </div>
+                <div class="h-8 w-px bg-ink-800" aria-hidden="true"></div>
+                <div>
+                  <p class="font-mono text-sm font-semibold text-rose-300">0.00%</p>
+                  <p class="font-mono text-[11px] text-ink-400">Margen de Error</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. Cómo funciona -->
-    <section class="relative border-b border-ink-800/80" aria-labelledby="como-funciona">
-      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <p class="label text-violet-300">Cómo funciona</p>
-        <h2 id="como-funciona" class="mt-2 text-3xl font-bold tracking-tight">Tres pasos y listo</h2>
-        <ol class="mt-8 grid gap-px overflow-hidden rounded-md border border-ink-800 bg-ink-800 md:grid-cols-3">
-          {steps.map((step) => (
-            <li class="reveal bg-ink-950 p-6">
-              <span class="grid size-12 place-items-center rounded-full border border-violet-500/50 text-violet-300">
-                <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d={step.icon} /></svg>
+    <!-- 2. Diagnóstico interactivo -->
+    <section id="diagnostico" class="relative overflow-hidden border-b border-ink-800/80 bg-ink-900/60" aria-labelledby="diagnostico-title">
+      <div class="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-[radial-gradient(ellipse_at_15%_50%,rgba(139,92,246,0.10),transparent_68%)]" aria-hidden="true"></div>
+      <div class="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div class="reveal mx-auto mb-10 max-w-3xl text-center">
+          <p class="label text-rose-300">02 // Diagnóstico interactivo</p>
+          <h2 id="diagnostico-title" class="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl">Comprueba tu idea antes de comprar</h2>
+          <p class="mt-4 leading-relaxed text-ink-300">Cuéntanos qué necesitas y revisa cómo una incompatibilidad real aparece antes de gastar.</p>
+        </div>
+
+        <div class="grid items-stretch gap-5 lg:grid-cols-12">
+          <div class="reveal flex flex-col rounded-md border border-violet-400/20 bg-ink-950/90 p-5 sm:p-7 lg:col-span-5">
+            <p class="label text-violet-300">Encuentra un punto de partida</p>
+            <h3 class="mt-2 text-2xl font-bold">Uso y presupuesto</h3>
+            <p class="mt-3 text-sm leading-relaxed text-ink-400">Recibe recomendaciones según lo que haces y cuánto quieres invertir.</p>
+            <form id="mini-rec" action="/recomendador" class="mt-6 grid gap-4">
+              <label class="field-label mb-0">¿Para qué usarás tu PC?
+                <select name="perfil" class="field mt-1.5">
+                  <option value="gaming">Gaming</option><option value="estudio">Estudio / hogar</option><option value="oficina">Oficina</option>
+                  <option value="edicion_video">Edición de video</option><option value="diseno_3d">Diseño 3D / render</option>
+                  <option value="programacion">Programación</option><option value="streaming">Streaming</option><option value="ia">IA / ciencia de datos</option>
+                </select>
+              </label>
+              <label class="field-label mb-0">Presupuesto (USD)
+                <input name="presupuesto" type="number" min="300" step="50" value="1200" class="field mt-1.5" />
+              </label>
+              <button type="submit" class="btn-primary min-h-11">Ver opciones compatibles <span aria-hidden="true">→</span></button>
+            </form>
+          </div>
+
+          <div id="demo" class="reveal relative overflow-hidden rounded-md border border-danger/30 bg-ink-950/90 p-5 shadow-[0_24px_70px_rgba(0,0,0,0.35)] sm:p-7 lg:col-span-7" data-state="bad">
+            <div id="demo-accent" class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-danger/0 via-danger/80 to-danger/0" aria-hidden="true"></div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <p class="label text-rose-300">El valor del diagnóstico <span class="text-ink-600">//</span> Prueba real</p>
+              <p id="demo-status" class="border border-danger/50 bg-danger/10 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-danger" role="status" aria-live="polite">INCOMPATIBLE</p>
+            </div>
+            <h3 class="mt-3 text-xl font-bold sm:text-2xl">Un error detectado antes de comprar</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-400">El Ryzen 5 5600 usa socket AM4; la placa Intel Z790 usa LGA1700. Prueba a corregir la selección:</p>
+            <ul class="mt-4 divide-y divide-ink-800/80 text-sm">
+              <li class="flex items-center justify-between gap-4 py-4"><span><span class="mr-3 font-mono text-[10px] tracking-wider text-violet-300">CPU</span>AMD Ryzen 5 5600</span><span class="shrink-0 rounded-sm bg-violet-500/10 px-2 py-1 font-mono text-xs text-violet-200">AM4</span></li>
+              <li class="flex items-center justify-between gap-4 py-4"><span class="min-w-0"><span class="mr-3 font-mono text-[10px] tracking-wider text-rose-300">MB</span><span id="demo-board">MSI MAG Z790 TOMAHAWK WIFI</span></span><span id="demo-socket" class="shrink-0 rounded-sm bg-danger/10 px-2 py-1 font-mono text-xs text-danger">LGA1700</span></li>
+            </ul>
+            <p id="demo-message" class="mt-2 border-l-2 border-danger bg-ink-900 px-4 py-3 text-sm leading-relaxed text-ink-200" aria-live="polite">El socket AM4 del procesador no coincide con el socket LGA1700 de la placa. No se pueden instalar juntos.</p>
+            <div class="mt-5 flex flex-col gap-2 sm:flex-row">
+              <button type="button" id="demo-fix" class="btn-primary min-h-11">Cambiar a una placa AM4</button>
+              <a id="demo-builder" href="/builder" class="btn-ghost min-h-11">Probarlo en el Builder</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Problemas vs. solución -->
+    <section class="relative border-b border-ink-800/80 bg-ink-950/65" aria-labelledby="compatibilidad-title">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div class="reveal mx-auto mb-10 max-w-3xl text-center">
+          <p class="label text-[#00dbe9]">03 // Compatibilidad, sin adivinar</p>
+          <h2 id="compatibilidad-title" class="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">El problema no siempre se ve a simple vista</h2>
+          <p class="mt-4 leading-relaxed text-ink-300">Una lista de piezas puede parecer correcta y aun así tener incompatibilidades. Estas son algunas de las comprobaciones que puedes hacer antes de comprar.</p>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          <article class="reveal rounded-md border border-danger/20 bg-ink-900/75 p-6 sm:p-8">
+            <p class="label text-danger">Sin revisar compatibilidad</p>
+            <h3 class="mt-2 text-xl font-bold">Detalles que pueden detener el ensamble</h3>
+            <ul class="mt-6 space-y-4">
+              <li class="flex gap-3"><span class="mt-0.5 text-danger" aria-hidden="true">×</span><span class="text-sm leading-relaxed text-ink-300">El socket del procesador no coincide con la placa madre.</span></li>
+              <li class="flex gap-3"><span class="mt-0.5 text-danger" aria-hidden="true">×</span><span class="text-sm leading-relaxed text-ink-300">La memoria usa un tipo que la placa no admite.</span></li>
+              <li class="flex gap-3"><span class="mt-0.5 text-danger" aria-hidden="true">×</span><span class="text-sm leading-relaxed text-ink-300">La fuente no alcanza la potencia o no tiene los conectores requeridos.</span></li>
+            </ul>
+          </article>
+          <article class="reveal rounded-md border border-violet-400/25 bg-gradient-to-br from-violet-500/[0.08] via-ink-900/85 to-ink-900/85 p-6 shadow-[0_16px_50px_rgba(124,58,237,0.12)] sm:p-8">
+            <p class="label text-[#00dbe9]">Con el diagnóstico TechZone</p>
+            <h3 class="mt-2 text-xl font-bold">Revisa las piezas antes de decidir</h3>
+            <ul class="mt-6 space-y-4">
+              <li class="flex gap-3"><span class="mt-0.5 text-[#00dbe9]" aria-hidden="true">✓</span><span class="text-sm leading-relaxed text-ink-200">Socket y modelo de CPU con la placa madre.</span></li>
+              <li class="flex gap-3"><span class="mt-0.5 text-[#00dbe9]" aria-hidden="true">✓</span><span class="text-sm leading-relaxed text-ink-200">Tipo y capacidad de memoria, PCIe y almacenamiento M.2/SATA.</span></li>
+              <li class="flex gap-3"><span class="mt-0.5 text-[#00dbe9]" aria-hidden="true">✓</span><span class="text-sm leading-relaxed text-ink-200">Potencia, conectores de la fuente y compatibilidad de refrigeración.</span></li>
+            </ul>
+            <p class="mt-6 border-t border-ink-700 pt-4 text-xs leading-relaxed text-ink-400">El gabinete no se evalúa en el diagnóstico actual.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Showcase del configurador 3D -->
+    <section id="showcase3d" class="relative overflow-hidden border-b border-ink-800/80 bg-ink-900/35" aria-labelledby="showcase-title">
+      <div class="pointer-events-none absolute -right-28 top-1/3 size-96 rounded-full bg-violet-500/[0.08] blur-[100px]" aria-hidden="true"></div>
+      <div class="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div class="reveal mx-auto mb-10 max-w-3xl text-center">
+          <p class="label text-[#00dbe9]">04 // Explora tu ensamble</p>
+          <h2 id="showcase-title" class="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">No te quedes solo con una lista de piezas</h2>
+          <p class="mt-4 leading-relaxed text-ink-300">En el Builder puedes explorar tu ensamble con el visor 3D real y ajustar sus componentes.</p>
+        </div>
+
+        <div class="grid overflow-hidden rounded-md border border-violet-400/20 bg-ink-950/90 shadow-[0_24px_70px_rgba(0,0,0,0.32)] lg:grid-cols-12">
+          <div class="relative flex min-h-72 flex-col justify-between overflow-hidden bg-[radial-gradient(ellipse_at_50%_45%,rgba(139,92,246,0.18),transparent_65%)] p-6 sm:min-h-96 sm:p-9 lg:col-span-8">
+            <div class="flex items-center justify-between gap-3">
+              <span class="inline-flex items-center gap-2 border border-white/[0.08] bg-ink-950/80 px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-[#00dbe9]">
+                <span class="size-1.5 rounded-full bg-[#00dbe9]"></span>Visor 3D // Builder
               </span>
-              <p class="mt-5 font-mono text-xs text-rose-300">{step.n}</p>
-              <h3 class="mt-1 text-lg font-semibold">{step.title}</h3>
-              <p class="mt-2 text-sm leading-relaxed text-ink-400">{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-
-    <!-- 3. Demostración del Builder -->
-    <section class="relative border-b border-ink-800/80" aria-labelledby="demo-title">
-      <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
-        <div class="reveal">
-          <p class="label text-violet-300">El valor del diagnóstico</p>
-          <h2 id="demo-title" class="mt-2 text-3xl font-bold tracking-tight">Un error común, detectado antes de comprar</h2>
-          <p class="mt-3 max-w-lg leading-relaxed text-ink-400">Un procesador AMD de socket AM4 no entra en una placa Intel LGA1700. Parece obvio, pero es uno de los errores más caros al comprar por separado. Prueba a corregirlo:</p>
-        </div>
-        <div id="demo" class="reveal panel p-5 sm:p-6" data-state="bad">
-          <div class="flex items-center justify-between">
-            <p class="label">Mi ensamble // demo</p>
-            <p id="demo-status" class="border border-danger/50 px-2 py-0.5 font-mono text-xs text-danger" role="status">INCOMPATIBLE</p>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-ink-400">Vista ilustrativa</span>
+            </div>
+            <div class="relative mx-auto grid w-full max-w-xl grid-cols-3 gap-3 py-8 sm:gap-5">
+              {categories.slice(0, 6).map((c) => (
+                <div class="reveal rounded-md border border-white/[0.08] bg-ink-950/75 p-2 shadow-lg backdrop-blur sm:p-3">
+                  <img src={`/img/productos/_categorias/${c.value}.svg`} alt="" width="400" height="400" loading="lazy" class="mx-auto aspect-square w-full max-w-28" />
+                </div>
+              ))}
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-4 font-mono text-[9px] uppercase tracking-wider text-ink-400 sm:text-[10px]">
+              <span>Elige una pieza para construir tu PC</span>
+              <span class="text-violet-300">TechZone // PC Builder</span>
+            </div>
           </div>
-          <ul class="mt-4 divide-y divide-ink-800 text-sm">
-            <li class="flex items-center justify-between py-3"><span><span class="mr-2 font-mono text-xs text-violet-300">CPU</span>AMD Ryzen 5 5600</span><span class="font-mono text-xs text-ink-400">AM4</span></li>
-            <li class="flex items-center justify-between py-3"><span><span class="mr-2 font-mono text-xs text-violet-300">MB</span><span id="demo-board">MSI MAG Z790 TOMAHAWK WIFI</span></span><span id="demo-socket" class="font-mono text-xs text-danger">LGA1700</span></li>
-          </ul>
-          <p id="demo-message" class="mt-4 border-l-2 border-danger bg-ink-850 p-3 text-sm leading-relaxed text-ink-200">El socket AM4 del procesador no coincide con el socket LGA1700 de la placa. No se pueden instalar juntos.</p>
-          <div class="mt-5 flex flex-wrap gap-2">
-            <button type="button" id="demo-fix" class="btn-primary">Cambiar a una placa AM4</button>
-            <a id="demo-builder" href="/builder" class="btn-ghost">Probarlo en el Builder</a>
+
+          <div class="flex flex-col justify-center border-t border-ink-800 p-6 sm:p-8 lg:col-span-4 lg:border-l lg:border-t-0">
+            <p class="label text-rose-300">Una vista más clara</p>
+            <h3 class="mt-2 text-2xl font-bold">Tu configuración, a tu manera</h3>
+            <ul class="mt-6 space-y-4 text-sm text-ink-300">
+              <li class="flex gap-3"><span class="text-[#00dbe9]" aria-hidden="true">✓</span>Gira y explora el ensamble.</li>
+              <li class="flex gap-3"><span class="text-[#00dbe9]" aria-hidden="true">✓</span>Selecciona componentes desde el Builder.</li>
+              <li class="flex gap-3"><span class="text-[#00dbe9]" aria-hidden="true">✓</span>Consulta las especificaciones de tu selección.</li>
+            </ul>
+            <a href="/builder" class="btn-primary mt-7 min-h-11">Abrir el configurador 3D <span aria-hidden="true">→</span></a>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- 4. Categorías -->
-    <section class="relative border-b border-ink-800/80" aria-labelledby="cat-title">
-      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <div><p class="label text-violet-300">Catálogo</p><h2 id="cat-title" class="mt-2 text-3xl font-bold tracking-tight">Explora por categoría</h2></div>
-          <a href="/productos" class="text-sm text-violet-300 hover:text-violet-200">Ver todo el catálogo →</a>
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="label text-violet-300">Explora el catálogo</p>
+            <h3 class="mt-1 text-xl font-bold">Encuentra cada componente</h3>
+          </div>
+          <a href="/productos" class="text-sm font-medium text-violet-300 transition hover:text-rose-300">Ver catálogo completo <span aria-hidden="true">→</span></a>
         </div>
-        <ul class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
           {categories.map((c) => (
             <li class="reveal">
-              <a href={`/productos?category=${c.value}`} class="group block overflow-hidden rounded-md border border-ink-800 bg-ink-900 transition hover:-translate-y-1 hover:border-violet-500/60">
-                <img src={`/img/productos/_categorias/${c.value}.svg`} alt="" width="400" height="400" loading="lazy" class="aspect-square w-full" />
-                <span class="block border-t border-ink-800 px-3 py-2.5 text-sm font-medium group-hover:text-violet-200">{c.label}</span>
+              <a href={`/productos?category=${c.value}`} class="group flex min-h-14 items-center gap-2 rounded-sm border border-ink-800 bg-ink-950/90 px-3 py-2 transition hover:border-violet-400/50 hover:bg-ink-900">
+                <span class="min-w-0 text-xs font-medium text-ink-200 group-hover:text-violet-200 sm:text-sm">{c.label}</span>
+                <span class="ml-auto shrink-0 text-violet-400 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden="true">→</span>
               </a>
             </li>
           ))}
@@ -165,55 +324,66 @@ const faqs = [
       </div>
     </section>
 
-    <!-- 5. Recomendador -->
-    <section class="relative border-b border-ink-800/80" aria-labelledby="rec-title">
-      <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
-        <div class="reveal">
-          <p class="label text-rose-300">Recomendador</p>
-          <h2 id="rec-title" class="mt-2 text-3xl font-bold tracking-tight">Dinos tu uso y tu presupuesto</h2>
-          <p class="mt-3 max-w-lg leading-relaxed text-ink-400">Te mostramos hasta tres ensambles 100 % compatibles que no superan tu presupuesto, con el porqué de cada uno.</p>
+    <!-- 5. El método en tres pasos -->
+    <section id="como-funciona" class="relative border-b border-ink-800/80 bg-ink-950/65" aria-labelledby="como-funciona-title">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div class="reveal mx-auto mb-10 max-w-3xl text-center">
+          <p class="label text-rose-300">05 // Un proceso sencillo</p>
+          <h2 id="como-funciona-title" class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Tu ensamble en tres pasos</h2>
         </div>
-        <form id="mini-rec" action="/recomendador" class="reveal panel grid gap-4 p-5 sm:grid-cols-[1fr_160px_auto] sm:items-end sm:p-6">
-          <label class="field-label mb-0">Uso
-            <select name="perfil" class="field mt-1.5">
-              <option value="gaming">Gaming</option><option value="estudio">Estudio / hogar</option><option value="oficina">Oficina</option>
-              <option value="edicion_video">Edición de video</option><option value="diseno_3d">Diseño 3D / render</option>
-              <option value="programacion">Programación</option><option value="streaming">Streaming</option><option value="ia">IA / ciencia de datos</option>
-            </select>
-          </label>
-          <label class="field-label mb-0">Presupuesto (USD)<input name="presupuesto" type="number" min="300" step="50" value="1200" class="field mt-1.5" /></label>
-          <button type="submit" class="btn-primary min-h-11">Ver opciones</button>
-        </form>
+        <ol class="grid gap-3 md:grid-cols-3">
+          {steps.map((step) => (
+            <li class="reveal relative overflow-hidden rounded-md border border-ink-800 bg-ink-900/85 p-6 transition-colors hover:border-violet-500/40">
+              <span class="absolute right-4 top-1 font-mono text-5xl font-bold tracking-tighter text-ink-800" aria-hidden="true">{step.n}</span>
+              <span class="relative grid size-11 place-items-center rounded-sm border border-violet-500/40 bg-violet-500/[0.08] text-violet-300">
+                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d={step.icon} /></svg>
+              </span>
+              <h3 class="relative mt-5 text-lg font-semibold">{step.title}</h3>
+              <p class="relative mt-2 text-sm leading-relaxed text-ink-400">{step.text}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
 
-    <!-- 6. Comunidad y asesorías -->
-    <section class="relative border-b border-ink-800/80" aria-labelledby="com-title">
-      <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
+    <!-- 6. Builds públicas -->
+    <section class="relative border-b border-ink-800/80 bg-ink-900/35" aria-labelledby="builds-title">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div class="reveal mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="label text-[#00dbe9]">06 // Builds de la comunidad</p>
+            <h2 id="builds-title" class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Configuraciones compartidas</h2>
+            <p class="mt-3 max-w-2xl text-sm leading-relaxed text-ink-400">Explora ensambles publicados por la comunidad y abre sus componentes en el Builder.</p>
+          </div>
+          <a href="/foro" class="text-sm font-medium text-violet-300 transition hover:text-rose-300">Ver comunidad <span aria-hidden="true">→</span></a>
+        </div>
+        <p id="featured-builds-status" class="sr-only" role="status" aria-live="polite"></p>
+        <div id="featured-builds" class="grid gap-4 lg:grid-cols-3">
+          {[0, 1, 2].map(() => <div class="h-52 animate-pulse rounded-md border border-ink-800 bg-ink-950/80" aria-hidden="true"></div>)}
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Comunidad y asesorías -->
+    <section class="relative border-b border-ink-800/80 bg-ink-950/65" aria-labelledby="com-title">
+      <div class="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.4fr_1fr]">
         <div>
           <div class="flex items-end justify-between gap-3">
-            <div><p class="label text-violet-300">Comunidad</p><h2 id="com-title" class="mt-2 text-3xl font-bold tracking-tight">Lo último en el foro</h2></div>
-            <a href="/foro" class="text-sm text-violet-300 hover:text-violet-200">Ir al foro →</a>
+            <div><p class="label text-violet-300">07 // Conversaciones reales</p><h2 id="com-title" class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Lo último en el foro</h2></div>
+            <a href="/foro" class="text-sm font-medium text-violet-300 transition hover:text-rose-300">Ir al foro <span aria-hidden="true">→</span></a>
           </div>
           <div id="latest-posts" class="mt-6 grid gap-3"><div class="h-20 animate-pulse rounded-md border border-ink-800 bg-ink-900"></div><div class="h-20 animate-pulse rounded-md border border-ink-800 bg-ink-900"></div></div>
         </div>
-        <aside class="reveal panel flex flex-col justify-between gap-6 p-6">
-          <div>
-            <p class="label text-rose-300">Asesorías gratuitas</p>
-            <h3 class="mt-2 text-2xl font-bold">¿Prefieres que una persona te ayude?</h3>
-            <p class="mt-2 text-sm leading-relaxed text-ink-400">Cuéntanos qué necesitas y un asesor te responde con una build recomendada.</p>
-          </div>
-          <a href="/asesorias" class="btn-primary">Pedir una asesoría</a>
-        </aside>
+        <aside class="reveal relative overflow-hidden rounded-md border border-violet-400/20 bg-ink-950/90 p-6 sm:p-8"></aside>
       </div>
     </section>
 
-    <!-- 7. Preguntas frecuentes -->
-    <section id="preguntas" class="relative border-b border-ink-800/80" aria-labelledby="faq-title">
-      <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-        <p class="label text-violet-300">Preguntas frecuentes</p>
-        <h2 id="faq-title" class="mt-2 text-3xl font-bold tracking-tight">Lo que más nos preguntan</h2>
-        <div class="mt-6 divide-y divide-ink-800 border-y border-ink-800">
+    <!-- 8. Preguntas frecuentes -->
+    <section id="preguntas" class="relative border-b border-ink-800/80 bg-ink-950/45" aria-labelledby="faq-title">
+      <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-[4.75rem]">
+        <p class="label text-violet-300">08 // Respuestas claras</p>
+        <h2 id="faq-title" class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Lo que más nos preguntan</h2>
+        <div class="mt-6 divide-y divide-ink-800 border-y border-ink-800/90">
           {faqs.map(([q, a]) => (
             <details class="group py-1">
               <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium">
@@ -227,14 +397,17 @@ const faqs = [
       </div>
     </section>
 
-    <!-- 8. CTA final -->
-    <section class="relative">
-      <div class="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-20 text-center sm:px-6">
-        <Logo variant="apilado" size={96} href={null} label="TechZone" />
-        <h2 class="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Tu PC, con piezas que encajan desde el primer intento</h2>
+    <!-- 9. CTA final -->
+    <section class="relative overflow-hidden border-t border-violet-400/15 bg-gradient-to-b from-ink-950/80 via-ink-900/80 to-ink-950/90">
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,rgba(139,92,246,0.14),transparent_58%)]" aria-hidden="true"></div>
+      <div class="relative mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-20 text-center sm:px-6 sm:py-24">
+        <Logo variant="apilado" size={88} href={null} label="TechZone" />
+        <p class="label text-rose-300">09 // El siguiente paso es tuyo</p>
+        <h2 class="max-w-3xl text-3xl font-bold tracking-tight text-balance sm:text-5xl">Tu PC, con piezas que encajan desde el primer intento</h2>
+        <p class="max-w-2xl text-sm leading-relaxed text-ink-300 sm:text-base">Empieza por el diagnóstico o arma tu equipo componente por componente.</p>
         <div class="flex flex-col gap-3 sm:flex-row">
-          <a href="/builder" class="btn-primary min-h-12 px-6">Armar mi PC</a>
-          <a href="/registro" class="btn-ghost min-h-12 px-6">Crear cuenta gratis</a>
+          <a href="#diagnostico" class="btn-primary min-h-12 px-6">Probar el diagnóstico</a>
+          <a href="/builder" class="btn-ghost min-h-12 px-6">Abrir el Builder</a>
         </div>
       </div>
     </section>
@@ -244,16 +417,77 @@ const faqs = [
 <style>
   .grid-bg {
     background-image:
-      linear-gradient(to right, color-mix(in srgb, var(--color-violet-500) 9%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in srgb, var(--color-violet-500) 9%, transparent) 1px, transparent 1px);
+      linear-gradient(to right, color-mix(in srgb, var(--color-violet-500) 8%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-violet-500) 8%, transparent) 1px, transparent 1px);
     background-size: 40px 40px;
-    mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse at 50% 10%, #000 30%, transparent 82%);
+    opacity: 0.55;
+  }
+
+  .ambient-glow {
+    will-change: transform, opacity;
+  }
+
+  .ambient-violet {
+    animation: drift-violet 14s ease-in-out infinite alternate;
+  }
+
+  .ambient-rose {
+    animation: drift-rose 17s ease-in-out infinite alternate;
+  }
+
+  .ambient-cyan {
+    animation: drift-cyan 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift-violet {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 0.7;
+    }
+    100% {
+      transform: translate3d(28px, 18px, 0) scale(1.06);
+      opacity: 0.95;
+    }
+  }
+
+  @keyframes drift-rose {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 0.65;
+    }
+    100% {
+      transform: translate3d(-24px, -16px, 0) scale(1.05);
+      opacity: 0.9;
+    }
+  }
+
+  @keyframes drift-cyan {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 0.55;
+    }
+    100% {
+      transform: translate3d(18px, -22px, 0) scale(1.07);
+      opacity: 0.85;
+    }
+  }
+
+  .landing .btn-primary {
+    background-color: #8b5cf6;
+    background-image: linear-gradient(110deg, #ff2d95, #8b5cf6);
+    color: #fff;
+    box-shadow: 0 0 24px rgb(255 45 149 / 22%);
+  }
+
+  .landing .btn-primary:hover {
+    box-shadow: 0 0 32px rgb(139 92 246 / 38%);
   }
 
   .reveal {
     opacity: 0;
     transform: translateY(16px);
-    transition: opacity 600ms ease-out, transform 600ms ease-out;
+    transition: opacity 550ms ease-out, transform 550ms ease-out;
   }
 
   .reveal.is-visible {
@@ -261,32 +495,25 @@ const faqs = [
     transform: none;
   }
 
-  .hero-draw {
-    stroke-dasharray: 1600;
-    stroke-dashoffset: 1600;
-    animation: hero-draw 1.6s ease-out 0.2s forwards;
-  }
-
-  @keyframes hero-draw {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .reveal {
+    .reveal,
+    .ambient-glow {
       opacity: 1;
       transform: none;
+      animation: none;
     }
+  }
 
-    .hero-draw {
-      stroke-dashoffset: 0;
+  @media (max-width: 640px) {
+    .grid-bg {
+      background-size: 30px 30px;
     }
   }
 </style>
 
 <script>
-  import { api, type Page } from '../lib/api';
+  import { api, type Build, type Page } from '../lib/api';
+  import { buildCard } from '../lib/builds-ui';
   import { escapeHtml } from '../lib/format';
   import { postRow, type Post } from '../lib/forum';
 
@@ -306,51 +533,43 @@ const faqs = [
     items.forEach((el) => observer.observe(el));
   }
 
-  // Indicadores reales de la API
+  // Sincroniza métricas públicas si el endpoint responde.
   api<Record<string, number>>('/stats/public', { auth: false }).then((stats) => {
+    if (!stats || typeof stats !== 'object') return;
     document.querySelectorAll<HTMLElement>('[data-stat]').forEach((el) => {
       const value = stats[el.dataset.stat!];
       if (typeof value === 'number') el.textContent = String(value);
     });
   }).catch(() => {});
 
-  // Demo de incompatibilidad
-  const demo = document.getElementById('demo')!;
-  document.getElementById('demo-fix')!.addEventListener('click', (event) => {
-    const fixed = demo.dataset.state === 'bad';
-    demo.dataset.state = fixed ? 'ok' : 'bad';
-    document.getElementById('demo-board')!.textContent = fixed ? 'MSI MAG B550 TOMAHAWK' : 'MSI MAG Z790 TOMAHAWK WIFI';
-    const socket = document.getElementById('demo-socket')!;
-    socket.textContent = fixed ? 'AM4' : 'LGA1700';
-    socket.className = `font-mono text-xs ${fixed ? 'text-ok' : 'text-danger'}`;
-    const status = document.getElementById('demo-status')!;
-    status.textContent = fixed ? '100 % COMPATIBLE' : 'INCOMPATIBLE';
-    status.className = `border px-2 py-0.5 font-mono text-xs ${fixed ? 'border-ok/50 text-ok' : 'border-danger/50 text-danger'}`;
-    const message = document.getElementById('demo-message')!;
-    message.className = `mt-4 border-l-2 bg-ink-850 p-3 text-sm leading-relaxed text-ink-200 ${fixed ? 'border-ok' : 'border-danger'}`;
-    message.textContent = fixed
-      ? 'Mismo socket AM4 y memoria DDR4: el procesador y la placa son compatibles.'
-      : 'El socket AM4 del procesador no coincide con el socket LGA1700 de la placa. No se pueden instalar juntos.';
-    (event.currentTarget as HTMLButtonElement).textContent = fixed ? 'Volver al error' : 'Cambiar a una placa AM4';
+  // Builds públicas destacadas
+  const buildsBox = document.getElementById('featured-builds')!;
+  const buildsStatus = document.getElementById('featured-builds-status')!;
+  api<Page<Build>>('/builds/public', { query: { limit: 3 }, auth: false }).then((page) => {
+    if (page.items.length) {
+      buildsBox.innerHTML = page.items.slice(0, 3).map((build) => buildCard(build)).join('');
+      buildsStatus.textContent = `${Math.min(page.items.length, 3)} builds públicas cargadas.`;
+      return;
+    }
+
+    const emptyMessage = 'Aún no hay builds públicas para mostrar.';
+    buildsBox.innerHTML = `<p class="rounded-md border border-dashed border-ink-700 p-6 text-sm text-ink-400">${emptyMessage} <a href="/foro" class="text-violet-300">Explora el foro</a>.</p>`;
+    buildsStatus.textContent = emptyMessage;
+  }).catch((error: unknown) => {
+    const message = error instanceof Error ? error.message : 'No se pudieron cargar las builds públicas.';
+    buildsBox.innerHTML = `<p class="rounded-md border border-danger/30 bg-danger/5 p-6 text-sm text-danger">${escapeHtml(message)}</p>`;
+    buildsStatus.textContent = message;
   });
 
-  // El enlace de la demo abre el Builder con las piezas reales del catálogo (los ids cambian por base)
-  Promise.all([
-    api<Page<{ id: number; name: string }>>('/products', { query: { search: 'Ryzen 5 5600', category: 'cpu', limit: 5 }, auth: false }),
-    api<Page<{ id: number; name: string }>>('/products', { query: { search: 'Z790 TOMAHAWK', category: 'placa_madre', limit: 5 }, auth: false }),
-  ]).then(([cpus, boards]) => {
-    const cpu = cpus.items.find((p) => p.name === 'AMD Ryzen 5 5600');
-    const board = boards.items[0];
-    if (cpu && board) (document.getElementById('demo-builder') as HTMLAnchorElement).href = `/builder?items=${cpu.id},${board.id}`;
-  }).catch(() => {});
-
-  // Últimos temas del foro
-  api<Page<Post>>('/posts', { query: { limit: 3 }, auth: false }).then((page) => {
-    const box = document.getElementById('latest-posts')!;
-    box.innerHTML = page.items.length
-      ? page.items.map(postRow).join('')
-      : `<p class="rounded-md border border-dashed border-ink-700 p-6 text-sm text-ink-400">Aún no hay temas. <a href="/foro/nuevo" class="text-violet-300">${escapeHtml('Sé el primero en publicar')}</a>.</p>`;
+  // Últimas publicaciones del foro
+  const postsBox = document.getElementById('latest-posts')!;
+  api<Page<Post>>('/forum/posts', { query: { limit: 2 }, auth: false }).then((page) => {
+    if (page.items.length) {
+      postsBox.innerHTML = page.items.slice(0, 2).map((post) => postRow(post)).join('');
+      return;
+    }
+    postsBox.innerHTML = '<p class="rounded-md border border-dashed border-ink-700 p-6 text-sm text-ink-400">Todavía no hay publicaciones recientes en el foro.</p>';
   }).catch(() => {
-    document.getElementById('latest-posts')!.innerHTML = '<p class="text-sm text-ink-400">No se pudo cargar el foro ahora.</p>';
+    postsBox.innerHTML = '<p class="rounded-md border border-ink-800 bg-ink-900/60 p-6 text-sm text-ink-400">No se pudieron cargar las publicaciones recientes.</p>';
   });
 </script>
