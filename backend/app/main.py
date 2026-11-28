@@ -1,4 +1,6 @@
+
 import logging
+import os
 import sys
 from contextlib import asynccontextmanager
 
@@ -6,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
 
 from app.api.router import api_router
 from app.core.config import settings
@@ -13,21 +16,26 @@ from app.core.exceptions import AppError
 from app.core.request_context import RequestContextMiddleware
 from app.db.session import engine
 from app.Services.storage import UPLOAD_URL_PREFIX, upload_root
-from sqlalchemy import text
 
 # Logs solo a stdout (los recogen Docker, Vercel o el hosting)
 logging.basicConfig(level=logging.INFO, stream=sys.stdout)
 
+# Vercel utiliza un sistema de archivos de solo lectura.
+IS_VERCEL = os.getenv("VERCEL") == "1"
+
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    # Importar este módulo no toca la base ni el disco; las migraciones van al arrancar solo si se pide
+    # Las migraciones van al arrancar solo si se solicitan.
     if settings.RUN_MIGRATIONS_ON_STARTUP:
         from app.db.migrate import migrate
 
         migrate()
-    if settings.STORAGE_BACKEND == "local":
+
+    # El almacenamiento local solo se inicializa fuera de Vercel.
+    if settings.STORAGE_BACKEND == "local" and not IS_VERCEL:
         upload_root().mkdir(parents=True, exist_ok=True)
+
     yield
 
 
@@ -46,14 +54,23 @@ app.add_middleware(
 @app.exception_handler(AppError)
 async def app_error_handler(_: Request, exc: AppError) -> JSONResponse:
     headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
-    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail, **exc.extra}, headers=headers)
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail, **exc.extra},
+        headers=headers,
+    )
 
 
 app.include_router(api_router, prefix=settings.API_PREFIX)
 
-# Avatares e imágenes subidas: solo con almacenamiento local (con S3 las URLs son absolutas)
-if settings.STORAGE_BACKEND == "local":
-    app.mount(UPLOAD_URL_PREFIX, StaticFiles(directory=upload_root(), check_dir=False), name="uploads")
+# Los archivos locales solo se sirven fuera de Vercel.
+# En Vercel se deberá integrar almacenamiento remoto (S3/Supabase Storage).
+if settings.STORAGE_BACKEND == "local" and not IS_VERCEL:
+    app.mount(
+        UPLOAD_URL_PREFIX,
+        StaticFiles(directory=upload_root(), check_dir=False),
+        name="uploads",
+    )
 
 
 @app.get("/health", tags=["health"])
@@ -71,6 +88,12 @@ def health_db():
                 connection.execute(text("SET LOCAL statement_timeout = 3000"))
             connection.execute(text("SELECT 1"))
     except Exception:
-        logging.getLogger("techzone.health").exception("La base de datos no responde")
-        return JSONResponse(status_code=503, content={"status": "error", "database": "unreachable"})
+        logging.getLogger("techzone.health").exception(
+            "La base de datos no responde"
+        )
+        return JSONResponse(
+            status_code=503,
+            content={"status": "error", "database": "unreachable"},
+        )
+
     return {"status": "ok", "database": "ok"}
