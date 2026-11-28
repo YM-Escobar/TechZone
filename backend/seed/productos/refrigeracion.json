@@ -358,7 +358,8 @@
         "LGA1700",
         "LGA1851"
       ],
-      "radiator_size_mm": 240
+      "radiator_size_mm": 240,
+      "tdp_rating_w": 250
     }
   }
 ]

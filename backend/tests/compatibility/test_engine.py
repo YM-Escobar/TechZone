@@ -164,3 +164,21 @@ def test_engine_detects_excessive_ram_capacity():
 
     assert rule_results["ram_cpu_capacity"].status == "incompatible"
     assert rule_results["ram_motherboard_capacity"].status == "compatible"
+
+
+def test_engine_names_the_parts_when_information_is_missing():
+    """Una regla sin datos nombra las piezas y aclara que no es una incompatibilidad."""
+    components = {
+        "cpu": {"name": "AMD Ryzen 5 5600", "specs": {"tdp_w": 65}},
+        "cooling": {"name": "Noctua NH-U12S redux", "specs": {"tdp_rating_w": 150}},
+    }
+
+    results = run_compatibility_rules(components)
+    socket = next(r for r in results if r.rule_id == "cpu_cooling_socket")
+
+    assert socket.status == "indeterminate"
+    assert "procesador AMD Ryzen 5 5600" in socket.message
+    assert "refrigeración Noctua NH-U12S redux" in socket.message
+    assert socket.message.endswith(
+        "Esto no significa que sean incompatibles: falta información para confirmarlo."
+    )

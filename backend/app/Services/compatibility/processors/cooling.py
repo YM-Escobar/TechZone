@@ -6,7 +6,10 @@ from app.Services.compatibility.rules.cpu.cpu_cooling import (
     check_cpu_cooling_socket,
     check_cpu_cooling_thermal_capacity,
 )
-from app.Services.compatibility.processors.aggregates import _get_specs
+from app.Services.compatibility.processors.aggregates import (
+    _get_component_name,
+    _get_specs,
+)
 from app.Services.compatibility.processors.normalization import _normalize_entries
 
 def run_cooling_rules(
@@ -35,6 +38,8 @@ def run_cooling_rules(
             check_cpu_cooling_thermal_capacity(
                 cpu_specs,
                 cooling_specs,
+                cpu_name=_get_component_name(cpu),
+                cooling_name=_get_component_name(cooling),
             )
         )
 

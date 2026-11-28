@@ -1,5 +1,5 @@
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from app.Services.compatibility.rule_result import RuleResult
@@ -79,9 +79,10 @@ def consolidate_compatibility_results(
             visible_results.append(result)
 
         elif result.status == "indeterminate":
-            # Se contabiliza internamente, pero no se muestra
-            # como resultado individual al usuario.
+            # Se muestra como review_required para que el usuario sepa
+            # qué dato falta, sin exponer el estado interno indeterminate.
             indeterminate_count += 1
+            visible_results.append(replace(result, status="review_required"))
 
     # Calcula la cantidad total de reglas ejecutadas.
     total_rules = len(rule_results)

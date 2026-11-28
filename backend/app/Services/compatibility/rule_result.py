@@ -7,7 +7,9 @@ RuleStatus = Literal[
     "compatible",
     "incompatible",
     "warning",
-    "indeterminate"
+    "indeterminate",
+    # Solo en el diagnóstico consolidado: un indeterminate visible para el usuario.
+    "review_required",
 ]
 
 

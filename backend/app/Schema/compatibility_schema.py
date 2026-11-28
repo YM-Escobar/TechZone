@@ -7,7 +7,7 @@ class CompatibilityRuleResultOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     rule_id: str
-    status: Literal["compatible", "incompatible", "warning"]
+    status: Literal["compatible", "incompatible", "warning", "review_required"]
     message: str
     components: list[str]
 
