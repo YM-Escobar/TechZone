@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import type { Product } from '../../api';
 import { BUILDER_CATEGORIES } from '../constants';
+import { compatibilityPercent } from '../calculations';
 import type { BuilderCategory, CompatibilityResult, SelectedProduct } from '../types';
 import { Effects } from './effects';
 import { Labels, partLabel } from './labels';
@@ -344,9 +345,14 @@ export class Choreographer {
     const states = new Map<BuilderCategory, PartState>();
     const conflicts: typeof this.conflicts = [];
     if (result) {
+      const reviewed = new Set<BuilderCategory>();
       for (const rule of result.results) {
-        if (rule.status !== 'incompatible' && rule.status !== 'warning') continue;
+        if (rule.status === 'compatible') continue;
         const categories = rule.components.map((c) => ENGINE_TO_CATEGORY[c]).filter(Boolean);
+        if (rule.status === 'review_required') {
+          categories.forEach((category) => reviewed.add(category));
+          continue;
+        }
         for (const category of categories) {
           const current = states.get(category);
           if (rule.status === 'incompatible') states.set(category, 'danger');
@@ -357,7 +363,10 @@ export class Choreographer {
         }
       }
       if (result.status === 'review_required') {
-        for (const [category, slot] of this.slots) if (slot.product && !states.has(category)) states.set(category, 'review');
+        // Se marcan las piezas sin verificar; si el diagnóstico no las detalla, todas las elegidas
+        for (const [category, slot] of this.slots) {
+          if (slot.product && !states.has(category) && (!reviewed.size || reviewed.has(category))) states.set(category, 'review');
+        }
       }
     }
     for (const [category, slot] of this.slots) {
@@ -369,9 +378,7 @@ export class Choreographer {
     this.setConflicts(conflicts);
 
     // Paso a 100 % compatible → secuencia de encendido (una vez por transición)
-    const percent = result && result.total_rules > 0
-      ? Math.round(((result.total_rules - result.incompatible_count) / result.total_rules) * 100)
-      : null;
+    const percent = compatibilityPercent(result);
     const tone = !result ? 'idle' : result.status === 'compatible' ? 'ok' : result.status === 'warning' ? 'warn' : result.status === 'incompatible' ? 'danger' : 'review';
     this.hooks.setStatus(
       !result ? 'SIN DIAGNÓSTICO' : result.status === 'compatible' ? '100 % COMPATIBLE' : result.status === 'warning' ? `COMPATIBLE · ${result.warning_count} AVISO${result.warning_count === 1 ? '' : 'S'}` : result.status === 'incompatible' ? `${result.incompatible_count} CONFLICTO${result.incompatible_count === 1 ? '' : 'S'}` : 'REQUIERE REVISIÓN',
