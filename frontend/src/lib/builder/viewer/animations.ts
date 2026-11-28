@@ -41,6 +41,8 @@ export interface ChoreoHooks {
   focusCategory(category: BuilderCategory): void;
   setCounter(count: number, total: number): void;
   setStatus(text: string, tone: 'idle' | 'ok' | 'warn' | 'danger' | 'review'): void;
+  /** Textos de los conflictos (en móvil se listan bajo el visor en lugar de flotar sobre el modelo). */
+  setLegend?(texts: string[]): void;
 }
 
 const CODES = Object.fromEntries(BUILDER_CATEGORIES.map((c) => [c.value, c.code])) as Record<BuilderCategory, string>;
@@ -428,6 +430,7 @@ export class Choreographer {
       }
     }
     this.conflicts = conflicts;
+    this.hooks.setLegend?.(conflicts.map((c) => c.text));
     this.refreshArcs();
   }
 
@@ -509,6 +512,15 @@ export class Choreographer {
       void this.tweener.to(150, (k) => (slot.hover = on ? Math.max(slot.hover, k) : Math.min(slot.hover, 1 - k)), ease.out);
       Labels.show(slot.label, on);
     }
+  }
+
+  private flashTimer = 0;
+
+  /** En pantallas táctiles no hay hover: al tocar una pieza su etiqueta se ve unos segundos. */
+  flashLabel(category: BuilderCategory): void {
+    window.clearTimeout(this.flashTimer);
+    this.hover(category);
+    this.flashTimer = window.setTimeout(() => this.hover(null), 2500);
   }
 
   click(category: BuilderCategory): void {

@@ -9,12 +9,17 @@ import { createCase, disposeMotherboardTexture, disposeShared } from './parts';
 import { AdaptiveQuality } from './quality';
 import { createScene, IS_MOBILE } from './scene';
 import { Tweener } from './tween';
+import { escapeHtml } from '../../format';
 
 export interface ViewerHud {
   counter: HTMLElement | null;
   status: HTMLElement | null;
   explodeButton: HTMLButtonElement | null;
   resetButton: HTMLButtonElement | null;
+  /** «Girar» en pantallas táctiles: activa la órbita (si no, el dedo hace scroll en la página). */
+  interactButton?: HTMLButtonElement | null;
+  /** Leyenda bajo el visor donde se listan los conflictos en pantallas pequeñas. */
+  legend?: HTMLElement | null;
   srCount: HTMLElement | null;
 }
 
@@ -49,7 +54,10 @@ export function startViewer(
   const interaction = new Interaction(bundle.camera, bundle.renderer.domElement, () => choreo.targets(), {
     pick: (object) => choreo.pick(object),
     hover: (category) => choreo.hover(category as BuilderCategory | null),
-    click: (category) => choreo.click(category as BuilderCategory),
+    click: (category, pointerType) => {
+      choreo.click(category as BuilderCategory);
+      if (pointerType === 'touch') choreo.flashLabel(category as BuilderCategory);
+    },
   });
   choreo = new Choreographer(tweener, labels, caseModel, bundle.camera, interaction.controls.target, {
     focusCategory: (category: BuilderCategory) => controller.setActiveCategory(category),
@@ -61,6 +69,10 @@ export function startViewer(
       if (!hud.status) return;
       hud.status.textContent = text;
       hud.status.dataset.tone = tone;
+    },
+    setLegend(texts) {
+      // Dos reglas pueden dar el mismo texto corto (p. ej. memoria contra CPU y contra placa)
+      if (hud.legend) hud.legend.innerHTML = [...new Set(texts)].map((text) => `<li>${escapeHtml(text)}</li>`).join('');
     },
   }, reducedQuery.matches);
   bundle.scene.add(choreo.root);
@@ -80,6 +92,40 @@ export function startViewer(
     choreo.effects.particleScale = reducedQuery.matches ? 0 : 1;
   };
   reducedQuery.addEventListener('change', onReduced);
+
+  // Táctil: la órbita (un dedo gira, pellizco hace zoom) se activa con «Girar» o en pantalla completa;
+  // mientras tanto el dedo hace scroll en la página y un toque sigue eligiendo piezas.
+  const section = slot.closest<HTMLElement>('.builder-viewer');
+  const coarseQuery = matchMedia('(pointer: coarse)');
+  let interactive = !coarseQuery.matches;
+  const setInteractive = (on: boolean) => {
+    interactive = on;
+    interaction.controls.enabled = on;
+    // OrbitControls fija touch-action en línea: sin activar, el gesto vertical vuelve a hacer scroll en la página
+    bundle.renderer.domElement.style.touchAction = on ? 'none' : 'pan-y';
+    section?.classList.toggle('is-interactive', on);
+    hud.interactButton?.setAttribute('aria-pressed', String(on));
+    if (hud.interactButton) hud.interactButton.textContent = on ? 'Listo' : 'Girar';
+  };
+  setInteractive(interactive);
+  const onInteract = () => setInteractive(!interactive);
+  let interactiveBeforeFullscreen = interactive;
+  const onFullscreen = (event: Event) => {
+    const on = (event as CustomEvent<boolean>).detail;
+    if (on) {
+      interactiveBeforeFullscreen = interactive;
+      setInteractive(true);
+    } else {
+      setInteractive(coarseQuery.matches ? interactiveBeforeFullscreen : true);
+    }
+  };
+  const onCoarseChange = () => setInteractive(!coarseQuery.matches);
+  hud.interactButton?.addEventListener('click', onInteract);
+  section?.addEventListener('viewer:fullscreen', onFullscreen);
+  coarseQuery.addEventListener('change', onCoarseChange);
+
+  // Etiquetas: no se cruzan entre sí ni con los controles (se revisa en cada cuadro; son pocas)
+  const avoidElements = section ? [...section.querySelectorAll<HTMLElement>('.builder-viewer__tools, .builder-viewer__hud')] : [];
 
   // Tamaño
   const resize = () => {
@@ -106,6 +152,7 @@ export function startViewer(
     choreo.update(dt, now);
     bundle.render();
     labels.render(bundle.scene, bundle.camera);
+    labels.resolveCollisions(avoidElements.map((el) => el.getBoundingClientRect()));
     quality.frame(now);
   };
   const start = () => {
@@ -168,6 +215,10 @@ export function startViewer(
       offDiagnostic();
       hud.explodeButton?.removeEventListener('click', onExplode);
       hud.resetButton?.removeEventListener('click', onReset);
+      hud.interactButton?.removeEventListener('click', onInteract);
+      section?.removeEventListener('viewer:fullscreen', onFullscreen);
+      coarseQuery.removeEventListener('change', onCoarseChange);
+      if (hud.legend) hud.legend.innerHTML = '';
       document.removeEventListener('visibilitychange', onVisibility);
       reducedQuery.removeEventListener('change', onReduced);
       bundle.renderer.domElement.removeEventListener('webglcontextlost', onLost);

@@ -6,7 +6,7 @@ import { CAMERA } from './layout';
 export interface InteractionCallbacks {
   pick(object: THREE.Object3D | null): string | null;
   hover(category: string | null): void;
-  click(category: string): void;
+  click(category: string, pointerType: string): void;
 }
 
 export class Interaction {
@@ -82,7 +82,7 @@ export class Interaction {
     // Solo cuenta como clic si el puntero casi no se movió (si no, fue un arrastre de órbita)
     if (Math.hypot(event.clientX - this.downAt.x, event.clientY - this.downAt.y) > 6) return;
     const category = this.cast(event);
-    if (category) this.callbacks.click(category);
+    if (category) this.callbacks.click(category, event.pointerType);
   };
 
   private onLeave = () => {
