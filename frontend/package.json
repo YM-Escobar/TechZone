@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check"
+    "check": "astro check",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
@@ -22,6 +23,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4",
     "@types/three": "0.187.0",
     "typescript": "^6.0.3"
   }

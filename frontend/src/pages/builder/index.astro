@@ -9,7 +9,21 @@ import BuilderAutoBuild from '../../components/build/BuilderAutoBuild.astro';
 ---
 
 <Base title="PC Builder | TechZone" showChrome={false}>
-  <div class="builder-page min-h-full bg-ink-950 text-ink-100">
+  <script is:inline>
+    // Sin token no hay sesión posible: se va al login antes de pintar el Builder
+    try {
+      if (!localStorage.getItem('tz_access')) {
+        location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search));
+      }
+    } catch (error) {}
+  </script>
+  <div id="builder-auth-pending" class="grid min-h-dvh place-items-center bg-ink-950" role="status">
+    <p class="flex items-center gap-3 font-mono text-xs tracking-wider text-ink-400">
+      <span class="builder-auth-spinner size-4 rounded-full border-2 border-ink-700 border-t-violet-400" aria-hidden="true"></span>
+      VERIFICANDO TU SESIÓN…
+    </p>
+  </div>
+  <div class="builder-page min-h-full bg-ink-950 text-ink-100" hidden>
     <BuilderHeader />
     <BuilderAutoBuild />
     <div class="builder-layout grid min-w-0">
@@ -26,19 +40,40 @@ import BuilderAutoBuild from '../../components/build/BuilderAutoBuild.astro';
   import { mountAutoBuild } from '../../lib/builder/auto-build';
   import { mountViewer } from '../../lib/builder/viewer';
   import { enableFavorites } from '../../lib/favorites';
+  import { requireUser } from '../../lib/session';
 
-  enableFavorites();
-
-  const root = document.querySelector<HTMLElement>('.builder-page');
-  const controller = root ? initializeBuilder(root) : null;
-  if (controller) {
+  // El Builder exige sesión: no se muestra ni se inicializa hasta confirmarla con el backend
+  requireUser().then(() => {
+    document.getElementById('builder-auth-pending')?.remove();
+    const root = document.querySelector<HTMLElement>('.builder-page');
+    if (!root) return;
+    root.hidden = false;
+    enableFavorites();
+    const controller = initializeBuilder(root);
+    if (!controller) return;
     const viewerSlot = document.querySelector<HTMLElement>('[data-builder-viewer-slot]');
     if (viewerSlot) mountViewer(viewerSlot, controller);
     mountAutoBuild(controller, document.getElementById('autobuild-open'));
-  }
+  });
 </script>
 
 <style>
+  .builder-auth-spinner {
+    animation: builder-auth-spin 0.8s linear infinite;
+  }
+
+  @keyframes builder-auth-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .builder-auth-spinner {
+      animation: none;
+    }
+  }
+
   .builder-page {
     min-height: 100%;
     background: var(--color-ink-950);

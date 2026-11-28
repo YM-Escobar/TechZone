@@ -96,7 +96,7 @@ import GoogleSignIn from '../components/auth/GoogleSignIn.astro';
     <div class="mt-7 border-t border-ink-800 pt-6 text-center">
       <p class="text-sm text-ink-400">
         ¿No tienes cuenta?
-        <a href="/registro" class="font-semibold text-violet-400 hover:text-violet-300">
+        <a href="/registro" id="register-link" class="font-semibold text-violet-400 hover:text-violet-300">
           Crea una
         </a>
       </p>
@@ -120,6 +120,15 @@ import GoogleSignIn from '../components/auth/GoogleSignIn.astro';
   import { mountGoogleButton } from '../lib/google';
 
   currentUser().then((user) => user && location.replace(nextUrl()));
+
+  // El destino se conserva si la persona decide crear una cuenta
+  const next = nextUrl('');
+  if (next) (document.getElementById('register-link') as HTMLAnchorElement).href = `/registro?${new URLSearchParams({ next })}`;
+
+  // Viene del Builder sin sesión: se explica por qué se pide el ingreso
+  if (next.startsWith('/builder')) {
+    showAlert(document.querySelector<HTMLElement>('#login-form [data-alert]'), 'Inicia sesión para armar tu PC y verificar la compatibilidad.', 'ok');
+  }
 
   // Viene de crear la cuenta: se precarga el correo y se avisa
   const fromRegister = new URLSearchParams(location.search);
