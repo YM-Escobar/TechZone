@@ -530,6 +530,59 @@ const faqs = [
     items.forEach((el) => observer.observe(el));
   }
 
+  // Demo de incompatibilidad: alterna entre la placa Intel (error) y una AM4 compatible
+  const demo = document.getElementById('demo')!;
+  const demoFix = document.getElementById('demo-fix') as HTMLButtonElement;
+  const demoBuilder = document.getElementById('demo-builder') as HTMLAnchorElement;
+  const demoLinks: Record<'bad' | 'ok', string> = { bad: '/builder', ok: '/builder' };
+
+  // Cambia cada clase de su versión «error» a su versión «compatible» (o al revés)
+  const swapTone = (el: HTMLElement, pairs: [string, string][], fixed: boolean) => {
+    pairs.forEach(([bad, ok]) => {
+      el.classList.toggle(bad, !fixed);
+      el.classList.toggle(ok, fixed);
+    });
+  };
+
+  demoFix.addEventListener('click', () => {
+    const fixed = demo.dataset.state === 'bad';
+    demo.dataset.state = fixed ? 'ok' : 'bad';
+    swapTone(demo, [['border-danger/30', 'border-ok/30']], fixed);
+    swapTone(document.getElementById('demo-accent')!, [['via-danger/80', 'via-ok/80']], fixed);
+
+    document.getElementById('demo-board')!.textContent = fixed ? 'MSI MAG B550 TOMAHAWK' : 'MSI MAG Z790 TOMAHAWK WIFI';
+    const socket = document.getElementById('demo-socket')!;
+    socket.textContent = fixed ? 'AM4' : 'LGA1700';
+    swapTone(socket, [['bg-danger/10', 'bg-ok/10'], ['text-danger', 'text-ok']], fixed);
+
+    const status = document.getElementById('demo-status')!;
+    status.textContent = fixed ? 'COMPATIBLE' : 'INCOMPATIBLE';
+    swapTone(status, [['border-danger/50', 'border-ok/50'], ['bg-danger/10', 'bg-ok/10'], ['text-danger', 'text-ok']], fixed);
+
+    const message = document.getElementById('demo-message')!;
+    swapTone(message, [['border-danger', 'border-ok']], fixed);
+    message.textContent = fixed
+      ? 'Mismo socket AM4 y memoria DDR4: el procesador y la placa son compatibles.'
+      : 'El socket AM4 del procesador no coincide con el socket LGA1700 de la placa. No se pueden instalar juntos.';
+
+    demoFix.textContent = fixed ? 'Volver al error' : 'Cambiar a una placa AM4';
+    demoBuilder.href = demoLinks[fixed ? 'ok' : 'bad'];
+  });
+
+  // El enlace de la demo abre el Builder con las piezas reales del catálogo (los ids cambian por base)
+  Promise.all([
+    api<Page<{ id: number; name: string }>>('/products', { query: { search: 'Ryzen 5 5600', category: 'cpu', limit: 5 }, auth: false }),
+    api<Page<{ id: number; name: string }>>('/products', { query: { search: 'TOMAHAWK', category: 'placa_madre', limit: 20 }, auth: false }),
+  ]).then(([cpus, boards]) => {
+    const cpu = cpus.items.find((p) => p.name === 'AMD Ryzen 5 5600');
+    const intel = boards.items.find((p) => p.name === 'MSI MAG Z790 TOMAHAWK WIFI');
+    const am4 = boards.items.find((p) => p.name === 'MSI MAG B550 TOMAHAWK');
+    if (!cpu) return;
+    if (intel) demoLinks.bad = `/builder?items=${cpu.id},${intel.id}`;
+    if (am4) demoLinks.ok = `/builder?items=${cpu.id},${am4.id}`;
+    demoBuilder.href = demoLinks[demo.dataset.state === 'ok' ? 'ok' : 'bad'];
+  }).catch(() => {});
+
   // Sincroniza métricas públicas si el endpoint responde.
   api<Record<string, number>>('/stats/public', { auth: false }).then((stats) => {
     if (!stats || typeof stats !== 'object') return;
