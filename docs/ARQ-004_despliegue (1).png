@@ -1,0 +1,49 @@
+@startuml
+!include _estilo.iuml
+title ÉPICA 5 – Administración e integración externa (HU-013, HU-014, HU-015)\nTechZone v2.0 · SEQ-005
+autonumber "<b>00"
+actor "Visitante /\nUsuario" as U
+actor "Administrador" as A
+participant "Frontend Astro\n(UI-07, UI-08, UI-15 a UI-18)" as UI
+participant "API FastAPI" as API
+participant "Servicios\n(CMP-CAT / CMP-ADM)" as SRV
+participant "AuditService" as AUD
+database "PostgreSQL" as DB
+participant "Tienda externa" as T
+
+== HU-013 Ver enlaces a tiendas externas ==
+U -> UI : Busca y filtra en /productos
+UI -> API : GET /products?search&category&brand&min_price&max_price
+API -> DB : SELECT products activos (paginado)
+API --> UI : Page[ProductOut]
+U -> UI : Abre /producto?id=… y pulsa "Ver en tienda"
+UI -> T : Abre purchase_url en una pestaña nueva\n(rel="noopener")
+
+== HU-014 Panel administrativo ==
+A -> UI : Abre /admin
+UI -> API : GET /users/me · GET /admin/stats
+alt Rol administrador
+  API -> DB : Conteos de usuarios, productos, builds,\nposts, reportes y asesorías
+  API --> UI : 200 AdminStats
+else Otro rol
+  API --> UI : 403 → la interfaz redirige al inicio
+end
+A -> UI : Crea o edita un producto (specs, precio, enlace)
+UI -> API : POST /products · PATCH /products/{id} · PUT /products/{id}/image
+API -> SRV : is_product_builder_eligible(categoría, specs)
+SRV -> DB : INSERT/UPDATE products (is_builder_eligible)
+SRV -> AUD : registrar("product_update")
+
+== HU-015 Gestionar usuarios ==
+A -> UI : Busca usuarios en /admin/usuarios
+UI -> API : GET /admin/users?search&role&is_active
+A -> UI : Cambia rol o estado de un usuario
+UI -> API : PATCH /admin/users/{id}/role · /status
+alt El usuario no es el propio administrador
+  API -> DB : UPDATE users
+  API -> AUD : registrar("user_role_change" | "user_status_change")
+  API --> UI : 200 UserOut
+else Intenta modificarse a sí mismo
+  API --> UI : 403 "No puedes cambiar tu propio rol"
+end
+@enduml

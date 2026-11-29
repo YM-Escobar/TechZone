@@ -1,0 +1,36 @@
+# Arquitectura
+
+TechZone es un monolito modular: una API REST en capas (rutas → servicios → repositorios → modelos) y un sitio
+estático que la consume. Ver [ADR-001](../adr/ADR-001-monolito-modular-en-capas.md).
+
+| Diagrama | Archivo |
+|---|---|
+| DIA-001 Contexto | [ARQ-001_contexto.png](ARQ-001_contexto.png) |
+| DIA-002 Contenedores | [ARQ-002_contenedores.png](ARQ-002_contenedores.png) |
+| DIA-003 Componentes de la API | [ARQ-003_componentes.png](ARQ-003_componentes.png) |
+| DIA-005 Despliegue | [ARQ-004_despliegue.png](ARQ-004_despliegue.png) |
+| Casos de uso | [UC-001_casos_de_uso.png](UC-001_casos_de_uso.png) |
+| Secuencias SEQ-001 a SEQ-005 | `SEQ-00*.png` |
+| Mapa del sitio y flujo del Builder | [UX-001_mapa_sitio.png](UX-001_mapa_sitio.png), [UX-002_flujo_builder.png](UX-002_flujo_builder.png) |
+| DIA-004 Modelo de datos | [../data/DAT-001_modelo_datos.png](../data/DAT-001_modelo_datos.png) |
+
+## Capas de la API (`backend/app`)
+
+| Carpeta | Responsabilidad |
+|---|---|
+| `api/endpoints` | Rutas HTTP, validación de entrada con Pydantic y dependencias de autenticación (`api/deps.py`) |
+| `Services` | Reglas de negocio: autenticación, Google, reCAPTCHA, perfil, catálogo y elegibilidad, builds, compatibilidad, recomendación, asesorías, comunidad, asistente, administración, auditoría, correo y almacenamiento |
+| `Repository` | Consultas SQLAlchemy |
+| `Models` | Tablas (16) |
+| `Schema` | Contratos de entrada y salida |
+| `core` | Configuración, seguridad, excepciones y contexto de la petición |
+| `db` | Sesión, migraciones y semillas |
+
+## Sitio (`frontend/src`)
+
+| Carpeta | Responsabilidad |
+|---|---|
+| `pages` | 30 páginas Astro (públicas, de cuenta, Builder y panel `/admin`) |
+| `components` | Componentes de interfaz, incluidos los del Builder y el visor 3D |
+| `lib` | Cliente HTTP con renovación de tokens (`api.ts`), sesión, Builder, visor (three.js), asistente, Google y reCAPTCHA |
+| `layouts`, `styles` | Plantillas base y sistema de diseño (Tailwind 4) |

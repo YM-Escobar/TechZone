@@ -1,0 +1,7 @@
+# Configuración de gitleaks para el pipeline: reglas por defecto + excepciones justificadas.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Claves públicas de prueba de reCAPTCHA publicadas por Google (siempre aprueban; no son secretos)"
+regexes = ['''6LeIxAcTAAAAA[A-Za-z0-9_-]{27}''']
