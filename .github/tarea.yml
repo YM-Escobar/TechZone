@@ -1,0 +1,36 @@
+name: Historia de usuario
+description: Nueva funcionalidad
+labels: ["historia"]
+body:
+  - type: input
+    id: id
+    attributes:
+      label: ID de la historia
+      placeholder: HU-016
+  - type: textarea
+    id: historia
+    attributes:
+      label: Historia
+      placeholder: Como <rol>, quiero <acción>, para <beneficio>.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      placeholder: |
+        Dado ..., cuando ..., entonces ...
+    validations:
+      required: true
+  - type: dropdown
+    id: prioridad
+    attributes:
+      label: Prioridad (MoSCoW)
+      options: [Must, Should, Could, Won't]
+    validations:
+      required: true
+  - type: input
+    id: dependencias
+    attributes:
+      label: Dependencias
+      placeholder: HU-002, RF-010

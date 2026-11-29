@@ -1,0 +1,84 @@
+@startuml
+!include _estilo.iuml
+title Mapa del sitio – TechZone v2.0 (DIA-IA-01)
+left to right direction
+skinparam nodesep 8
+skinparam ranksep 40
+skinparam rectangle {
+  BackgroundColor<<pub>> #FFFFFF
+  BorderColor<<pub>> #6D28D9
+  BackgroundColor<<usr>> #EDE9FE
+  BorderColor<<usr>> #6D28D9
+  BackgroundColor<<adm>> #E5E7EB
+  BorderColor<<adm>> #374151
+  BackgroundColor<<pen>> #FFFBEB
+  BorderColor<<pen>> #B45309
+  BackgroundColor<<ext>> #F3F4F6
+  BorderStyle<<ext>> dashed
+}
+hide stereotype
+rectangle "TechZone\nUI-01 Inicio  /" <<pub>> as R
+rectangle "Cuenta" <<pub>> as C1
+rectangle "UI-02 Registro\n/registro" <<pub>> as U02
+rectangle "UI-03 Verificar correo" <<pub>> as U03
+rectangle "UI-04 Iniciar sesión\n/login" <<pub>> as U04
+rectangle "UI-05 Recuperar y\nrestablecer contraseña" <<pub>> as U05
+rectangle "Componentes" <<pub>> as C2
+rectangle "UI-07 Catálogo\n/productos" <<pub>> as U07
+rectangle "UI-08 Detalle\n/producto?id=" <<pub>> as U08
+rectangle "Tienda externa\n(purchase_url)" <<ext>> as EXT
+rectangle "Armar PC" <<usr>> as C3
+rectangle "UI-09 PC Builder\n/builder" <<usr>> as U09
+rectangle "UI-10 Recomendador" <<pen>> as U10
+rectangle "UI-11 Mis configuraciones\ny favoritos" <<pen>> as U11
+rectangle "Asesorías" <<usr>> as C4
+rectangle "UI-12 Mis asesorías" <<pen>> as U12
+rectangle "UI-13 Bandeja del asesor" <<pen>> as U13
+rectangle "Comunidad" <<usr>> as C5
+rectangle "UI-14 Foro" <<pen>> as U14
+rectangle "Mi cuenta" <<usr>> as C6
+rectangle "UI-06 Mi perfil\n/perfil" <<usr>> as U06
+rectangle "Administración" <<adm>> as C7
+rectangle "UI-15 Resumen\n/admin" <<adm>> as U15
+rectangle "UI-16 Usuarios" <<pen>> as U16
+rectangle "UI-17 Productos" <<pen>> as U17
+rectangle "UI-18 Reportes" <<pen>> as U18
+rectangle "UI-19 Auditoría" <<pen>> as U19
+rectangle "Sistema" <<pub>> as C8
+rectangle "UI-20 Estado del servicio" <<pub>> as U20
+rectangle "UI-21 Página 404" <<pub>> as U21
+R --> C1
+C1 --> U02
+C1 --> U03
+C1 --> U04
+C1 --> U05
+R --> C2
+C2 --> U07
+U07 --> U08
+U08 --> EXT
+R --> C3
+C3 --> U09
+C3 --> U10
+C3 --> U11
+R --> C4
+C4 --> U12
+C4 --> U13
+R --> C5
+C5 --> U14
+R --> C6
+C6 --> U06
+R --> C7
+C7 --> U15
+C7 --> U16
+C7 --> U17
+C7 --> U18
+C7 --> U19
+R --> C8
+C8 --> U20
+C8 --> U21
+legend right
+  Blanco: público · Lila: requiere sesión
+  Gris: solo administrador
+  Amarillo: planificada v2.0 (por construir)
+endlegend
+@enduml

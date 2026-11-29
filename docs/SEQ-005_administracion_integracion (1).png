@@ -1,0 +1,58 @@
+@startuml
+!include _estilo.iuml
+title ÉPICA 2 – Seguridad y cuenta (HU-004, HU-005, HU-006)\nTechZone v2.0 · SEQ-002
+autonumber "<b>00"
+actor "Usuario" as U
+actor "Administrador" as A
+participant "Frontend Astro\n(UI-05, UI-06, UI-19)" as UI
+participant "API FastAPI" as API
+participant "Servicios\n(CMP-AUTH / CMP-USR)" as SRV
+participant "AuditService\n(CMP-AUD)" as AUD
+database "PostgreSQL" as DB
+participant "Resend" as MAIL
+
+== HU-004 Recuperar contraseña ==
+U -> UI : Escribe su correo en /recuperar
+UI -> API : POST /auth/forgot-password
+API -> SRV : request_password_reset(correo)
+SRV -> DB : Buscar usuario activo
+opt El correo existe
+  SRV -> DB : Invalida tokens anteriores · INSERT token (30 min)
+  SRV ->> MAIL : Enlace /reset-password?token=…
+end
+API --> UI : 202 "Si el correo está registrado, recibirás un enlace"
+U -> UI : Abre el enlace y escribe la nueva contraseña
+UI -> API : POST /auth/reset-password {token, new_password}
+API -> SRV : reset_password()
+alt Token válido y vigente
+  SRV -> DB : Actualiza hash · invalida refresh tokens
+  SRV -> AUD : registrar("password_reset")
+  AUD -> DB : INSERT audit_logs
+  API --> UI : 200 "Contraseña actualizada"
+else Token vencido o usado
+  API --> UI : 400 "El enlace es inválido o ya expiró"
+end
+
+== HU-006 Cambiar contraseña ==
+U -> UI : Contraseña actual + nueva (en Mi perfil)
+UI -> API : PUT /users/me/password (Bearer)
+API -> SRV : change_password()
+alt Contraseña actual correcta y nueva distinta
+  SRV -> DB : Actualiza hash · cierra otras sesiones
+  SRV -> AUD : registrar("password_change")
+  API --> UI : 200 OK
+else Contraseña actual incorrecta
+  API --> UI : 400 "La contraseña actual es incorrecta"
+end
+
+== HU-005 Auditoría de acciones importantes ==
+A -> UI : Abre /admin/auditoria y filtra por fecha, usuario o acción
+UI -> API : GET /admin/audit?desde&hasta&accion (Bearer admin)
+API -> API : require_roles(ADMIN)
+alt Rol administrador
+  API -> DB : SELECT audit_logs paginado
+  API --> UI : 200 Page[AuditLogOut]
+else Otro rol
+  API --> UI : 403 Forbidden
+end
+@enduml

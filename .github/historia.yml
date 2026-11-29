@@ -1,0 +1,40 @@
+## Resumen
+
+<!-- Qué cambia y por qué, en 2 a 5 líneas. -->
+
+## Requisito relacionado
+
+<!-- RF, RNF o HU (p. ej. RF-010 / HU-010) y tarea de Jira si aplica. -->
+
+## Tipo de cambio
+
+- [ ] Funcionalidad
+- [ ] Corrección
+- [ ] Técnico (refactor, dependencias, infraestructura)
+- [ ] Documentación
+
+## Pruebas
+
+<!-- Comandos ejecutados y resultado. -->
+- [ ] `python -m pytest -q`
+- [ ] `pnpm check` y `pnpm build`
+
+## Capturas o video
+
+<!-- Obligatorio si cambia la interfaz (escritorio y móvil). -->
+
+## Riesgos y compatibilidad
+
+<!-- Pantallas o endpoints afectados. ¿Cambia algún contrato de la API? -->
+
+## Migraciones
+
+- [ ] No
+- [ ] Sí: nombre de la migración y si es reversible
+
+## Checklist
+
+- [ ] Pruebas nuevas o actualizadas
+- [ ] Sin secretos ni datos personales
+- [ ] `.env.example` actualizado si hay variables nuevas
+- [ ] README, `docs/` o CHANGELOG actualizados si aplica

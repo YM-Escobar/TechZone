@@ -1,0 +1,49 @@
+@startuml
+!include _estilo.iuml
+title ÉPICA 3 – Perfil y personalización (HU-007, HU-008, HU-009)\nTechZone v2.0 · SEQ-003
+autonumber "<b>00"
+actor "Usuario" as U
+actor "Asesor" as AS
+participant "Frontend Astro\n(UI-06, UI-11, UI-12, UI-13)" as UI
+participant "API FastAPI" as API
+participant "Servicios\n(CMP-USR / CMP-ASE / CMP-BLD)" as SRV
+database "PostgreSQL" as DB
+participant "Resend" as MAIL
+
+== HU-007 Editar perfil ==
+U -> UI : Edita nombre, bio, presupuesto, uso preferido\ny hardware actual; sube avatar
+UI -> API : PATCH /users/me · PUT /users/me/avatar
+API -> SRV : update(datos) · set_avatar(bytes)
+SRV -> SRV : Valida imagen por firma (JPG/PNG/WEBP/GIF ≤ 5 MB)
+SRV -> DB : UPDATE users
+API --> UI : 200 UserOut
+UI --> U : "Perfil actualizado"
+
+== HU-008 Formular asesoría personalizada ==
+U -> UI : Título, propósito (gaming, oficina…),\npresupuesto USD y preferencias
+UI -> API : POST /advisories (usuario verificado)
+API -> SRV : create()
+SRV -> DB : INSERT advisory_requests (pendiente)
+API --> UI : 201 AdvisoryOut
+AS -> UI : Abre la bandeja /asesor
+UI -> API : GET /advisories?status=pendiente · POST /advisories/{id}/assign
+API -> DB : advisor_id = asesor · estado en_progreso
+AS -> UI : Escribe notas y elige una configuración propia
+UI -> API : POST /advisories/{id}/respond
+API -> SRV : respond()
+SRV -> DB : estado completada · recommended_build_id
+SRV ->> MAIL : "Tu asesoría personalizada está lista"
+MAIL -->> U : Correo con enlace /asesorias/{id}
+
+== HU-009 Guardar configuraciones y favoritos ==
+U -> UI : "Guardar" en el Builder o en una recomendación
+UI -> API : POST /builds {nombre, items, is_public}
+API -> SRV : create() valida productos activos y elegibles
+SRV -> DB : INSERT builds + build_items
+API --> UI : 201 BuildOut (total_price)
+U -> UI : Marca un producto o configuración como favorito
+UI -> API : POST /favorites {product_id | build_id}
+API -> DB : INSERT favorites (único por usuario y elemento)
+UI -> API : GET /builds/me · GET /favorites
+API --> UI : Listas paginadas para UI-11
+@enduml

@@ -1,0 +1,84 @@
+@startuml
+!include _estilo.iuml
+title Vista de componentes de la API – TechZone v2.2 (DIA-003)
+skinparam component {
+  BackgroundColor #EDE9FE
+  BorderColor #6D28D9
+}
+package "Frontend Astro (CMP-UI)" {
+  [lib/api.ts\ncliente HTTP + refresh] as APIJS
+  [Páginas .astro\ny lib/builder] as PAGES
+}
+package "API FastAPI" {
+  package "api/endpoints (rutas)" {
+    [auth] as E1
+    [users] as E2
+    [products] as E3
+    [builds] as E4
+    [recommendations] as E5
+    [advisories] as E6
+    [community] as E7
+    [admin] as E8
+    [chatbot] as E9
+    [favorites] as E10
+    [public] as E11
+  }
+  [deps.py\nCurrentUser · AdminUser · StaffUser] as DEPS
+  package "Services (lógica de negocio)" {
+    [CMP-AUTH\nAuthService] as AUTH
+    [CMP-USR\nProfileService] as USR
+    [CMP-CAT\nProductService + elegibilidad] as CAT
+    [CMP-BLD\nBuildService + favoritos] as BLD
+    [CMP-COMP\nMotor de compatibilidad\n(5 procesadores, 18 reglas)] as COMP
+    [CMP-REC\nMotor de recomendación] as REC
+    [CMP-ASE\nAdvisoryService] as ASE
+    [CMP-FORO\nCommunityService] as FORO
+    [CMP-ADM\nAdminService] as ADM
+    [CMP-AUD\nAuditService] as AUD
+    [CMP-NOT\nmailer (Resend)] as NOT
+    [CMP-STO\nstorage (local / S3)] as STO
+    [CMP-CHAT\nAsistente de preguntas\nfrecuentes (sin IA)] as CHAT
+    [CMP-GOOG\nGoogleAuthService\n+ recaptcha] as GOOG
+  }
+  [CMP-DATA\nRepository + Models (SQLAlchemy)] as DATA
+}
+database "PostgreSQL" as DB
+PAGES --> APIJS
+APIJS --> E1
+APIJS --> E4
+APIJS --> E8
+E1 --> AUTH
+E2 --> USR
+E3 --> CAT
+E4 --> BLD
+E5 --> REC
+E6 --> ASE
+E7 --> FORO
+E8 --> ADM
+E9 --> CHAT
+E10 --> BLD
+E1 --> GOOG
+GOOG --> AUTH
+CHAT --> CAT
+CHAT --> DATA
+E1 ..> DEPS
+E8 ..> DEPS
+BLD --> COMP
+REC --> COMP
+REC --> CAT
+AUTH --> NOT
+ASE --> NOT
+USR --> STO
+CAT --> STO
+ADM --> AUD
+AUTH --> AUD
+AUTH --> DATA
+USR --> DATA
+CAT --> DATA
+BLD --> DATA
+ASE --> DATA
+FORO --> DATA
+ADM --> DATA
+AUD --> DATA
+DATA --> DB
+@enduml
