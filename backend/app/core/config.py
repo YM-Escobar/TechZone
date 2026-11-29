@@ -84,7 +84,7 @@ class Settings(BaseSettings):
 
     # RESEND: si no se configura RESEND_API_KEY, los correos solo se escriben en el log
     RESEND_API_KEY: str = ""
-    RESEND_FROM_EMAIL: str = "TechZone <no-reply@techzonegroup.com>"
+    RESEND_FROM_EMAIL: str = "TechZone <no-reply@techzonecol.co>"
     # Logo PNG de los correos (URL absoluta). Si se deja vacío se usa FRONTEND_URL/brand/logo-email.png
     EMAIL_LOGO_URL: str = ""
 

@@ -61,3 +61,63 @@
     </div>
   </div>
 </section>
+
+<style is:global>
+  .builder-catalog-card {
+    min-width: 255px;
+    min-height: 250px;
+    perspective: 900px;
+  }
+
+  .builder-catalog-card__inner {
+    position: relative;
+    min-height: 250px;
+    transform-style: preserve-3d;
+    transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .builder-catalog-card.is-flipped .builder-catalog-card__inner {
+    transform: rotateY(180deg);
+  }
+
+  .builder-catalog-card__face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .builder-catalog-card__front {
+    border-radius: 6px;
+  }
+
+  .builder-catalog-card__front img {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .builder-catalog-card__details {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    z-index: 1;
+    min-height: 30px;
+    padding: 0 4px;
+  }
+
+  .builder-catalog-card__back {
+    display: flex;
+    transform: rotateY(180deg);
+    overflow: hidden;
+    border: 1px solid var(--color-ink-800);
+    border-radius: 6px;
+    background: var(--color-ink-900);
+    padding: 10px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .builder-catalog-card__inner {
+      transition-duration: 0.01ms;
+    }
+  }
+</style>

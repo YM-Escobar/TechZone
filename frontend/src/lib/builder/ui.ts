@@ -171,6 +171,24 @@ export function initializeBuilder(root: HTMLElement): BuilderController | null {
   productsResults.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    const detailsButton = target.closest<HTMLButtonElement>('[data-show-details], [data-hide-details]');
+    if (detailsButton) {
+      const card = detailsButton.closest<HTMLElement>('.builder-catalog-card');
+      const front = card?.querySelector<HTMLElement>('[data-card-face="front"]');
+      const back = card?.querySelector<HTMLElement>('[data-card-face="back"]');
+      if (!card || !front || !back) return;
+
+      const flipped = card.classList.toggle('is-flipped');
+      front.setAttribute('aria-hidden', String(flipped));
+      back.setAttribute('aria-hidden', String(!flipped));
+      front.inert = flipped;
+      back.inert = !flipped;
+      (flipped
+        ? back.querySelector<HTMLButtonElement>('[data-hide-details]')
+        : front.querySelector<HTMLButtonElement>('[data-show-details]'))?.focus();
+      return;
+    }
+
     const button = target.closest<HTMLButtonElement>('[data-add-product]');
     if (!button || button.disabled) return;
 
