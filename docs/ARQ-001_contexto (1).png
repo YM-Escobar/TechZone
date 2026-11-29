@@ -1,0 +1,44 @@
+@startuml
+!include _estilo.iuml
+title FLU-003 – Armar una configuración en el PC Builder (UI-09)
+skinparam activity {
+  BackgroundColor #EDE9FE
+  BorderColor #6D28D9
+  DiamondBackgroundColor #FCE7F3
+  DiamondBorderColor #BE185D
+}
+|Usuario|
+start
+:Pulsa «Armar PC» o abre /builder;
+|Sistema|
+if (¿Sesión activa?) then (no)
+  :Redirige a UI-04 con ?next=/builder;
+  |Usuario|
+  :Inicia sesión;
+  |Sistema|
+else (sí)
+endif
+:Carga categorías y productos elegibles\n(GET /api/products?is_builder_eligible=true);
+|Usuario|
+repeat
+  :Elige una categoría en la barra lateral;
+  :Filtra o busca y selecciona un producto;
+  |Sistema|
+  :Evalúa la selección\n(POST /api/builds/compatibility);
+  :Muestra estado global y reglas\n(compatible · warning · incompatible · revisión);
+  |Usuario|
+repeat while (¿Agregar o cambiar piezas?) is (sí)
+-> no;
+if (¿Estado incompatible?) then (sí)
+  :Lee la explicación de la regla\ny cambia la pieza indicada;
+  note right: Mensaje junto a la pieza\n(no solo color)
+  stop
+else (no)
+  :Escribe un nombre y pulsa «Guardar»;
+  |Sistema|
+  :Guarda la configuración (POST /api/builds)\ny la muestra en UI-11;
+  |Usuario|
+  :Abre «Comprar» en cada pieza\n(enlace a la tienda externa);
+  stop
+endif
+@enduml

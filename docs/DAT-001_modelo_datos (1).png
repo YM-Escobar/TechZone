@@ -1,0 +1,266 @@
+# Diccionario de datos
+
+Generado a partir de los modelos SQLAlchemy de `backend/app/Models` (versión 2.2.0).
+El esquema se crea y evoluciona con las migraciones de `backend/alembic/versions`.
+
+Total: 16 tablas. Diagrama: [DAT-001_modelo_datos.png](DAT-001_modelo_datos.png).
+
+## advisory_requests
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `user_id` | integer | No |  | users.id |
+| `advisor_id` | integer | Sí |  | users.id |
+| `title` | varchar(150) | No |  |  |
+| `purpose` | varchar(30) | No |  |  |
+| `budget` | numeric(10, 2) | No |  |  |
+| `preferences` | text | Sí |  |  |
+| `status` | varchar(30) | No |  |  |
+| `advisor_notes` | text | Sí |  |  |
+| `recommended_build_id` | integer | Sí |  | builds.id |
+| `attached_build_id` | integer | Sí |  | builds.id |
+| `created_at` | datetime | No |  |  |
+| `updated_at` | datetime | No |  |  |
+| `completed_at` | datetime | Sí |  |  |
+
+- Índice `ix_advisory_requests_advisor_id`: advisor_id
+- Índice `ix_advisory_requests_status`: status
+- Índice `ix_advisory_requests_user_id`: user_id
+
+## audit_logs
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `actor_id` | integer | Sí |  | users.id |
+| `action` | varchar(50) | No |  |  |
+| `entity` | varchar(50) | Sí |  |  |
+| `entity_id` | integer | Sí |  |  |
+| `ip` | varchar(64) | Sí |  |  |
+| `details` | json | No |  |  |
+| `created_at` | datetime | No |  |  |
+
+- Índice `ix_audit_logs_action`: action
+- Índice `ix_audit_logs_actor_created`: actor_id, created_at
+- Índice `ix_audit_logs_created_at`: created_at
+
+## auth_tokens
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `user_id` | integer | No |  | users.id |
+| `purpose` | varchar(30) | No |  |  |
+| `token_hash` | varchar(64) | No | UQ |  |
+| `expires_at` | datetime | No |  |  |
+| `used_at` | datetime | Sí |  |  |
+| `created_at` | datetime | No |  |  |
+
+- Índice `ix_auth_tokens_purpose`: purpose
+- Índice `ix_auth_tokens_user_id`: user_id
+- Índice `ix_auth_tokens_token_hash`: token_hash (único)
+
+## build_items
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `build_id` | integer | No |  | builds.id |
+| `product_id` | integer | No |  | products.id |
+| `quantity` | integer | No |  |  |
+
+- Índice `ix_build_items_build_id`: build_id
+- Índice `ix_build_items_product_id`: product_id
+- Única compuesta: build_id, product_id
+
+## builds
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `user_id` | integer | No |  | users.id |
+| `name` | varchar(120) | No |  |  |
+| `description` | text | Sí |  |  |
+| `is_public` | boolean | No |  |  |
+| `created_at` | datetime | No |  |  |
+| `updated_at` | datetime | No |  |  |
+
+- Índice `ix_builds_is_public`: is_public
+- Índice `ix_builds_user_id`: user_id
+
+## chat_unanswered
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `text` | varchar(300) | No |  |  |
+| `score` | float | No |  |  |
+| `created_at` | datetime | No |  |  |
+
+- Índice `ix_chat_unanswered_created_at`: created_at
+
+## comments
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `post_id` | integer | No |  | posts.id |
+| `author_id` | integer | No |  | users.id |
+| `content` | text | No |  |  |
+| `created_at` | datetime | No |  |  |
+| `updated_at` | datetime | No |  |  |
+
+- Índice `ix_comments_post_id`: post_id
+- Índice `ix_comments_author_id`: author_id
+
+## faq_entries
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `category` | varchar(60) | No |  |  |
+| `question` | varchar(255) | No | UQ |  |
+| `variants` | json | No |  |  |
+| `keywords` | json | No |  |  |
+| `answer` | text | No |  |  |
+| `actions` | json | No |  |  |
+| `is_active` | boolean | No |  |  |
+| `order` | integer | No |  |  |
+| `created_at` | datetime | No |  |  |
+| `updated_at` | datetime | No |  |  |
+
+- Índice `ix_faq_entries_category`: category
+
+## favorites
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `user_id` | integer | No |  | users.id |
+| `product_id` | integer | Sí |  | products.id |
+| `build_id` | integer | Sí |  | builds.id |
+| `created_at` | datetime | No |  |  |
+
+- Índice `ix_favorites_user_id`: user_id
+- Única compuesta: user_id, build_id
+- Única compuesta: user_id, product_id
+
+## login_attempts
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `identifier` | varchar(255) | No |  |  |
+| `ip` | varchar(64) | No |  |  |
+| `success` | boolean | No |  |  |
+| `created_at` | datetime | No |  |  |
+
+- Índice `ix_login_attempts_identifier_created`: identifier, created_at
+- Índice `ix_login_attempts_ip_created`: ip, created_at
+
+## post_likes
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `post_id` | integer | No | PK | posts.id |
+| `user_id` | integer | No | PK | users.id |
+| `created_at` | datetime | No |  |  |
+
+## posts
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `author_id` | integer | No |  | users.id |
+| `title` | varchar(200) | No |  |  |
+| `content` | text | No |  |  |
+| `build_id` | integer | Sí |  | builds.id |
+| `created_at` | datetime | No |  |  |
+| `updated_at` | datetime | No |  |  |
+
+- Índice `ix_posts_created_at`: created_at
+- Índice `ix_posts_author_id`: author_id
+
+## products
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `name` | varchar(150) | No |  |  |
+| `brand` | varchar(80) | No |  |  |
+| `category` | varchar(30) | No |  |  |
+| `description` | text | Sí |  |  |
+| `price` | numeric(10, 2) | No |  |  |
+| `stock` | integer | No |  |  |
+| `image_url` | varchar(500) | Sí |  |  |
+| `purchase_url` | varchar(500) | Sí |  |  |
+| `specs` | json | No |  |  |
+| `is_active` | boolean | No |  |  |
+| `created_at` | datetime | No |  |  |
+| `updated_at` | datetime | No |  |  |
+| `is_builder_eligible` | boolean | No |  |  |
+
+- Índice `ix_products_name`: name
+- Índice `ix_products_brand`: brand
+- Índice `ix_products_category`: category
+
+## rate_limits
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `key` | varchar(120) | No |  |  |
+| `window_start` | integer | No |  |  |
+| `count` | integer | No |  |  |
+
+- Índice `ix_rate_limits_key`: key
+- Índice `ix_rate_limits_window_start`: window_start
+- Única compuesta: key, window_start
+
+## reports
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `reporter_id` | integer | No |  | users.id |
+| `post_id` | integer | Sí |  | posts.id |
+| `comment_id` | integer | Sí |  | comments.id |
+| `reason` | text | No |  |  |
+| `status` | varchar(30) | No |  |  |
+| `resolved_by_id` | integer | Sí |  | users.id |
+| `resolved_at` | datetime | Sí |  |  |
+| `created_at` | datetime | No |  |  |
+
+- Índice `ix_reports_status`: status
+- Índice `ix_reports_reporter_id`: reporter_id
+- Índice `ix_reports_comment_id`: comment_id
+- Índice `ix_reports_post_id`: post_id
+
+## users
+
+| Columna | Tipo | Nulo | Clave | Referencia |
+|---|---|---|---|---|
+| `id` | integer | No | PK |  |
+| `email` | varchar(255) | No | UQ |  |
+| `username` | varchar(50) | No | UQ |  |
+| `full_name` | varchar(120) | Sí |  |  |
+| `hashed_password` | varchar(255) | No |  |  |
+| `role` | varchar(30) | No |  |  |
+| `is_active` | boolean | No |  |  |
+| `is_verified` | boolean | No |  |  |
+| `bio` | text | Sí |  |  |
+| `avatar_url` | varchar(500) | Sí |  |  |
+| `terms_accepted_at` | datetime | Sí |  |  |
+| `terms_version` | varchar(20) | Sí |  |  |
+| `google_sub` | varchar(255) | Sí | UQ |  |
+| `budget_usd` | numeric(10, 2) | Sí |  |  |
+| `preferred_use` | varchar(30) | Sí |  |  |
+| `current_hardware` | json | Sí |  |  |
+| `auth_provider` | varchar(30) | No |  |  |
+| `created_at` | datetime | No |  |  |
+| `updated_at` | datetime | No |  |  |
+
+- Índice `ix_users_role`: role
+- Índice `ix_users_email`: email (único)
+- Índice `ix_users_username`: username (único)

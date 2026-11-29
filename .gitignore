@@ -35,3 +35,9 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# Reportes de pruebas (CI y local)
+backend/coverage.xml
+backend/junit.xml
+frontend/test-results/
+frontend/playwright-report/

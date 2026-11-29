@@ -1,0 +1,62 @@
+@startuml
+!include _estilo.iuml
+left to right direction
+title Diagrama general de casos de uso – TechZone v2.0 (DIAG-UML-01)
+actor "Visitante\n(ACT-01)" as V
+actor "Usuario registrado\n(ACT-02)" as U
+actor "Asesor\n(ACT-03)" as AS
+actor "Administrador\n(ACT-04)" as A
+actor "Servicio de correo\nResend (ACT-05)" as M <<sistema>>
+actor "Tiendas externas\n(ACT-06)" as T <<sistema>>
+U -|> V
+AS -|> U
+A -|> U
+rectangle "TechZone" {
+  package "EP-001 Gestión de autenticación" {
+    usecase "CU-001 Registrarse y\nverificar correo" as CU1
+    usecase "CU-002 Iniciar sesión" as CU2
+    usecase "CU-003 Cerrar sesión" as CU3
+  }
+  package "EP-002 Seguridad y cuenta" {
+    usecase "CU-004 Recuperar\ncontraseña" as CU4
+    usecase "CU-005 Cambiar\ncontraseña" as CU5
+    usecase "CU-015 Registrar y\nconsultar auditoría" as CU15
+  }
+  package "EP-003 Perfil y personalización" {
+    usecase "CU-006 Gestionar perfil" as CU6
+    usecase "CU-007 Solicitar y atender\nasesoría personalizada" as CU7
+    usecase "CU-010 Guardar configuraciones\ny favoritos" as CU10
+  }
+  package "EP-004 Comunicación y asesoramiento" {
+    usecase "CU-008 Armar configuración y\nvalidar compatibilidad" as CU8
+    usecase "CU-009 Generar recomendación\nautomática" as CU9
+    usecase "CU-011 Participar en el foro" as CU11
+  }
+  package "EP-005 Administración e integración externa" {
+    usecase "CU-012 Consultar catálogo\ny tienda externa" as CU12
+    usecase "CU-013 Administrar\nla plataforma" as CU13
+    usecase "CU-014 Gestionar usuarios" as CU14
+  }
+}
+V --> CU1
+V --> CU2
+V --> CU12
+U --> CU3
+U --> CU5
+U --> CU6
+U --> CU7
+U --> CU8
+U --> CU9
+U --> CU10
+U --> CU11
+AS --> CU7
+A --> CU13
+A --> CU14
+A --> CU15
+note "CU-013 y CU-014 incluyen CU-015:\ntoda acción administrativa\nqueda auditada (RN-012).\nCU-010 extiende CU-008 y CU-009\n(guardar el resultado).\nCU-004 extiende CU-002\n(olvidó la contraseña)." as N1
+CU9 .> CU8 : <<include>>\nvalida cada candidata
+CU1 --> M
+CU4 --> M
+CU7 --> M
+CU12 --> T
+@enduml

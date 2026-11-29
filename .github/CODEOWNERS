@@ -1,0 +1,27 @@
+name: Tarea técnica
+description: Refactor, infraestructura, deuda técnica o cambio de alcance
+labels: ["tarea"]
+body:
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options: [Tarea técnica, Incidente, Solicitud de cambio]
+    validations:
+      required: true
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Motivo e impacto
+    validations:
+      required: true
+  - type: textarea
+    id: alcance
+    attributes:
+      label: Alcance y riesgos
+  - type: textarea
+    id: aceptacion
+    attributes:
+      label: Criterio de aceptación
+    validations:
+      required: true

@@ -1,0 +1,57 @@
+@startuml
+!include _estilo.iuml
+title ÉPICA 4 – Comunicación y asesoramiento (HU-010, HU-011, HU-012)\nTechZone v2.0 · SEQ-004
+autonumber "<b>00"
+actor "Usuario" as U
+participant "Frontend Astro\n(UI-09, UI-10, UI-14)" as UI
+participant "API FastAPI" as API
+participant "Motor de recomendación\n(CMP-REC)" as REC
+participant "Motor de compatibilidad\n(CMP-COMP, 18 reglas)" as COMP
+database "PostgreSQL" as DB
+participant "Resend" as MAIL
+
+== HU-010 Configurador con validación de compatibilidad ==
+U -> UI : Agrega piezas por categoría en /builder
+UI -> API : GET /products?category&is_builder_eligible=true
+API --> UI : Productos elegibles
+UI -> API : POST /builds/compatibility {items}
+API -> API : Valida activos, elegibles y unidad única\n(CPU, placa, fuente, refrigeración)
+API -> COMP : evaluate(componentes)
+COMP --> API : Estado global + reglas (compatible / warning /\nincompatible / review_required)
+API --> UI : 200 BuildCompatibilityResultOut
+UI --> U : Porcentaje, resumen y mensaje por regla
+
+== HU-010 Recomendación automática ==
+U -> UI : Uso principal + presupuesto USD en /recomendador
+UI -> API : POST /recommendations {uso, presupuesto, marcas?}
+alt Presupuesto ≥ USD 300 (RN-008)
+  API -> REC : recommend()
+  REC -> DB : Productos activos y elegibles por categoría
+  loop Combinaciones candidatas (socket, memoria, potencia × 1,2)
+    REC -> COMP : evaluate(candidata)
+    COMP --> REC : Diagnóstico
+  end
+  REC --> API : Hasta 3 configuraciones ordenadas por ajuste al presupuesto
+  API --> UI : 200 [RecommendationOut]
+  UI --> U : Tarjetas con total, diagnóstico y "Abrir en el Builder"
+else Presupuesto insuficiente
+  API --> UI : 422 "El presupuesto mínimo es USD 300"
+end
+
+== HU-011 Notificaciones por correo ==
+API ->> MAIL : send_email() en BackgroundTasks\n(verificación, recuperación, asesoría lista)
+alt Resend responde
+  MAIL -->> U : Correo entregado
+else Error o sin RESEND_API_KEY
+  API -> API : Registra el error en el log; la operación no se revierte
+end
+
+== HU-012 Foro de asesoramiento ==
+U -> UI : Crea publicación (opcional: adjunta configuración pública)
+UI -> API : POST /posts
+API -> DB : INSERT posts
+U -> UI : Comenta, da me gusta o reporta
+UI -> API : POST /posts/{id}/comments · /like · /report
+API -> DB : INSERT comments / post_likes / reports
+API --> UI : Publicación con contadores
+@enduml

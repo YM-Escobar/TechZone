@@ -1,0 +1,37 @@
+@startuml
+!include _estilo.iuml
+title Diagrama de despliegue – TechZone v2.2 (DIA-005)
+skinparam node {
+  BackgroundColor #F9FAFB
+  BorderColor #6B7280
+}
+actor "Navegador" as N
+node "Desarrollo local (DEP-DEV)" {
+  node "Docker Compose" {
+    node "backend\npython:3.13-slim\nuvicorn :8000" as BE
+    node "frontend\nnode:22-alpine\nastro dev :4321" as FED
+    folder "volumen uploads" as VOL
+  }
+}
+cloud "Spaceship\nDNS techzonecol.co" as DNS
+node "Vercel (DEP-PROD)" {
+  node "Sitio estático Astro\nwww.techzonecol.co" as FEP
+  node "Función Python FastAPI\napi.techzonecol.co" as BEP
+}
+cloud "Neon\nPostgreSQL administrado" as NEON
+cloud "Supabase Storage\nbucket público de avatares\ne imágenes subidas" as SUPA
+cloud "Resend\nremitente @techzonecol.co\n(SPF, DKIM, DMARC)" as RS
+cloud "Google\nIdentity Services y reCAPTCHA" as G
+N --> FED : http://localhost:4321
+FED --> BE : http://localhost:8000/api
+BE --> VOL
+N --> DNS : resolución
+N --> FEP : HTTPS
+N --> BEP : HTTPS /api (CORS)
+N --> G : botón de Google y reCAPTCHA
+BEP --> NEON : TLS
+BEP --> SUPA : API S3
+BEP --> RS : HTTPS
+BEP --> G : verificación de token y reCAPTCHA
+BE --> NEON : TLS
+@enduml

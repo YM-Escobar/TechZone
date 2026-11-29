@@ -1,0 +1,12 @@
+# ADR-007: Asistente de preguntas frecuentes sin IA
+
+- **Estado:** Aceptado (2026-11-23)
+- **Contexto:** se requiere un asistente que resuelva dudas de la página. Un modelo de IA tendría costo, respuestas no
+  verificables y dependencia externa.
+- **Opciones:** 1) modelo de lenguaje externo; 2) widget de terceros; 3) motor propio por palabras clave, variantes y
+  similitud, con base de conocimiento en la base de datos.
+- **Decisión:** opción 3. Tabla `faq_entries` administrable desde el panel, intenciones para precio y stock,
+  compatibilidad rápida, navegación y temas legales; las preguntas sin respuesta se guardan en `chat_unanswered`.
+- **Consecuencias:** respuestas exactas y sin costo; la calidad depende de mantener la base de preguntas
+  (semilla: `python -m app.db.seed_faq`).
+- **Trazabilidad:** `/api/chatbot`, `backend/tests/test_chatbot.py`.
