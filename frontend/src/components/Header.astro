@@ -63,6 +63,11 @@ const path = Astro.url.pathname;
   import { onUserChange, logout } from '../lib/session';
   import { mediaUrl } from '../lib/api';
   import { escapeHtml } from '../lib/format';
+  import { avatarImage, enableAvatarFallback } from '../lib/avatar';
+
+  // Si la foto no carga (p. ej. se subió en otro equipo con almacenamiento local) se ven las iniciales
+  enableAvatarFallback();
+  const INITIALS = 'flex size-7 items-center justify-center rounded-sm bg-violet-950 font-mono text-xs text-violet-300';
 
   const toggle = document.getElementById('menu-toggle')!;
   const menu = document.getElementById('mobile-menu')!;
@@ -89,8 +94,8 @@ const path = Astro.url.pathname;
       <div class="relative">
         <button id="user-btn" class="flex items-center gap-2 rounded-sm py-1 pl-1 pr-2 hover:bg-ink-850" aria-haspopup="menu" aria-expanded="false">
           ${avatar
-            ? `<img src="${escapeHtml(avatar)}" alt="" class="size-7 rounded-sm object-cover" />`
-            : `<span class="flex size-7 items-center justify-center rounded-sm bg-violet-950 font-mono text-xs text-violet-300">${initial}</span>`}
+            ? avatarImage(avatar, user.username.charAt(0).toUpperCase(), 'size-7 rounded-sm object-cover', INITIALS)
+            : `<span class="${INITIALS}">${initial}</span>`}
           <span class="hidden max-w-32 truncate text-sm text-ink-200 sm:inline">${escapeHtml(user.username)}</span>
         </button>
         <div id="user-menu" role="menu" class="panel absolute right-0 mt-1 hidden w-48 py-1 shadow-xl shadow-black/40">

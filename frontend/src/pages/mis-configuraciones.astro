@@ -52,7 +52,7 @@ import Base from '../layouts/Base.astro';
   import { requireUser } from '../lib/session';
   import { date, escapeHtml, price, productCard } from '../lib/format';
   import { confirmDialog, promptDialog } from '../lib/dialog';
-  import { buildCard, buildCompatibility, buildItemsList, compatibilityBadge } from '../lib/builds-ui';
+  import { buildCard, buildCompatibility, buildDetails, buildItemsList, compatibilityBadge, enableFlipCards, flipCard, flipToggle } from '../lib/builds-ui';
   import { emptyState, errorState, pager, skeletonList, toast } from '../lib/ui';
   import { enableFavorites, heartButton, paintFavorites } from '../lib/favorites';
 
@@ -97,8 +97,9 @@ import Base from '../layouts/Base.astro';
       pagerNav.innerHTML = pager(page.total, skip, LIMIT);
       for (const build of page.items) {
         buildCompatibility(build).then((result) => {
-          const slot = list.querySelector(`[data-compat="${build.id}"]`);
-          if (slot) slot.innerHTML = compatibilityBadge(result);
+          list.querySelectorAll(`[data-compat="${build.id}"], [data-compat-back="${build.id}"]`).forEach((slot) => {
+            slot.innerHTML = compatibilityBadge(result);
+          });
         });
       }
     } catch (error) {
@@ -108,8 +109,7 @@ import Base from '../layouts/Base.astro';
   }
 
   function row(build: Build): string {
-    return `
-      <article class="panel p-5" data-build="${build.id}">
+    const front = `
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="min-w-0">
             <p class="label">#${build.id} · ${date(build.updated_at)} · ${build.is_public ? '<span class="text-ok">Pública</span>' : 'Privada'}</p>
@@ -121,16 +121,31 @@ import Base from '../layouts/Base.astro';
             ${heartButton('build', build.id, build.name)}
           </div>
         </div>
-        <details class="mt-3"><summary class="cursor-pointer text-sm text-violet-300">Ver piezas</summary><div class="mt-2">${buildItemsList(build)}</div></details>
-        <div class="mt-4 flex flex-wrap gap-2 border-t border-ink-800 pt-4">
+        <div class="mt-3 flex flex-wrap items-start justify-between gap-x-4">
+          <details class="min-w-0 flex-1"><summary class="cursor-pointer text-sm text-violet-300">Ver piezas</summary><div class="mt-2">${buildItemsList(build)}</div></details>
+          ${flipToggle(`build-${build.id}`)}
+        </div>
+        <div class="min-h-4 flex-1" aria-hidden="true"></div>
+        <div class="flex flex-wrap gap-2 border-t border-ink-800 pt-4">
           <a href="/builder?build=${build.id}" class="btn-primary min-h-0 px-3 py-2 text-xs">Abrir</a>
           <button type="button" data-action="rename" class="btn-ghost min-h-0 px-3 py-2 text-xs">Renombrar</button>
           <button type="button" data-action="clone" class="btn-ghost min-h-0 px-3 py-2 text-xs">Clonar</button>
           <button type="button" data-action="visibility" data-public="${build.is_public}" class="btn-ghost min-h-0 px-3 py-2 text-xs">${build.is_public ? 'Hacer privada' : 'Hacer pública'}</button>
           ${build.is_public ? `<a href="/build/${build.id}" class="btn-ghost min-h-0 px-3 py-2 text-xs">Enlace público ↗</a>` : ''}
           <button type="button" data-action="delete" class="btn-danger ml-auto min-h-0 px-3 py-2 text-xs">Eliminar</button>
-        </div>
-      </article>`;
+        </div>`;
+    const back = `
+      <p class="label">#${build.id} · Detalles</p>
+      <h2 class="mt-1 mb-2 truncate text-lg font-semibold">${escapeHtml(build.name)}</h2>
+      ${buildDetails(build)}`;
+    return flipCard({
+      id: `build-${build.id}`,
+      front,
+      back,
+      faceClasses: 'panel p-5',
+      containerClasses: 'scroll-mt-24 rounded-md transition-shadow duration-700',
+      attributes: `data-build="${build.id}"`,
+    });
   }
 
   list.addEventListener('click', async (event) => {
@@ -195,10 +210,24 @@ import Base from '../layouts/Base.astro';
     }
   }
 
+  enableFlipCards(list);
+
   requireUser().then(async () => {
     enableFavorites();
     await loadBuilds();
     void paintFavorites();
     if (location.hash === '#favoritos') select(tabs[1]);
+    highlightBuild();
   });
+
+  // Viene de «Guardar» en el Builder (#build-ID): se lleva la build a la vista y se resalta un momento
+  function highlightBuild() {
+    const match = /^#build-(\d+)$/.exec(location.hash);
+    const card = match ? document.getElementById(`build-${match[1]}`) : null;
+    if (!card) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    card.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    card.classList.add('ring-2', 'ring-violet-400', 'shadow-[0_0_32px_rgba(139,92,246,0.35)]');
+    window.setTimeout(() => card.classList.remove('ring-2', 'ring-violet-400', 'shadow-[0_0_32px_rgba(139,92,246,0.35)]'), 2600);
+  }
 </script>

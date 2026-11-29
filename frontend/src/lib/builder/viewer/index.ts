@@ -23,7 +23,31 @@ function defaultHud(): ViewerHud {
     status: document.getElementById('viewer-status'),
     explodeButton: document.getElementById('viewer-explode') as HTMLButtonElement | null,
     resetButton: document.getElementById('viewer-reset') as HTMLButtonElement | null,
+    interactButton: document.getElementById('viewer-interact') as HTMLButtonElement | null,
+    legend: document.getElementById('viewer-legend'),
     srCount: document.getElementById('builder-viewer-count'),
+  };
+}
+
+/** Pantalla completa: el código se carga al primer clic para no pesar en la carga inicial. */
+function lazyFullscreen(section: HTMLElement): () => void {
+  const button = document.getElementById('viewer-fullscreen') as HTMLButtonElement | null;
+  if (!button) return () => {};
+  let off: (() => void) | null = null;
+  let disposed = false;
+  const onFirstClick = async () => {
+    button.removeEventListener('click', onFirstClick);
+    const { setupFullscreen } = await import('./fullscreen');
+    if (disposed) return;
+    const control = setupFullscreen(section, button);
+    off = control.off;
+    void control.toggle();
+  };
+  button.addEventListener('click', onFirstClick);
+  return () => {
+    disposed = true;
+    button.removeEventListener('click', onFirstClick);
+    off?.();
   };
 }
 
@@ -32,6 +56,7 @@ export function mountViewer(slot: HTMLElement, controller: BuilderController, hu
   let fallbackOff: (() => void) | null = null;
   let disposed = false;
   const section = slot.closest<HTMLElement>('.builder-viewer');
+  const fullscreenOff = section ? lazyFullscreen(section) : () => {};
 
   const useFallback = async (reason: string) => {
     instance?.dispose();
@@ -74,6 +99,7 @@ export function mountViewer(slot: HTMLElement, controller: BuilderController, hu
     unmount() {
       disposed = true;
       observer.disconnect();
+      fullscreenOff();
       instance?.dispose();
       fallbackOff?.();
     },

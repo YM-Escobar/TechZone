@@ -21,3 +21,16 @@ export function saveBuilder(data: BuildCreateInput): Promise<SavedBuild> {
     json: data,
   });
 }
+
+/** Reemplaza nombre y piezas de una build propia ya guardada. */
+export function updateBuilder(id: number, data: Partial<BuildCreateInput>): Promise<SavedBuild> {
+  return api<SavedBuild>(`/builds/${id}`, {
+    method: 'PATCH',
+    json: data,
+  });
+}
+
+/** Enlace público de solo lectura de una build. */
+export function publicBuildUrl(id: number): string {
+  return `${location.origin}/build/${id}`;
+}

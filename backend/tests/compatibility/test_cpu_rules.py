@@ -144,34 +144,55 @@ def test_cpu_cooling_thermal_capacity_equal(
     assert result.status == "compatible"
 
 
-@pytest.mark.parametrize(
-    ("cpu_tdp", "cooling_tdp"),
-    [
-        (None, 150),
-        (120, None),
-        (0, 150),
-        (120, 0),
-        (-1, 150),
-        (120, -1),
-        (120.5, 150),
-        (120, 150.5),
-        (True, 150),
-        (120, True),
-    ],
-)
-def test_cpu_cooling_thermal_capacity_invalid_data(
+@pytest.mark.parametrize("cpu_tdp", [None, 0, -1, 120.5, True])
+def test_cpu_cooling_thermal_capacity_invalid_cpu_tdp(
     cpu_specs,
     cooling_specs,
     cpu_tdp,
+):
+    """Sin un TDP válido del procesador la regla queda indeterminate y lo explica."""
+    cpu_specs["tdp_w"] = cpu_tdp
+
+    result = check_cpu_cooling_thermal_capacity(
+        cpu_specs,
+        cooling_specs,
+        cpu_name="AMD Ryzen 9 7950X",
+        cooling_name="Noctua NH-D15",
+    )
+
+    assert result.status == "indeterminate"
+    assert "Noctua NH-D15" in result.message
+    assert "AMD Ryzen 9 7950X" in result.message
+    assert "falta el TDP del procesador" in result.message
+    assert "no significa que sean incompatibles" in result.message
+
+
+@pytest.mark.parametrize("cooling_tdp", [None, 0, -1, 150.5, True])
+def test_cpu_cooling_thermal_capacity_unpublished_rating(
+    cpu_specs,
+    cooling_specs,
     cooling_tdp,
 ):
-    """Los valores térmicos ausentes o inválidos producen indeterminate."""
-    cpu_specs["tdp_w"] = cpu_tdp
+    """Si el fabricante no publica la capacidad térmica, la regla avisa con las piezas nombradas."""
     cooling_specs["tdp_rating_w"] = cooling_tdp
 
     result = check_cpu_cooling_thermal_capacity(
         cpu_specs,
         cooling_specs,
+        cpu_name="AMD Ryzen 9 7950X",
+        cooling_name="Noctua NH-D15",
     )
 
-    assert result.status == "indeterminate"
+    assert result.status == "warning"
+    assert "la refrigeración Noctua NH-D15 alcanza para AMD Ryzen 9 7950X (120 W de TDP)" in result.message
+    assert "el fabricante no publica su capacidad térmica" in result.message
+    assert "no significa que sean incompatibles" in result.message
+
+
+def test_cpu_cooling_thermal_capacity_without_names(cpu_specs, cooling_specs):
+    """Sin nombres la regla usa términos genéricos."""
+    cooling_specs["tdp_rating_w"] = None
+
+    result = check_cpu_cooling_thermal_capacity(cpu_specs, cooling_specs)
+
+    assert "la refrigeración alcanza para el procesador" in result.message

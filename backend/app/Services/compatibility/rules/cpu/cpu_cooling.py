@@ -75,9 +75,15 @@ def check_cpu_cooling_socket(
     )
 
 
+def _is_positive_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
 def check_cpu_cooling_thermal_capacity(
     cpu_specs: dict[str, Any],
     cooling_specs: dict[str, Any],
+    cpu_name: str = "",
+    cooling_name: str = "",
 ) -> RuleResult:
     """
     Compara el TDP del procesador con la capacidad térmica
@@ -85,25 +91,39 @@ def check_cpu_cooling_thermal_capacity(
 
     Esta comparación es orientativa y no garantiza por sí sola
     que la refrigeración mantenga temperaturas adecuadas.
+
+    Varios fabricantes (Noctua, ARCTIC, Corsair, NZXT...) no publican
+    la capacidad en vatios. En ese caso la regla avisa en lugar de dejar
+    la configuración sin verificar, porque el socket ya se comprobó
+    y la falta del dato no indica una incompatibilidad.
     """
     cpu_tdp = cpu_specs.get("tdp_w")
     cooling_tdp_rating = cooling_specs.get("tdp_rating_w")
+    cpu_label = cpu_name or "el procesador"
+    cooling_label = f"la refrigeración {cooling_name}" if cooling_name else "la refrigeración"
 
-    # Validar que ambos valores sean enteros positivos.
-    if (
-        not isinstance(cpu_tdp, int)
-        or isinstance(cpu_tdp, bool)
-        or cpu_tdp <= 0
-        or not isinstance(cooling_tdp_rating, int)
-        or isinstance(cooling_tdp_rating, bool)
-        or cooling_tdp_rating <= 0
-    ):
+    # Sin el TDP del procesador no hay contra qué comparar.
+    if not _is_positive_int(cpu_tdp):
         return RuleResult(
             rule_id="cpu_cooling_thermal_capacity",
             status="indeterminate",
             message=(
-                "No hay información térmica suficiente para comparar "
-                "el procesador con la refrigeración."
+                f"No pudimos verificar si {cooling_label} alcanza para "
+                f"{cpu_label} porque falta el TDP del procesador en el catálogo. "
+                "Esto no significa que sean incompatibles: falta información para confirmarlo."
+            ),
+            components=["cpu", "cooling"],
+        )
+
+    if not _is_positive_int(cooling_tdp_rating):
+        return RuleResult(
+            rule_id="cpu_cooling_thermal_capacity",
+            status="warning",
+            message=(
+                f"No pudimos verificar si {cooling_label} alcanza para "
+                f"{cpu_label} ({cpu_tdp} W de TDP) porque el fabricante no publica "
+                "su capacidad térmica. Esto no significa que sean incompatibles: "
+                "consulta reseñas con pruebas de temperatura para confirmarlo."
             ),
             components=["cpu", "cooling"],
         )

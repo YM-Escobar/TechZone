@@ -179,12 +179,16 @@ import Base from '../layouts/Base.astro';
   import { assertStrongPassword, attachPasswordHelp } from '../lib/password';
   import { confirmDialog } from '../lib/dialog';
   import { getProfiles } from '../lib/recommendations';
+  import { avatarImage, avatarInitials, avatarViewerButton, enableAvatarFallback, enableAvatarViewer } from '../lib/avatar';
+
+  enableAvatarFallback();
   import type { Page, Product } from '../lib/api';
 
   const ROLE_LABELS: Record<string, string> = { usuario: 'Usuario', asesor: 'Asesor', admin: 'Administrador' };
 
   const get = (id: string) => document.getElementById(id)!;
   const head = get('profile-head');
+  enableAvatarViewer(head);
   const profileForm = get('profile-form') as HTMLFormElement;
   const avatarPreview = get('avatar-preview');
   const avatarInput = get('avatar-input') as HTMLInputElement;
@@ -192,17 +196,20 @@ import Base from '../layouts/Base.astro';
   const avatarAlert = get('avatar-alert');
   const accountAlert = get('account-alert');
 
-  function avatarHtml(user: User, size: string) {
+  function avatarHtml(user: User, size: string, viewer = false) {
     const src = mediaUrl(user.avatar_url);
-    return src
-      ? `<img src="${escapeHtml(src)}" alt="" class="${size} rounded-sm border border-violet-500/25 object-cover" />`
-      : `<span class="${size} flex items-center justify-center rounded-sm border border-violet-500/25 bg-violet-950 font-mono text-xl text-violet-300">${escapeHtml(user.username.charAt(0).toUpperCase())}</span>`;
+    const initial = user.username.charAt(0).toUpperCase();
+    const initialsClasses = `${size} flex items-center justify-center rounded-sm border border-violet-500/25 bg-violet-950 font-mono text-xl text-violet-300`;
+    if (!src) return avatarInitials(initial, initialsClasses);
+    const image = avatarImage(src, initial, `${size} rounded-sm border border-violet-500/25 object-cover`, initialsClasses);
+    // Con foto, la del encabezado abre el visor ampliado; sin foto (iniciales) no hay nada que ampliar
+    return viewer ? avatarViewerButton(src, user.full_name || user.username, image) : image;
   }
 
   function render(user: User) {
     setUser(user);
     head.innerHTML = `
-      ${avatarHtml(user, 'size-20')}
+      ${avatarHtml(user, 'size-20', true)}
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2">
           <h2 class="truncate text-2xl font-semibold tracking-tight text-white">${escapeHtml(user.full_name || user.username)}</h2>

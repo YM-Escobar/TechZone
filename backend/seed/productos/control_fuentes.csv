@@ -133,23 +133,23 @@ Kingston FURY Beast DDR4 16GB (2x8GB) 3200MHz CL16 (KF432C16BBK2/16),ram,Kingsto
 Kingston FURY Beast DDR4 32GB (2x16GB) 3200MHz CL16 (KF432C16BBK2/32),ram,Kingston,https://www.kingston.com,,Pendiente,"Verificar: frequency_mhz, cas_latency_cl, memory_profile"
 Crucial Pro DDR4 32GB (2x16GB) 3200MHz CL22 (CP2K16G4DFRA32A),ram,Crucial,https://www.crucial.com,,Pendiente,"Verificar: frequency_mhz, cas_latency_cl, memory_profile"
 TEAMGROUP T-Force Vulcan Z DDR4 16GB (2x8GB) 3200MHz CL16 (TLZGD416G3200HC16CDC01),ram,TEAMGROUP,https://www.teamgroupinc.com,,Pendiente,"Verificar: frequency_mhz, cas_latency_cl, memory_profile"
-Noctua NH-D15 chromax.black,refrigeracion,Noctua,https://www.noctua.at,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-Noctua NH-U12S redux,refrigeracion,Noctua,https://www.noctua.at,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-Noctua NH-L9a-AM5 chromax.black,refrigeracion,Noctua,https://www.noctua.at,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-DeepCool AK400,refrigeracion,DeepCool,https://www.deepcool.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-DeepCool AK620,refrigeracion,DeepCool,https://www.deepcool.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-Thermalright Peerless Assassin 120 SE,refrigeracion,Thermalright,https://www.thermalright.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-Thermalright Phantom Spirit 120 SE,refrigeracion,Thermalright,https://www.thermalright.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-be quiet! Dark Rock Pro 5,refrigeracion,be quiet!,https://www.bequiet.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-be quiet! Pure Rock 2,refrigeracion,be quiet!,https://www.bequiet.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-Cooler Master Hyper 212 Black Edition,refrigeracion,Cooler Master,https://www.coolermaster.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-ARCTIC Freezer 36,refrigeracion,ARCTIC,https://www.arctic.de,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-ARCTIC Liquid Freezer III 240,refrigeracion,ARCTIC,https://www.arctic.de,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-ARCTIC Liquid Freezer III 360,refrigeracion,ARCTIC,https://www.arctic.de,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-Corsair iCUE H150i ELITE CAPELLIX XT,refrigeracion,Corsair,https://www.corsair.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-Corsair NAUTILUS 240 RS,refrigeracion,Corsair,https://www.corsair.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-NZXT Kraken 240,refrigeracion,NZXT,https://www.nzxt.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-NZXT Kraken Elite 360,refrigeracion,NZXT,https://www.nzxt.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-Lian Li Galahad II Trinity 360,refrigeracion,Lian Li,https://www.lian-li.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-DeepCool LS720,refrigeracion,DeepCool,https://www.deepcool.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
-Cooler Master MasterLiquid 240L Core ARGB,refrigeracion,Cooler Master,https://www.coolermaster.com,,Pendiente,"Verificar: supported_sockets, tdp_rating_w"
+Noctua NH-D15 chromax.black,refrigeracion,Noctua,https://www.noctua.at/en/expertise/guides/noctua-standardised-performance-rating,2026-11-28,Sin dato del fabricante,tdp_rating_w: el fabricante no publica vatios (usa su índice NSPR). Pendiente: supported_sockets
+Noctua NH-U12S redux,refrigeracion,Noctua,https://www.noctua.at/en/expertise/guides/noctua-standardised-performance-rating,2026-11-28,Sin dato del fabricante,tdp_rating_w: el fabricante no publica vatios (usa su índice NSPR). Pendiente: supported_sockets
+Noctua NH-L9a-AM5 chromax.black,refrigeracion,Noctua,https://www.noctua.at/en/expertise/guides/noctua-standardised-performance-rating,2026-11-28,Sin dato del fabricante,tdp_rating_w: el fabricante no publica vatios (usa su índice NSPR). Pendiente: supported_sockets
+DeepCool AK400,refrigeracion,DeepCool,https://www.deepcool.com/products/Cooling/cpuaircoolers/AK400-Performance-CPU-Cooler-1851-1700-AM5/2024/15357.shtml,2026-11-28,Verificado,tdp_rating_w: 220 W (disipación máxima publicada por DeepCool). Pendiente: supported_sockets
+DeepCool AK620,refrigeracion,DeepCool,https://www.deepcool.com/products/Cooling/cpuaircoolers/AK620-High-Performance-CPU-Cooler-1700-AM5/2021/13067.shtml,2026-11-28,Verificado,tdp_rating_w: 260 W (disipación máxima publicada por DeepCool). Pendiente: supported_sockets
+Thermalright Peerless Assassin 120 SE,refrigeracion,Thermalright,https://www.thermalright.com,2026-11-28,Sin dato del fabricante,tdp_rating_w: la ficha oficial no publica capacidad térmica. Pendiente: supported_sockets
+Thermalright Phantom Spirit 120 SE,refrigeracion,Thermalright,https://www.thermalright.com,2026-11-28,Sin dato del fabricante,tdp_rating_w: la ficha oficial no publica capacidad térmica. Pendiente: supported_sockets
+be quiet! Dark Rock Pro 5,refrigeracion,be quiet!,https://www.bequiet.com/en/cpucooler/4466,2026-11-28,Verificado,tdp_rating_w: 270 W (TDP Cooling Performance). Pendiente: supported_sockets
+be quiet! Pure Rock 2,refrigeracion,be quiet!,https://www.bequiet.com/en/cpucooler/795,2026-11-28,Verificado,tdp_rating_w: 150 W (TDP de la familia Pure Rock 2; la variante FX publica el mismo valor). Pendiente: supported_sockets
+Cooler Master Hyper 212 Black Edition,refrigeracion,Cooler Master,https://www.coolermaster.com/en-global/products/hyper-212-black-edition.html,2026-11-28,Sin dato del fabricante,tdp_rating_w: la ficha oficial no publica capacidad térmica. Pendiente: supported_sockets
+ARCTIC Freezer 36,refrigeracion,ARCTIC,https://arctic.de/us/helpcenter/bbf82156da554777a7f8c8cb713150c7,2026-11-28,Sin dato del fabricante,tdp_rating_w: el fabricante no publica vatios (usa sus índices PI/NNPI). Pendiente: supported_sockets
+ARCTIC Liquid Freezer III 240,refrigeracion,ARCTIC,https://arctic.de/us/helpcenter/bbf82156da554777a7f8c8cb713150c7,2026-11-28,Sin dato del fabricante,tdp_rating_w: el fabricante no publica vatios (usa sus índices PI/NNPI). Pendiente: supported_sockets
+ARCTIC Liquid Freezer III 360,refrigeracion,ARCTIC,https://arctic.de/us/helpcenter/bbf82156da554777a7f8c8cb713150c7,2026-11-28,Sin dato del fabricante,tdp_rating_w: el fabricante no publica vatios (usa sus índices PI/NNPI). Pendiente: supported_sockets
+Corsair iCUE H150i ELITE CAPELLIX XT,refrigeracion,Corsair,https://www.corsair.com,2026-11-28,Sin dato del fabricante,tdp_rating_w: la ficha oficial no publica capacidad térmica. Pendiente: supported_sockets
+Corsair NAUTILUS 240 RS,refrigeracion,Corsair,https://www.corsair.com,2026-11-28,Sin dato del fabricante,tdp_rating_w: la ficha oficial no publica capacidad térmica. Pendiente: supported_sockets
+NZXT Kraken 240,refrigeracion,NZXT,https://www.nzxt.com,2026-11-28,Sin dato del fabricante,tdp_rating_w: la ficha oficial no publica capacidad térmica. Pendiente: supported_sockets
+NZXT Kraken Elite 360,refrigeracion,NZXT,https://www.nzxt.com,2026-11-28,Sin dato del fabricante,tdp_rating_w: la ficha oficial no publica capacidad térmica. Pendiente: supported_sockets
+Lian Li Galahad II Trinity 360,refrigeracion,Lian Li,https://www.lian-li.com,2026-11-28,Sin dato del fabricante,tdp_rating_w: la ficha oficial no publica capacidad térmica. Pendiente: supported_sockets
+DeepCool LS720,refrigeracion,DeepCool,https://www.deepcool.com,2026-11-28,Sin dato del fabricante,tdp_rating_w: la ficha oficial no publica capacidad térmica. Pendiente: supported_sockets
+Cooler Master MasterLiquid 240L Core ARGB,refrigeracion,Cooler Master,https://www.coolermaster.com/en-global/cpu-compatibility.html,2026-11-28,Verificado,tdp_rating_w: 250 W (tabla de compatibilidad y TDP de Cooler Master). Pendiente: supported_sockets

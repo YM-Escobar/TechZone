@@ -29,6 +29,30 @@ export class Labels {
     label.element.classList.toggle('is-visible', visible);
   }
 
+  /**
+   * Oculta las etiquetas que se cruzan con otra de más prioridad o con los controles del visor.
+   * Prioridad: conflictos, luego nombres de pieza y por último los avisos «!».
+   */
+  resolveCollisions(avoid: DOMRect[]): void {
+    const rank = (el: HTMLElement) =>
+      el.classList.contains('viewer-label--danger') ? 0 : el.classList.contains('viewer-label--alert') ? 2 : 1;
+    const visible = [...this.renderer.domElement.querySelectorAll<HTMLElement>('.viewer-label')]
+      .filter((el) => {
+        const shown = el.classList.contains('is-visible') && el.style.display !== 'none';
+        if (!shown) el.classList.remove('is-collided');
+        return shown;
+      })
+      .sort((a, b) => rank(a) - rank(b));
+    const placed = [...avoid];
+    for (const el of visible) {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width) continue;
+      const hit = placed.some((p) => rect.left < p.right && rect.right > p.left && rect.top < p.bottom && rect.bottom > p.top);
+      el.classList.toggle('is-collided', hit);
+      if (!hit) placed.push(rect);
+    }
+  }
+
   resize(width: number, height: number): void {
     this.renderer.setSize(width, height);
   }

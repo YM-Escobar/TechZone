@@ -39,6 +39,23 @@ def test_avatar_on_external_storage(client, make_user, memory_storage):
     assert key not in memory_storage.objects
 
 
+def test_avatar_replace_on_external_storage_removes_previous(client, make_user, memory_storage):
+    """Reemplazar la foto con el backend s3 borra el objeto anterior y deja una URL absoluta compartible."""
+    _, headers = make_user()
+    first = client.put("/api/users/me/avatar", files={"file": ("a.png", PNG, "image/png")}, headers=headers).json()["avatar_url"]
+    second = client.put("/api/users/me/avatar", files={"file": ("b.png", PNG, "image/png")}, headers=headers).json()["avatar_url"]
+
+    assert first != second
+    assert list(memory_storage.objects) == [second.removeprefix("https://cdn.prueba.local/")]
+    # La URL no depende del disco del backend: cualquier equipo que lea la base la puede cargar
+    assert second.startswith("https://")
+    assert client.get("/api/users/me", headers=headers).json()["avatar_url"] == second
+
+    client.delete("/api/users/me/avatar", headers=headers)
+    assert memory_storage.objects == {}
+    assert client.get("/api/users/me", headers=headers).json()["avatar_url"] is None
+
+
 def test_storage_keeps_validations(memory_storage):
     with pytest.raises(Exception, match="Formato no permitido"):
         storage.save_image(b"no es una imagen", "avatars")

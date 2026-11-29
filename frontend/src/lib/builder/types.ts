@@ -24,7 +24,8 @@ export interface BuildItemInput {
 
 export interface CompatibilityRule {
   rule_id: string;
-  status: 'compatible' | 'incompatible' | 'warning';
+  /** review_required: la regla no se pudo verificar por falta de datos (no es una incompatibilidad). */
+  status: 'compatible' | 'incompatible' | 'warning' | 'review_required';
   message: string;
   components: string[];
 }

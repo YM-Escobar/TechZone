@@ -16,10 +16,13 @@ import {
   type UsageProfile,
 } from '../recommendations';
 import type { BuilderController } from './events';
+import { currentUser } from '../session';
 
 interface SavedBuild {
   id: number;
   name: string;
+  is_public: boolean;
+  owner: { id: number };
   items: { quantity: number; product: Product }[];
 }
 
@@ -282,6 +285,9 @@ export function mountAutoBuild(controller: BuilderController, openButton: HTMLEl
         const nameInput = document.getElementById('builder-name') as HTMLInputElement | null;
         if (nameInput) nameInput.value = build.name;
         controller.applySelection(build.items.flatMap((item) => Array.from({ length: item.quantity }, () => item.product)));
+        // Si es propia, «Guardar» actualiza esa misma build; si es de otra persona se guarda una copia
+        const user = await currentUser();
+        if (user && user.id === build.owner.id) controller.setSavedBuild(build);
       } catch (error) {
         console.warn('No se pudo abrir la build', error);
       }

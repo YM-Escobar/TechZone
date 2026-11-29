@@ -5,15 +5,24 @@ import AuthLayout from '../layouts/AuthLayout.astro';
 <!-- El backend manda aquí el enlace del correo: /verificar-correo?token=... -->
 <AuthLayout title="Verificar correo" heading="Verificar correo">
   <div id="status" class="alert border-ink-700 text-ink-400">Verificando…</div>
-  <a href="/perfil" class="btn-ghost mt-4">Ir a mi perfil</a>
+  <a href="/perfil" id="continue-link" class="btn-ghost mt-4">Ir a mi perfil</a>
 </AuthLayout>
 
 <script>
   import { api, type User } from '../lib/api';
   import { showAlert } from '../lib/forms';
+  import { nextUrl } from '../lib/session';
 
   const status = document.getElementById('status');
   const token = new URLSearchParams(location.search).get('token');
+
+  // Si el enlace trae un destino (p. ej. el Builder) se ofrece volver ahí
+  const next = nextUrl('');
+  if (next) {
+    const link = document.getElementById('continue-link') as HTMLAnchorElement;
+    link.href = next;
+    link.textContent = next.startsWith('/builder') ? 'Volver al Builder' : 'Continuar';
+  }
 
   if (!token) {
     showAlert(status, 'El enlace no es válido.');

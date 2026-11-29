@@ -3,6 +3,7 @@ import { heartButton, paintFavorites } from '../favorites';
 import {
   calculateComponentCount,
   calculateTotal,
+  compatibilityPercent,
 } from './calculations';
 import { BUILDER_CATEGORIES } from './constants';
 import type {
@@ -152,18 +153,21 @@ export function setCompatibilityState(
   view.compatibilityPurchaseWarning.hidden = true;
 }
 
+const RULE_TONES = {
+  incompatible: { border: 'border-danger', text: 'text-danger', title: 'INCOMPATIBILIDAD' },
+  warning: { border: 'border-warn', text: 'text-warn', title: 'ADVERTENCIA' },
+  review_required: { border: 'border-ink-500', text: 'text-ink-200', title: 'FALTA INFORMACIÓN' },
+} as const;
+
 export function renderCompatibility(
   view: BuilderViewElements,
   result: CompatibilityResult,
 ): void {
-  const percent = result.total_rules > 0
-    ? Math.max(0, Math.round(
-      ((result.total_rules - result.incompatible_count) / result.total_rules) * 100,
-    ))
-    : null;
+  const percent = compatibilityPercent(result);
   setCompatibilityState(view, result.summary, percent, result.status);
   const incompatibleCount = Math.max(0, Math.trunc(result.incompatible_count));
   const warningCount = Math.max(0, Math.trunc(result.warning_count));
+  const reviewCount = result.results.filter(({ status }) => status === 'review_required').length;
   const counts = [
     incompatibleCount > 0
       ? `<span class="font-semibold text-danger">${incompatibleCount} ${
@@ -175,6 +179,9 @@ export function renderCompatibility(
         warningCount === 1 ? 'advertencia' : 'advertencias'
       }</span>`
       : '',
+    reviewCount > 0
+      ? `<span class="font-semibold text-ink-200">${reviewCount} sin verificar por falta de datos</span>`
+      : '',
   ].filter(Boolean);
 
   view.compatibilityCounts.innerHTML = counts.length
@@ -185,18 +192,16 @@ export function renderCompatibility(
   view.compatibilityPurchaseWarning.hidden = incompatibleCount === 0;
 
   const visibleResults = result.results.filter(
-    ({ status: ruleStatus }) => ruleStatus === 'warning' || ruleStatus === 'incompatible',
+    ({ status: ruleStatus }) => ruleStatus !== 'compatible',
   );
   view.compatibilityResults.innerHTML = visibleResults.length
     ? visibleResults.map((rule) => {
-      const incompatible = rule.status === 'incompatible';
-      const border = incompatible ? 'border-danger' : 'border-warn';
-      const text = incompatible ? 'text-danger' : 'text-warn';
+      const tone = RULE_TONES[rule.status as Exclude<typeof rule.status, 'compatible'>];
 
       return `
-        <article class="rounded-sm border-l-2 ${border} bg-ink-850 p-3">
-          <h3 class="mb-1 font-mono text-[9px] font-semibold tracking-wider ${text}">
-            ${incompatible ? 'INCOMPATIBILIDAD' : 'ADVERTENCIA'}
+        <article class="rounded-sm border-l-2 ${tone.border} bg-ink-850 p-3">
+          <h3 class="mb-1 font-mono text-[9px] font-semibold tracking-wider ${tone.text}">
+            ${tone.title}
           </h3>
           <p class="text-xs leading-relaxed text-ink-200">${escapeHtml(rule.message)}</p>
         </article>`;

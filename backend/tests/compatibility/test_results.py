@@ -87,7 +87,7 @@ def test_warning_rules():
 
 
 # Comprueba que los resultados indeterminados requieran revisión
-# y no se incluyan entre los resultados visibles.
+# y se muestren como review_required, nunca como indeterminate.
 def test_indeterminate_rules_require_review():
 
     results = [
@@ -103,7 +103,8 @@ def test_indeterminate_rules_require_review():
     assert diagnostic.compatible_count == 1
     assert diagnostic.indeterminate_count == 1
 
-    assert len(diagnostic.results) == 1
+    # El indeterminate se muestra como review_required, nunca con su estado interno.
+    assert [result.status for result in diagnostic.results] == ["compatible", "review_required"]
     assert all(
         result.status != "indeterminate"
         for result in diagnostic.results
@@ -144,4 +145,4 @@ def test_warning_and_indeterminate_rules():
     assert diagnostic.warning_count == 1
     assert diagnostic.indeterminate_count == 1
 
-    assert len(diagnostic.results) == 2
+    assert len(diagnostic.results) == 3

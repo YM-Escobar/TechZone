@@ -50,6 +50,8 @@ export interface BuilderController {
   getDiagnostic(): CompatibilityResult | null;
   /** Reemplaza toda la selección con la misma lógica que el clic del usuario. */
   applySelection(products: Product[]): void;
+  /** Marca la build propia abierta: «Guardar» la actualiza en lugar de crear otra. */
+  setSavedBuild(build: { id: number; is_public: boolean }): void;
   /** Muestra un diagnóstico ya calculado (p. ej. el que devuelve el recomendador). */
   showDiagnostic(result: CompatibilityResult): void;
   setActiveCategory(category: BuilderCategory): void;

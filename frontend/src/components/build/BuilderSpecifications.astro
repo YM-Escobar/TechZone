@@ -2,7 +2,7 @@
   class="builder-specs [grid-area:specifications] m-3 flex min-h-[400px]
     max-h-[calc(100dvh-104px)] min-w-0 flex-col self-start overflow-y-auto
     rounded-md border border-ink-800 bg-ink-900/90 p-4
-    max-[760px]:min-h-0 max-[760px]:max-h-none max-[760px]:self-stretch"
+    max-[767px]:min-h-0 max-[767px]:max-h-none max-[767px]:self-stretch"
   aria-label="Resumen del ensamble"
 >
   <div class="flex min-h-8 items-center border-b border-ink-800 pb-2">
@@ -108,19 +108,33 @@
       </p>
     </section>
   </div>
-  <div class="builder-specs__actions grid shrink-0 gap-2 border-t border-ink-800 pt-3">
+  <div class="builder-specs__actions grid shrink-0 gap-2 border-t border-ink-800 pt-3" data-chat-avoid>
     <span id="builder-save-feedback" class="min-h-3 font-mono text-[9px] text-ok"
       role="status" aria-live="polite"></span>
-    <button
-      id="builder-save"
-      class="btn min-h-9 w-full bg-rose-700 text-[11px] text-white
-        shadow-[0_0_16px_rgba(255,45,149,0.3)]
-        transition-[background-color,box-shadow] hover:bg-rose-600
-        hover:shadow-[0_0_22px_rgba(255,45,149,0.5)]"
-      type="button"
-    >
-      GUARDAR / COMPARTIR
-    </button>
+    <div class="grid grid-cols-2 gap-2">
+      <button
+        id="builder-save"
+        class="btn min-h-11 w-full bg-rose-700 text-[11px] text-white
+          shadow-[0_0_16px_rgba(255,45,149,0.3)]
+          transition-[background-color,box-shadow] hover:bg-rose-600
+          hover:shadow-[0_0_22px_rgba(255,45,149,0.5)]"
+        type="button"
+      >
+        GUARDAR
+      </button>
+      <button
+        id="builder-share"
+        class="btn-ghost min-h-11 w-full border-violet-500/40 text-[11px] text-violet-200
+          hover:border-violet-400"
+        type="button"
+        aria-haspopup="dialog"
+      >
+        COMPARTIR
+      </button>
+    </div>
+    <p id="builder-save-hint" class="text-[10px] leading-relaxed text-ink-400">
+      Se guarda como una build nueva y privada en Mis configuraciones.
+    </p>
     <button
       id="builder-panel-toggle"
       class="btn-ghost min-h-9 w-full font-mono text-[9px] uppercase tracking-wider"
@@ -131,4 +145,33 @@
       VER DIAGNÓSTICO
     </button>
   </div>
+  <dialog
+    id="builder-share-dialog"
+    class="builder-share-dialog m-auto w-[min(92vw,440px)] rounded-md border border-violet-500/40 bg-ink-900 p-0 text-ink-100"
+    aria-labelledby="builder-share-title"
+  >
+    <form method="dialog" class="grid gap-4 p-5 sm:p-6">
+      <h2 id="builder-share-title" class="text-lg font-bold">Compartir esta build</h2>
+      <p class="text-sm leading-relaxed text-ink-300">
+        Cualquier persona con el enlace podrá ver esta build (sin tus datos personales).
+        Puedes volver a hacerla privada desde Mis configuraciones.
+      </p>
+      <div id="builder-share-result" class="grid gap-2" hidden>
+        <p id="builder-share-status" class="font-mono text-[11px] tracking-wider text-ok" role="status" aria-live="polite"></p>
+        <label class="field-label mb-0" for="builder-share-link">Enlace público</label>
+        <input id="builder-share-link" class="field font-mono text-xs" type="text" readonly />
+      </div>
+      <p id="builder-share-error" class="text-sm text-danger" role="alert" hidden></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="submit" value="cancel" id="builder-share-cancel" class="btn-ghost min-h-11 text-xs">Cancelar</button>
+        <button type="button" id="builder-share-confirm" class="btn-primary min-h-11 text-xs">Hacer pública y copiar enlace</button>
+      </div>
+    </form>
+  </dialog>
 </aside>
+
+<style>
+  .builder-share-dialog::backdrop {
+    background: rgb(0 0 0 / 0.65);
+  }
+</style>

@@ -218,3 +218,148 @@
     transform: translateY(6px);
   }
 }
+
+/* Tarjetas de builds con «Ver detalles»: giro 3D (fundido con reduced-motion) */
+.build-flip {
+  perspective: 1400px;
+}
+
+.build-flip__inner {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 400ms ease;
+}
+
+.build-flip.is-flipped .build-flip__inner {
+  transform: rotateY(180deg);
+}
+
+.build-flip__face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  backface-visibility: hidden;
+}
+
+.build-flip__back {
+  transform: rotateY(180deg);
+}
+
+.build-flip__toggle {
+  align-self: flex-end;
+  margin-top: auto;
+  padding: 6px 2px 0;
+  min-height: 32px;
+  color: var(--color-ink-400);
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--color-violet-400) 40%, transparent);
+}
+
+.build-flip__toggle:hover {
+  color: var(--color-violet-300);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .build-flip__inner,
+  .build-flip.is-flipped .build-flip__inner {
+    transform: none;
+    transition: none;
+  }
+
+  .build-flip__back {
+    transform: none;
+  }
+
+  .build-flip__face {
+    transition: opacity 200ms ease;
+  }
+
+  .build-flip__back,
+  .build-flip.is-flipped .build-flip__front {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .build-flip.is-flipped .build-flip__back {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* Visor ampliado de la foto de perfil (lib/avatar.ts) */
+.avatar-viewer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.avatar-viewer[open] {
+  display: grid;
+  place-items: center;
+}
+
+.avatar-viewer::backdrop {
+  background: rgb(0 0 0 / 0.85);
+}
+
+.avatar-viewer__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.avatar-viewer__img {
+  max-width: 90vw;
+  max-height: calc(90dvh - 48px);
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.avatar-viewer__name {
+  color: var(--color-ink-100);
+  font-weight: 600;
+}
+
+.avatar-viewer__close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-ink-700);
+  border-radius: 999px;
+  background: var(--color-ink-900);
+  color: var(--color-ink-100);
+  font-size: 18px;
+}
+
+.avatar-viewer__close:hover {
+  border-color: var(--color-violet-400);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .avatar-viewer[open] .avatar-viewer__figure {
+    animation: avatar-zoom 200ms ease-out;
+  }
+
+  @keyframes avatar-zoom {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+  }
+}

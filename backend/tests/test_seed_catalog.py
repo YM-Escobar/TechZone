@@ -137,10 +137,44 @@ def test_reference_builds_have_no_incompatibilities(names):
 
     results = run_compatibility_rules(components)
     assert [r.message for r in results if r.status == "incompatible"] == []
-    # Solo se tolera no poder comparar la capacidad térmica: muchos fabricantes
-    # de disipadores no publican tdp_rating_w y la guía prohíbe inventarlo.
-    undetermined = {r.rule_id for r in results if r.status == "indeterminate"}
-    assert undetermined <= {"cpu_cooling_thermal_capacity"}
+    assert [r.message for r in results if r.status == "indeterminate"] == []
+
+
+@pytest.mark.parametrize("cooler", of(Cat.COOLING), ids=lambda p: p.name)
+def test_cooling_never_leaves_a_cpu_pending_review(cooler):
+    """Con cualquier CPU, la capacidad térmica da compatible o aviso, nunca «Requiere revisión»."""
+    for cpu in of(Cat.CPU):
+        result = CompatibilityService().evaluate({"cpu": [component(cpu)], "cooling": [component(cooler)]})
+        thermal = next(r for r in result.results if r.rule_id == "cpu_cooling_thermal_capacity")
+        if cooler.specs.get("tdp_rating_w"):
+            assert thermal.status in {"compatible", "warning"}
+        else:
+            # Sin dato del fabricante: aviso que nombra las piezas y aclara que no es incompatibilidad
+            assert thermal.status == "warning"
+            assert cooler.name in thermal.message and cpu.name in thermal.message
+            assert "no publica su capacidad térmica" in thermal.message
+            assert "no significa que sean incompatibles" in thermal.message
+        if result.status == "review_required":
+            pytest.fail(f"{cpu.name} + {cooler.name}: {[r.message for r in result.results]}")
+
+
+def test_catalog_has_no_indeterminate_rule_in_any_pair():
+    """Ninguna combinación de dos piezas del catálogo deja una regla sin verificar."""
+    pairs = [
+        (Cat.CPU, Cat.MOTHERBOARD), (Cat.RAM, Cat.MOTHERBOARD), (Cat.RAM, Cat.CPU),
+        (Cat.GPU, Cat.MOTHERBOARD), (Cat.GPU, Cat.PSU), (Cat.CPU, Cat.COOLING),
+        (Cat.STORAGE, Cat.MOTHERBOARD),
+    ]
+    pending = []
+    for first, second in pairs:
+        for a in of(first):
+            for b in of(second):
+                results = run_compatibility_rules({
+                    ENGINE_KEYS[first]: [component(a)],
+                    ENGINE_KEYS[second]: [component(b)],
+                })
+                pending += [(a.name, b.name, r.rule_id) for r in results if r.status == "indeterminate"]
+    assert pending == []
 
 
 def test_seed_is_idempotent_and_keeps_stock():
@@ -158,3 +192,36 @@ def test_seed_is_idempotent_and_keeps_stock():
         db.refresh(first)
         assert first.stock == 999
         assert db.query(Product).count() == len(CATALOG)
+
+
+def test_reseeding_updates_specs_without_touching_saved_builds():
+    """Volver a correr el seed sobre una base con catálogo actualiza specs y conserva las builds."""
+    from app.Models.build import Build, BuildItem
+    from app.Models.product import Product
+    from app.Models.user import User
+
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    cooler_name = "Cooler Master MasterLiquid 240L Core ARGB"
+    with sessionmaker(bind=engine)() as db:
+        # Base «vieja»: la refrigeración aún sin capacidad térmica
+        old_catalog = [
+            p.model_copy(update={"specs": {**p.specs, "tdp_rating_w": None}}) if p.name == cooler_name else p
+            for p in CATALOG
+        ]
+        seed_products(db, old_catalog)
+        cooler = db.query(Product).filter_by(name=cooler_name).one()
+        assert cooler.specs["tdp_rating_w"] is None
+
+        user = User(email="seed@example.com", username="seeduser", hashed_password="x")
+        build = Build(owner=user, name="Mi build", items=[BuildItem(product=cooler, quantity=1)])
+        db.add(build)
+        db.commit()
+
+        seed_products(db, CATALOG)
+        db.expire_all()
+        cooler = db.query(Product).filter_by(name=cooler_name).one()
+        assert cooler.specs["tdp_rating_w"] == 250
+        assert db.query(Product).count() == len(CATALOG)
+        saved = db.query(Build).one()
+        assert [item.product_id for item in saved.items] == [cooler.id]

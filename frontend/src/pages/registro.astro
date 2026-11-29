@@ -116,7 +116,7 @@ import GoogleSignIn from '../components/auth/GoogleSignIn.astro';
     <div class="mt-7 border-t border-ink-800 pt-6 text-center">
       <p class="text-sm text-ink-400">
         ¿Ya tienes cuenta?
-        <a href="/login" class="font-semibold text-rose-400 hover:text-rose-300">
+        <a href="/login" id="login-link" class="font-semibold text-rose-400 hover:text-rose-300">
           Ingresa
         </a>
       </p>
@@ -140,6 +140,10 @@ import GoogleSignIn from '../components/auth/GoogleSignIn.astro';
     document.getElementById('password') as HTMLInputElement,
     document.getElementById('password-rules') as HTMLElement,
   );
+
+  // El destino se conserva si la persona ya tenía cuenta y vuelve al login
+  const next = nextUrl('');
+  if (next) (document.getElementById('login-link') as HTMLAnchorElement).href = `/login?${new URLSearchParams({ next })}`;
 
   const registerForm = document.getElementById('register-form') as HTMLFormElement;
   const captcha = mountRecaptcha(registerForm.querySelector('[data-recaptcha]'));

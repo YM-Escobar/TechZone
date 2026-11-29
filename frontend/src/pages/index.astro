@@ -32,6 +32,10 @@ const faqs = [
 ---
 
 <Base title="Arma tu PC con piezas que encajan" description="TechZone te ayuda a armar un PC compatible aunque no sepas de hardware: PC Builder con diagnóstico, recomendador por uso y presupuesto, asesorías y comunidad.">
+  <script is:inline>
+    // Antes de pintar: con JS los bloques .reveal empiezan ocultos y aparecen al entrar en pantalla
+    document.documentElement.classList.add('js');
+  </script>
   <div class="landing relative isolate overflow-hidden bg-[#09090e]">
     <!-- Fondo suave con vida -->
     <div class="pointer-events-none absolute inset-0 grid-bg" aria-hidden="true"></div>
@@ -177,14 +181,14 @@ const faqs = [
     <!-- 2. Diagnóstico interactivo -->
     <section id="diagnostico" class="relative overflow-hidden border-b border-ink-800/80 bg-ink-900/60" aria-labelledby="diagnostico-title">
       <div class="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-[radial-gradient(ellipse_at_15%_50%,rgba(139,92,246,0.10),transparent_68%)]" aria-hidden="true"></div>
-      <div class="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+      <div class="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
         <div class="reveal mx-auto mb-10 max-w-3xl text-center">
           <p class="label text-rose-300">02 // Diagnóstico interactivo</p>
-          <h2 id="diagnostico-title" class="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl">Descubre cómo funciona el diagnóstico de compatibilidad</h2>
+          <h2 id="diagnostico-title" class="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">Descubre cómo funciona el diagnóstico de compatibilidad</h2>
           <p class="mt-4 leading-relaxed text-ink-300">Explora cómo TechZone analiza los componentes de tu PC, identifica posibles incompatibilidades y te ayuda a tomar mejores decisiones antes de comprar.</p>
         </div>
 
-        <div class="grid items-stretch gap-5 lg:grid-cols-12">
+        <div class="reveal-stagger grid items-stretch gap-4 lg:grid-cols-12">
           <div class="reveal flex flex-col rounded-md border border-violet-400/20 bg-ink-950/90 p-5 sm:p-7 lg:col-span-5">
             <p class="label text-violet-300">Encuentra un punto de partida</p>
             <h3 class="mt-2 text-2xl font-bold">Uso y presupuesto</h3>
@@ -228,13 +232,13 @@ const faqs = [
 
     <!-- 3. Problemas vs. solución -->
     <section class="relative border-b border-ink-800/80 bg-ink-950/65" aria-labelledby="compatibilidad-title">
-      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
         <div class="reveal mx-auto mb-10 max-w-3xl text-center">
           <p class="label text-[#00dbe9]">03 // Compatibilidad, sin adivinar</p>
           <h2 id="compatibilidad-title" class="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">El problema no siempre se ve a simple vista</h2>
           <p class="mt-4 leading-relaxed text-ink-300">Una lista de piezas puede parecer correcta y aun así tener incompatibilidades. Estas son algunas de las comprobaciones que puedes hacer antes de comprar.</p>
         </div>
-        <div class="grid gap-4 md:grid-cols-2">
+        <div class="reveal-stagger grid gap-4 md:grid-cols-2">
           <article class="reveal rounded-md border border-danger/20 bg-ink-900/75 p-6 sm:p-8">
             <p class="label text-danger">Sin revisar compatibilidad</p>
             <h3 class="mt-2 text-xl font-bold">Detalles que pueden detener el ensamble</h3>
@@ -261,7 +265,7 @@ const faqs = [
     <!-- 4. Showcase del configurador 3D -->
     <section id="showcase3d" class="relative overflow-hidden border-b border-ink-800/80 bg-ink-900/35" aria-labelledby="showcase-title">
       <div class="pointer-events-none absolute -right-28 top-1/3 size-96 rounded-full bg-violet-500/[0.08] blur-[100px]" aria-hidden="true"></div>
-      <div class="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+      <div class="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
         <div class="reveal mx-auto mb-10 max-w-3xl text-center">
           <p class="label text-[#00dbe9]">04 // Explora tu ensamble</p>
           <h2 id="showcase-title" class="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">No te quedes solo con una lista de piezas</h2>
@@ -308,7 +312,7 @@ const faqs = [
           </div>
           <a href="/productos" class="text-sm font-medium text-violet-300 transition hover:text-rose-300">Ver catálogo completo <span aria-hidden="true">→</span></a>
         </div>
-        <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        <ul class="reveal-stagger mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
           {categories.map((c) => (
             <li class="reveal">
               <a href={`/productos?category=${c.value}`} class="group flex min-h-14 items-center gap-2 rounded-sm border border-ink-800 bg-ink-950/90 px-3 py-2 transition hover:border-violet-400/50 hover:bg-ink-900">
@@ -323,12 +327,12 @@ const faqs = [
 
     <!-- 5. El método en tres pasos -->
     <section id="como-funciona" class="relative border-b border-ink-800/80 bg-ink-950/65" aria-labelledby="como-funciona-title">
-      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
         <div class="reveal mx-auto mb-10 max-w-3xl text-center">
           <p class="label text-rose-300">05 // Un proceso sencillo</p>
           <h2 id="como-funciona-title" class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Tu ensamble en tres pasos</h2>
         </div>
-        <ol class="grid gap-3 md:grid-cols-3">
+        <ol class="reveal-stagger grid gap-4 md:grid-cols-3">
           {steps.map((step) => (
             <li class="reveal relative overflow-hidden rounded-md border border-ink-800 bg-ink-900/85 p-6 transition-colors hover:border-violet-500/40">
               <span class="absolute right-4 top-1 font-mono text-5xl font-bold tracking-tighter text-ink-800" aria-hidden="true">{step.n}</span>
@@ -345,8 +349,8 @@ const faqs = [
 
     <!-- 6. Builds públicas -->
     <section class="relative border-b border-ink-800/80 bg-ink-900/35" aria-labelledby="builds-title">
-      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-        <div class="reveal mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
+        <div class="reveal mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p class="label text-[#00dbe9]">06 // Builds de la comunidad</p>
             <h2 id="builds-title" class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Configuraciones compartidas</h2>
@@ -355,7 +359,7 @@ const faqs = [
           <a href="/foro" class="text-sm font-medium text-violet-300 transition hover:text-rose-300">Ver comunidad <span aria-hidden="true">→</span></a>
         </div>
         <p id="featured-builds-status" class="sr-only" role="status" aria-live="polite"></p>
-        <div id="featured-builds" class="grid gap-4 lg:grid-cols-3">
+        <div id="featured-builds" class="reveal grid gap-4 lg:grid-cols-3">
           {[0, 1, 2].map(() => <div class="h-52 animate-pulse rounded-md border border-ink-800 bg-ink-950/80" aria-hidden="true"></div>)}
         </div>
       </div>
@@ -363,13 +367,13 @@ const faqs = [
 
     <!-- 7. Comunidad y asesorías -->
     <section class="relative border-b border-ink-800/80 bg-ink-950/65" aria-labelledby="com-title">
-      <div class="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.4fr_1fr]">
-        <div>
+      <div class="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:py-24">
+        <div class="reveal">
           <div class="flex items-end justify-between gap-3">
             <div><p class="label text-violet-300">07 // Conversaciones reales</p><h2 id="com-title" class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Lo último en el foro</h2></div>
             <a href="/foro" class="text-sm font-medium text-violet-300 transition hover:text-rose-300">Ir al foro <span aria-hidden="true">→</span></a>
           </div>
-          <div id="latest-posts" class="mt-6 grid gap-3"><div class="h-20 animate-pulse rounded-md border border-ink-800 bg-ink-900"></div><div class="h-20 animate-pulse rounded-md border border-ink-800 bg-ink-900"></div></div>
+          <div id="latest-posts" class="mt-10 grid gap-4"><div class="h-20 animate-pulse rounded-md border border-ink-800 bg-ink-900"></div><div class="h-20 animate-pulse rounded-md border border-ink-800 bg-ink-900"></div></div>
         </div>
         <aside class="reveal relative overflow-hidden rounded-md border border-violet-400/20 bg-ink-950/90 p-6 sm:p-8"></aside>
       </div>
@@ -377,10 +381,13 @@ const faqs = [
 
     <!-- 8. Preguntas frecuentes -->
     <section id="preguntas" class="relative border-b border-ink-800/80 bg-ink-950/45" aria-labelledby="faq-title">
-      <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-[4.75rem]">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
+        <div class="mx-auto max-w-4xl">
+        <div class="reveal">
         <p class="label text-violet-300">08 // Respuestas claras</p>
         <h2 id="faq-title" class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Lo que más nos preguntan</h2>
-        <div class="mt-6 divide-y divide-ink-800 border-y border-ink-800/90">
+        </div>
+        <div class="reveal mt-10 divide-y divide-ink-800 border-y border-ink-800/90">
           {faqs.map(([q, a]) => (
             <details class="group py-1">
               <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium">
@@ -391,13 +398,14 @@ const faqs = [
           ))}
         </div>
         <button type="button" data-open-chat class="btn-ghost mt-6">¿Otra duda? Abre el asistente</button>
+        </div>
       </div>
     </section>
 
     <!-- 9. CTA final -->
     <section class="relative overflow-hidden border-t border-violet-400/15 bg-gradient-to-b from-ink-950/80 via-ink-900/80 to-ink-950/90">
       <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,rgba(139,92,246,0.14),transparent_58%)]" aria-hidden="true"></div>
-      <div class="relative mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-20 text-center sm:px-6 sm:py-24">
+      <div class="reveal relative mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-16 text-center sm:px-6 sm:py-20 lg:py-24">
         <Logo variant="apilado" size={88} href={null} label="TechZone" />
         <p class="label text-rose-300">09 // El siguiente paso es tuyo</p>
         <h2 class="max-w-3xl text-3xl font-bold tracking-tight text-balance sm:text-5xl">Tu PC, con piezas que encajan desde el primer intento</h2>
@@ -481,19 +489,26 @@ const faqs = [
     box-shadow: 0 0 32px rgb(139 92 246 / 38%);
   }
 
-  .reveal {
+  :global(.js) .reveal {
     opacity: 0;
     transform: translateY(16px);
     transition: opacity 550ms ease-out, transform 550ms ease-out;
   }
 
-  .reveal.is-visible {
+  :global(.js) .reveal.is-visible {
     opacity: 1;
     transform: none;
   }
 
+  /* Cuadrículas: entrada escalonada sutil (60 ms entre tarjetas, máx. 300 ms) */
+  .reveal-stagger > .reveal:nth-child(2) { transition-delay: 60ms; }
+  .reveal-stagger > .reveal:nth-child(3) { transition-delay: 120ms; }
+  .reveal-stagger > .reveal:nth-child(4) { transition-delay: 180ms; }
+  .reveal-stagger > .reveal:nth-child(5) { transition-delay: 240ms; }
+  .reveal-stagger > .reveal:nth-child(n + 6) { transition-delay: 300ms; }
+
   @media (prefers-reduced-motion: reduce) {
-    .reveal,
+    :global(.js) .reveal,
     .ambient-glow {
       opacity: 1;
       transform: none;
@@ -510,7 +525,7 @@ const faqs = [
 
 <script>
   import { api, type Build, type Page } from '../lib/api';
-  import { buildCard } from '../lib/builds-ui';
+  import { buildCard, buildCompatibility, compatibilityBadge, enableFlipCards } from '../lib/builds-ui';
   import { escapeHtml } from '../lib/format';
   import { postRow, type Post } from '../lib/forum';
 
@@ -530,6 +545,59 @@ const faqs = [
     items.forEach((el) => observer.observe(el));
   }
 
+  // Demo de incompatibilidad: alterna entre la placa Intel (error) y una AM4 compatible
+  const demo = document.getElementById('demo')!;
+  const demoFix = document.getElementById('demo-fix') as HTMLButtonElement;
+  const demoBuilder = document.getElementById('demo-builder') as HTMLAnchorElement;
+  const demoLinks: Record<'bad' | 'ok', string> = { bad: '/builder', ok: '/builder' };
+
+  // Cambia cada clase de su versión «error» a su versión «compatible» (o al revés)
+  const swapTone = (el: HTMLElement, pairs: [string, string][], fixed: boolean) => {
+    pairs.forEach(([bad, ok]) => {
+      el.classList.toggle(bad, !fixed);
+      el.classList.toggle(ok, fixed);
+    });
+  };
+
+  demoFix.addEventListener('click', () => {
+    const fixed = demo.dataset.state === 'bad';
+    demo.dataset.state = fixed ? 'ok' : 'bad';
+    swapTone(demo, [['border-danger/30', 'border-ok/30']], fixed);
+    swapTone(document.getElementById('demo-accent')!, [['via-danger/80', 'via-ok/80']], fixed);
+
+    document.getElementById('demo-board')!.textContent = fixed ? 'MSI MAG B550 TOMAHAWK' : 'MSI MAG Z790 TOMAHAWK WIFI';
+    const socket = document.getElementById('demo-socket')!;
+    socket.textContent = fixed ? 'AM4' : 'LGA1700';
+    swapTone(socket, [['bg-danger/10', 'bg-ok/10'], ['text-danger', 'text-ok']], fixed);
+
+    const status = document.getElementById('demo-status')!;
+    status.textContent = fixed ? 'COMPATIBLE' : 'INCOMPATIBLE';
+    swapTone(status, [['border-danger/50', 'border-ok/50'], ['bg-danger/10', 'bg-ok/10'], ['text-danger', 'text-ok']], fixed);
+
+    const message = document.getElementById('demo-message')!;
+    swapTone(message, [['border-danger', 'border-ok']], fixed);
+    message.textContent = fixed
+      ? 'Mismo socket AM4 y memoria DDR4: el procesador y la placa son compatibles.'
+      : 'El socket AM4 del procesador no coincide con el socket LGA1700 de la placa. No se pueden instalar juntos.';
+
+    demoFix.textContent = fixed ? 'Volver al error' : 'Cambiar a una placa AM4';
+    demoBuilder.href = demoLinks[fixed ? 'ok' : 'bad'];
+  });
+
+  // El enlace de la demo abre el Builder con las piezas reales del catálogo (los ids cambian por base)
+  Promise.all([
+    api<Page<{ id: number; name: string }>>('/products', { query: { search: 'Ryzen 5 5600', category: 'cpu', limit: 5 }, auth: false }),
+    api<Page<{ id: number; name: string }>>('/products', { query: { search: 'TOMAHAWK', category: 'placa_madre', limit: 20 }, auth: false }),
+  ]).then(([cpus, boards]) => {
+    const cpu = cpus.items.find((p) => p.name === 'AMD Ryzen 5 5600');
+    const intel = boards.items.find((p) => p.name === 'MSI MAG Z790 TOMAHAWK WIFI');
+    const am4 = boards.items.find((p) => p.name === 'MSI MAG B550 TOMAHAWK');
+    if (!cpu) return;
+    if (intel) demoLinks.bad = `/builder?items=${cpu.id},${intel.id}`;
+    if (am4) demoLinks.ok = `/builder?items=${cpu.id},${am4.id}`;
+    demoBuilder.href = demoLinks[demo.dataset.state === 'ok' ? 'ok' : 'bad'];
+  }).catch(() => {});
+
   // Sincroniza métricas públicas si el endpoint responde.
   api<Record<string, number>>('/stats/public', { auth: false }).then((stats) => {
     if (!stats || typeof stats !== 'object') return;
@@ -542,9 +610,15 @@ const faqs = [
   // Builds públicas destacadas
   const buildsBox = document.getElementById('featured-builds')!;
   const buildsStatus = document.getElementById('featured-builds-status')!;
+  enableFlipCards(buildsBox);
   api<Page<Build>>('/builds/public', { query: { limit: 3 }, auth: false }).then((page) => {
     if (page.items.length) {
-      buildsBox.innerHTML = page.items.slice(0, 3).map((build) => buildCard(build)).join('');
+      const featured = page.items.slice(0, 3);
+      buildsBox.innerHTML = featured.map((build) => buildCard(build, '', { flip: true })).join('');
+      featured.forEach((build) => buildCompatibility(build).then((result) => {
+        const slot = buildsBox.querySelector(`[data-compat-back="${build.id}"]`);
+        if (slot) slot.innerHTML = compatibilityBadge(result);
+      }));
       buildsStatus.textContent = `${Math.min(page.items.length, 3)} builds públicas cargadas.`;
       return;
     }

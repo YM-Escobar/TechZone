@@ -47,11 +47,24 @@ export function categoryIllustration(value: string): string | null {
   return ILLUSTRATED.has(value) ? `/img/productos/_categorias/${value}.svg` : null;
 }
 
-/** Imagen del producto; si no tiene, la ilustración de su categoría (o el código sobre fondo rayado). */
+// Si la imagen propia de un producto no carga, se cambia por la ilustración de su categoría.
+// El evento error no burbujea: se escucha en captura una sola vez para toda la página.
+if (typeof document !== 'undefined') {
+  document.addEventListener('error', (event) => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement)) return;
+    const fallback = img.dataset.fallbackSrc;
+    if (fallback && !img.src.endsWith(fallback)) img.src = fallback;
+  }, true);
+}
+
+/** Imagen del producto; si no tiene (o no carga), la ilustración de su categoría (o el código sobre fondo rayado). */
 export function productImage(p: Product, sizeClass = 'text-2xl', padding = 'p-4'): string {
-  const src = resolveImageUrl(p.image_url) ?? categoryIllustration(p.category);
+  const fallback = categoryIllustration(p.category);
+  const src = resolveImageUrl(p.image_url) ?? fallback;
   if (src) {
-    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.name)}" width="800" height="800" loading="lazy" decoding="async" class="h-full w-full object-contain ${padding}" />`;
+    const fallbackAttr = fallback && src !== fallback ? ` data-fallback-src="${escapeHtml(fallback)}"` : '';
+    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.name)}" width="800" height="800" loading="lazy" decoding="async" class="h-full w-full object-contain ${padding}"${fallbackAttr} />`;
   }
   return `<div class="hatch flex h-full w-full items-center justify-center">
     <span class="font-mono ${sizeClass} font-medium tracking-widest text-ink-700">${escapeHtml(category(p.category).code)}</span>
