@@ -172,10 +172,10 @@ Procedimiento completo, variables de producción y pruebas de humo en
 
 | Integrante | Rol |
 |---|---|
-| Yeiner Stainer Moreno Escobar | Líder del proyecto y backend (compatibilidad, Builder) |
-| Juan Fernando Martínez Ramírez | Analista, QA y desarrollo full stack |
-| Esteban Cardona Soto | Frontend (login, perfil, landing) |
-| Brayan Diaz Arrieta | Backend y frontend (correo con Resend, landing, panel) |
+| Yeiner Stainer Moreno Escobar | Líder del proyecto y backend|
+| Juan Fernando Martínez Ramírez | Analista, QA y desarrollo full stack|
+| Esteban Cardona Soto | Frontend|
+| Brayan Diaz Arrieta | Backend y frontend|
 
 Instructor: Juan Carlos Quintero Romero. Reglas de colaboración en [CONTRIBUTING.md](CONTRIBUTING.md).
 
