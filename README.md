@@ -136,7 +136,7 @@ Nunca subas archivos `.env` reales. Ver [SECURITY.md](SECURITY.md).
 # API: 558 pruebas (unitarias, integración, compatibilidad, recomendación, asistente)
 cd backend
 python -m pytest -q
-python -m pytest -q --cov=app          # cobertura (94 % en la v2.2.0)
+python -m pytest -q --cov=app          
 
 # Sitio
 cd frontend
