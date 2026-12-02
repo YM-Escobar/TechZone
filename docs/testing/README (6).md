@@ -17,7 +17,6 @@
 |---|---|
 | pytest con SQLite | 558 aprobadas, 0 fallidas |
 | pytest con PostgreSQL 16 | 558 aprobadas, 0 fallidas |
-| Cobertura de `backend/app` | 94 % (4.672 sentencias) |
 | `alembic upgrade head` → `alembic check` → `downgrade base` → `upgrade head` | Sin cambios pendientes; reversible |
 | Semillas sobre base vacía | 154 productos, 154 imágenes, 69 preguntas frecuentes |
 | `pnpm check` | 0 errores, 0 advertencias (105 archivos) |
